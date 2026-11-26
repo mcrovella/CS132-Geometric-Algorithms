@@ -382,11 +382,11 @@ We say that the __effective__ rank of $A$ is low (perhaps 40).
 :::
 
 ::: {.fragment}
-Let's find the closest rank-40 matrix to $A$ and view it.
+Let's find the closest rank-$k$ matrix to $A$ and view it.
 
-We can do this quite easily using the SVD.   
+We can do this quite easily using the SVD.
 
-We simply construct our approximation of $A$ using only the first 40 columns of $U$ and top 40 rows of $V^T$.
+We simply construct our approximation of $A$ using only the first $k$ columns of $U$ and top $k$ rows of $V^T$. The slider selects $k$.
 :::
 
 ::: {.fragment}
@@ -399,110 +399,62 @@ $$A^{(k)} = U'\Sigma'(V')^T.$$
 ::: {.ctrd}
 ```{python}
 #| echo: false
-# note: put a slider on this to vary rank
-#
-# construct a rank-n version of the boat
+import io
+import base64
+
 u, s, vt = np.linalg.svd(boat, full_matrices=False)
-scopy = s.copy()
-rank = 40
-scopy[rank:]=0
-boatApprox = u @ np.diag(scopy) @ vt
-#
-plt.figure(figsize=(9, 5))
-plt.subplot(1,2,1)
-plt.imshow(boatApprox,cmap = cm.Greys_r)
-plt.title('Rank {}'.format(rank), size=18)
-plt.subplot(1,2,2)
-plt.imshow(boat,cmap = cm.Greys_r)
-plt.title('Rank 512', size=18)
-plt.subplots_adjust(wspace=0.1);
+max_rank = 40
+
+def panel_png(image, title):
+    fig, ax = plt.subplots(figsize=(4.5, 4.3))
+    ax.imshow(image, cmap=cm.Greys_r)
+    ax.set_title(title, fontsize=18)
+    fig.subplots_adjust(left=0.14, right=0.98, bottom=0.1, top=0.88)
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=100)
+    plt.close(fig)
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+approx_pngs = []
+for rank in range(1, max_rank + 1):
+    approx = (u[:, :rank] * s[:rank]) @ vt[:rank]
+    approx_pngs.append(panel_png(approx, f"Rank {rank}"))
+original_png = panel_png(boat, "Rank 512")
+
+images_js = ",".join(f'"{png}"' for png in approx_pngs)
+html = f"""
+<div id="boat-rank">
+  <div style="display:flex; justify-content:center; align-items:flex-start; gap:0.4rem;">
+    <img id="boat-rank-approx" alt="Rank {max_rank} approximation of the boat" src="data:image/png;base64,{approx_pngs[max_rank - 1]}" style="width:48%; height:auto;">
+    <img id="boat-rank-original" alt="Original boat image" src="data:image/png;base64,{original_png}" style="width:48%; height:auto;">
+  </div>
+  <div style="margin:0.6rem auto 0; width:70%; text-align:center;">
+    <div style="font-size:1.15rem; margin-bottom:0.2rem;">Rank <span id="boat-rank-label">{max_rank}</span></div>
+    <input id="boat-rank-slider" type="range" min="1" max="{max_rank}" value="{max_rank}" step="1" style="width:100%;" aria-label="Approximation rank">
+  </div>
+</div>
+<script>
+(function() {{
+  var images = [{images_js}];
+  var slider = document.getElementById("boat-rank-slider");
+  var img = document.getElementById("boat-rank-approx");
+  var label = document.getElementById("boat-rank-label");
+  function show(rank) {{
+    img.src = "data:image/png;base64," + images[rank - 1];
+    img.alt = "Rank " + rank + " approximation of the boat";
+    label.textContent = String(rank);
+  }}
+  slider.addEventListener("input", function() {{ show(parseInt(slider.value, 10)); }});
+}})();
+</script>
+"""
+HTML(html)
 ```
 :::
 :::
 
 ::: {.fragment}
 Note that the rank-40 boat takes up only 40/512 = __8% of the space of the original image!__
-:::
-
-::: {.content-visible when-profile="slides"}
-##
-:::
-
-::: {.ctrd}
-```{python}
-#| echo: false
-# note: put a slider on this to vary rank
-#
-# construct a rank-n version of the boat
-u, s, vt = np.linalg.svd(boat, full_matrices=False)
-scopy = s.copy()
-rank = 20
-scopy[rank:]=0
-boatApprox = u @ np.diag(scopy) @ vt
-#
-plt.figure(figsize=(9, 5))
-plt.subplot(1,2,1)
-plt.imshow(boatApprox,cmap = cm.Greys_r)
-plt.title('Rank {}'.format(rank), size=18)
-plt.subplot(1,2,2)
-plt.imshow(boat,cmap = cm.Greys_r)
-plt.title('Rank 512', size=18)
-plt.subplots_adjust(wspace=0.1);
-```
-:::
-
-::: {.content-visible when-profile="slides"}
-##
-:::
-
-::: {.ctrd}
-```{python}
-#| echo: false
-# note: put a slider on this to vary rank
-#
-# construct a rank-n version of the boat
-u, s, vt = np.linalg.svd(boat, full_matrices=False)
-scopy = s.copy()
-rank = 10
-scopy[rank:]=0
-boatApprox = u @ np.diag(scopy) @ vt
-#
-plt.figure(figsize=(9, 5))
-plt.subplot(1,2,1)
-plt.imshow(boatApprox,cmap = cm.Greys_r)
-plt.title('Rank {}'.format(rank), size=18)
-plt.subplot(1,2,2)
-plt.imshow(boat,cmap = cm.Greys_r)
-plt.title('Rank 512', size=18)
-plt.subplots_adjust(wspace=0.1);
-```
-:::
-
-::: {.content-visible when-profile="slides"}
-##
-:::
-
-::: {.ctrd}
-```{python}
-#| echo: false
-# note: put a slider on this to vary rank
-#
-# construct a rank-n version of the boat
-u, s, vt = np.linalg.svd(boat, full_matrices=False)
-scopy = s.copy()
-rank = 5
-scopy[rank:]=0
-boatApprox = u @ np.diag(scopy) @ vt
-#
-plt.figure(figsize=(9, 5))
-plt.subplot(1,2,1)
-plt.imshow(boatApprox,cmap = cm.Greys_r)
-plt.title('Rank {}'.format(rank), size=18)
-plt.subplot(1,2,2)
-plt.imshow(boat,cmap = cm.Greys_r)
-plt.title('Rank 512', size=18)
-plt.subplots_adjust(wspace=0.1);
-```
 :::
 
 ::: {.content-visible when-profile="slides"}
