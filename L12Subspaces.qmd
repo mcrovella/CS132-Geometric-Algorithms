@@ -48,7 +48,7 @@ fig.text(0.1, 0.1, -3, r'$\bf 0$', '0', size=12)
 fig.plotPoint(0, 0, 0, 'b')
 # fig.set_title(r'$H$ = Span$\{{\bf a}_1, {\bf a}_2, {\bf a}_3\}$')
 fig.text(9, -9, -7, r'H', 'H', size = 16)
-img = fig.dont_save()
+fig.interactive(spin = False)
 ```
 :::::
 ::::: {.column}
@@ -208,19 +208,7 @@ fig.text(0.1, 0.1, -3, r'$\bf 0$', '0', size=16)
 fig.plotPoint(0, 0, 0, 'b')
 fig.set_title(r'Span{$v_1, v_2$}, a subspace.')
 fig.text(9, -9, -7, r'$\bf H$', 'H', size = 20)
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 
@@ -279,7 +267,7 @@ fig.plotIntersection([0, 0, 1, 0], [0, 1, 0, 0])
 fig.plotIntersection([0, 0, 1, 0], [1, 0, 0, 0])
 fig.plotIntersection([0, 1, 0, 0], [1, 0, 0, 0])
 fig.set_title(r'Span {$v_1$}, another subspace.')
-img = fig.save()
+fig.interactive(spin = False)
 ```
 ::: {.fragment}
 Next question: is __any__ line a subspace?   
@@ -291,7 +279,8 @@ What about a line that is not through the origin?
 ax = ut.plotSetup()
 ut.centerAxes(ax)
 ax.plot([-6,6],[4.33,0.33],'b-')
-ax.text(-4,3,'$L$',size=20);
+ax.text(-4,3,'$L$',size=20)
+ut.render_figure()
 ```
 :::
 
@@ -320,7 +309,8 @@ ax.text(1.5,2.5,r'${\bf u}$',size=16)
 ax.text(4.75,1,r'${\bf v}$',size=16)
 ax.text(-4,3,'$L$',size=20)
 ut.plotPoint(ax,5,3)
-ax.plot(0,0,'');
+ax.plot(0,0,'')
+ut.render_figure()
 ```
 :::
 
@@ -341,7 +331,8 @@ ax.plot(line[0], line[1],'b-')
 ax.text(w[0],w[1]-0.5,r'${\bf w}$',size=16)
 ax.text(w_ext[0,1], w_ext[1,1]-0.5, r'$\alpha{\bf w}$', size=16)
 ut.plotPoint(ax,w_ext[0,1],w_ext[1,1],'r')
-ax.text(-4,3,'$L$',size=20);
+ax.text(-4,3,'$L$',size=20)
+ut.render_figure()
 ```
 :::
 
@@ -426,19 +417,7 @@ fig.text(0.1, 0.1, -3, r'$\bf 0$', '0', size=16)
 fig.plotPoint(0, 0, 0, 'b')
 fig.set_title(r'Column Space of $A = [{\bf a}_1, {\bf a}_2, {\bf a}_3]$')
 fig.text(9, -9, -7, r'Col $A$', 'H', size = 16)
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 
 ::: {.content-visible when-profile="slides"}
@@ -580,19 +559,7 @@ fig.text(0.1, 0.1, -3, r'$\bf 0$', '0', size=16)
 fig.plotPoint(0, 0, 0, 'b')
 fig.set_title(r'$H$ = Span$\{{\bf a}_1, {\bf a}_2, {\bf a}_3\}$')
 fig.text(9, -9, -7, r'H', 'H', size = 16)
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 
@@ -630,19 +597,7 @@ fig.text(0.1, 0.1, -3, r'$\bf 0$', '0', size=16)
 fig.plotPoint(0, 0, 0, 'b')
 fig.set_title(r'$H$ = Span$\{{\bf a}_1, {\bf a}_2, {\bf a}_3\}$')
 fig.text(9, -9, -7, r'H', 'H', size = 16)
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 
@@ -710,7 +665,7 @@ fig.text(0.1, 0.1, -3, r'$\bf 0$', '0', size=12)
 fig.plotPoint(0, 0, 0, 'b')
 fig.set_title(r'Bases of $H$ are $\{{\bf a}_1, {\bf a}_2\}$ or $\{{\bf a}_1, {\bf a}_3\}$')
 fig.text(9, -9, -7, r'H', 'H', size = 16)
-img = fig.save()
+fig.interactive(spin = False)
 ```
 :::
 
@@ -798,7 +753,8 @@ e1 = [1, 0, 0]
 e2 = [0, 1, 0]
 e3 = [0, 0, 1]
 origin = [0, 0, 0]
-fig.ax.quiver(e1, e2, e3, e1, e2, e3, length=1.0, color='Red')
+for e in [e1, e2, e3]:
+    fig.plotArrow(origin, e, color='Red')
 fig.plotLine([[0, 0, 0], [0, 1, 0]], color='Red')
 fig.plotLine([[0, 0, 0], [0, 0, 1]], color='Red')
 fig.plotLine([[0, 0, 0], [1, 0, 0]], color='Red')
@@ -810,7 +766,7 @@ fig.plotIntersection([0, 0, 1, 0], [0, 1, 0, 0])
 fig.plotIntersection([0, 0, 1, 0], [1, 0, 0, 0])
 fig.plotIntersection([0, 1, 0, 0], [1, 0, 0, 0])
 fig.set_title(r'The Standard Basis for $\mathbb{R}^3$',size=14);
-fig.save();
+fig.interactive(spin = False)
 ```
 :::
 

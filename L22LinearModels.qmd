@@ -91,7 +91,8 @@ line = np.array([1, 0.5])
 N = 50
 xlin = -10.0 + 20.0 * np.random.random(N)
 ylin = line[0] + (line[1] * xlin) + 0.8 * np.random.default_rng().standard_normal(N)
-ax.plot(xlin, ylin, 'ro', markersize=6);
+ax.plot(xlin, ylin, 'ro', markersize=6)
+ut.render_figure()
 ```
 :::
 :::
@@ -111,7 +112,8 @@ N = 100
 quad = np.array([1, 3, 0.5])
 xquad = -10.0 + 20.0 * np.random.random(N)
 yquad = quad[0] + (quad[1] * xquad) + (quad[2] * xquad * xquad) + np.random.normal(scale = 1.5, size = N)
-ax.plot(xquad, yquad, 'ro', markersize=6); 
+ax.plot(xquad, yquad, 'ro', markersize=6)
+ut.render_figure()
 ```
 :::
 
@@ -130,7 +132,8 @@ N = 100
 log = np.array([1, 4])
 xlog = 10.0 * np.random.random(N)
 ylog = log[0] + log[1] * np.log(xlog) + np.random.normal(scale = 1.5, size = N)
-ax.plot(xlog, ylog, 'ro', markersize=6);
+ax.plot(xlog, ylog, 'ro', markersize=6)
+ut.render_figure()
 ```
 :::
 
@@ -299,6 +302,7 @@ line = np.array([1, 0.5])
 ax.plot(xlin, ylin, 'ro', markersize=6)
 ax.plot(xlin, line[0] + line[1] * xlin, 'b-')
 plt.text(-9,3,r'$y = \beta_0 + \beta_1x$',size=20);#
+ut.render_figure()
 ```
 :::
 :::
@@ -329,7 +333,8 @@ ut.centerAxes(ax)
 pts = np.array([[2,1], [5,2], [7,3], [8,3]]).T
 ax.plot(pts[0], pts[1], 'ro', markersize = 10);
 plt.xlabel('x', size = 20)
-plt.ylabel('y', size = 20);
+plt.ylabel('y', size = 20)
+ut.render_figure()
 ```
 :::
 :::
@@ -389,7 +394,8 @@ ut.centerAxes(ax)
 pts = np.array([[2,1], [5,2], [7,3], [8,3]]).T
 ax.plot(pts[0], pts[1], 'ro', markersize = 10)
 ut.plotLinEqn(-5./14, 1, 2./7, color='b')
-plt.text(6,1.5, r'$y = \frac{2}{7} + \frac{5}{14}x$', size=24);
+plt.text(6,1.5, r'$y = \frac{2}{7} + \frac{5}{14}x$', size=24)
+ut.render_figure()
 ```
 :::
 :::
@@ -502,7 +508,8 @@ ut.centerAxes(ax)
 xplot = np.linspace(-10, 10, 50)
 yestplot = beta[0] + beta[1]  * xplot + beta[2] * xplot**2
 ax.plot(xplot, yestplot, 'b-', lw=2)
-ax.plot(xquad, yquad, 'ro', markersize = 8);
+ax.plot(xquad, yquad, 'ro', markersize = 8)
+ut.render_figure()
 ```
 :::
 :::
@@ -520,7 +527,8 @@ ut.centerAxes(ax)
 xplot = np.linspace(0.1, 10, 50)
 yestplot = beta[0] + beta[1] * np.log(xplot)
 ax.plot(xplot, yestplot, 'b-', lw=2)
-ax.plot(xlog, ylog, 'ro', markersize = 8);
+ax.plot(xlog, ylog, 'ro', markersize = 8)
+ut.render_figure()
 ```
 :::
 :::
@@ -597,8 +605,7 @@ fig.ax.set_ylabel('v')
 fig.desc['xlabel'] = 'u'
 fig.desc['ylabel'] = 'v'
 fig.desc['zlabel'] = 'y'
-fig.ax.view_init(azim=30, elev = 15)
-fig.save();
+fig.interactive(azim = 30, elev = 15, spin = False)
 ```
 :::
 :::
@@ -649,8 +656,7 @@ fig.desc['xlabel'] = 'u'
 fig.desc['ylabel'] = 'v'
 fig.desc['zlabel'] = 'y'
 fig.plotSpan(u, v, 'Green')
-fig.ax.view_init(azim=30, elev = 30)
-fig.save();
+fig.interactive(azim = 30, elev = 30, spin = False)
 ```
 :::
 :::
@@ -803,7 +809,8 @@ plt.xlabel('Actual Sale Price')
 plt.ylabel('Predicted Sale Price')
 plt.title('Linear Model Predictions of House Prices')
 plt.plot([0, 500000], [0, 500000], '-', label='yhat = y')
-plt.legend(loc = 'best');
+plt.legend(loc = 'best')
+ut.render_figure()
 ```
 :::
 :::

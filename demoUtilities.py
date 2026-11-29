@@ -17,7 +17,40 @@ def plotSetup(xmin = -3.0, xmax = 3.0, ymin = -3.0, ymax = 3.0, size=(6,6)):
     plt.ylim([ymin, ymax])
     ax.axes.set_xlim([xmin, xmax])
     centerAxes(ax)
+    _redraw_at_end_of_cell(ax)
     return ax
+
+# Figures made with plotSetup are redrawn in the browser, in the style of the
+# book's other figures (see laUtilities.describe_axes), once the cell that
+# made them has finished.  The cells themselves need no changes.
+_pending = []
+
+def _redraw_pending():
+    import laUtilities as ut
+    from IPython.display import display, HTML
+    while _pending:
+        ax = _pending.pop(0)
+        try:
+            html = ut.viz2d_html([ut.describe_axes(ax)])
+        except ut.UnsupportedFigure:
+            continue          # leave it to matplotlib
+        plt.close(ax.figure)
+        display(HTML(html))
+
+def _redraw_at_end_of_cell(ax):
+    try:
+        ip = get_ipython()
+    except NameError:
+        return                # not running under IPython: plain matplotlib
+    if ip is None:
+        return
+    _pending.append(ax)
+    # run before matplotlib's own end-of-cell display, so that a redrawn
+    # figure is not also shown as an image
+    callbacks = ip.events.callbacks['post_execute']
+    if _redraw_pending in callbacks:
+        callbacks.remove(_redraw_pending)
+    callbacks.insert(0, _redraw_pending)
 
 def AxVS(A,x):
     """

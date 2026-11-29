@@ -625,7 +625,7 @@ ax.annotate('', xy=(p2[0], p2[1]),  xycoords='data',
 ax.text(2.5,0.75,r'${\bf x}$',size=20)
 ax.text(5.2,2.75,r'$A{\bf x}$',size=20)
 ax.plot(0,0,'')
-plt.show();
+ut.render_figure()
 ```
 :::
 
@@ -659,7 +659,8 @@ ut.plotVec(ax, p1,'k')
 ax.text(2.5,0.75,r'${\bf x}$',size=20)
 ax.text(v2[0]-0.15,v2[1]+0.5,r'${\bf p_2}$',size=20)
 ax.text(v1[0]-0.15,v1[1]+0.35,r'${\bf p_1}$',size=20)
-ax.plot(0,0,'');
+ax.plot(0,0,'')
+ut.render_figure()
 ```
 :::
 
@@ -706,7 +707,8 @@ ax.annotate('', xy=(p2[0], p2[1]),  xycoords='data',
                 )
 ax.text(2.5,0.75,r'${\bf x}$',size=20)
 ax.text(5.2,2.75,r'$A{\bf x}$',size=20)
-ax.plot(0,0,'');
+ax.plot(0,0,'')
+ut.render_figure()
 ```
 :::
 
@@ -760,7 +762,8 @@ ut.plotVec(ax, p2,'k')
 #                )
 #ax.text(2.5,0.75,r'${\bf x}$',size=16)
 ax.text(5.2,2.75,r'$A{\bf x}$',size=20)
-ax.plot(0,0,'');
+ax.plot(0,0,'')
+ut.render_figure()
 ```
 
 We find that $A\mathbf{x}$ = $PDP^{-1}\mathbf{x} = \begin{bmatrix}5.46\\3.35\end{bmatrix}.$
@@ -789,18 +792,6 @@ Here is a typical example:
 
 ```{python}
 #| echo: false
-# we put x into a list [x] so that it can be read inside the
-# animate() closure.   Currently can only read env variables in a closure
-
-# this is the routine that will be called on each timestep
-# relies on A, [x], xvals, yvals, lines as globals
-def animate(i):
-    newx = A @ x[0]
-    x[0] = newx
-    xvals.append(x[0][0])
-    yvals.append(x[0][1])
-    lines[0].set_data(xvals, yvals)
-    
 def anim_plot(xmin = -500, xmax = 500, ymin = -500, ymax = 500):
     fig, ax = plt.subplots(figsize = (6, 6))
     ax.set_xlim(xmin, xmax)
@@ -831,13 +822,8 @@ plt.axis('equal')
 nsteps = 50
 lines = ax.plot([],[],'ro-')
 plt.close()
-# instantiate the animator.
-HTML(animation.FuncAnimation(fig, 
-                        animate, 
-                        frames=nsteps, 
-                        interval=150, 
-                        repeat=False, 
-                        blit=False).to_jshtml(default_mode = 'once'))
+# the slider under the figure steps through x_0, x_1 = A x_0, x_2 = A x_1, ...
+ut.trajectory_figure(ax, A, x[0], nsteps, lines = lines, interval = 150)
 ```
 :::
 
@@ -892,14 +878,6 @@ Let's look at these eigenspaces:
 :::
 
 ::: {.fragment}
-![](images/L16-ex1-static.png){width=700}
-:::
-
-::: {.fragment}
-Now, the behavior of this dynamical system becomes much clearer!
-:::
-
-::: {.fragment}
 ```{python}
 #| echo: false
 D = np.array([[1.1, 0],[0, 0.9]])
@@ -923,19 +901,18 @@ ev2 = P[:, 1]
 line2 = np.column_stack((-250 * ev2, 250 * ev2))
 plt.plot(line1[0], line1[1], '-')
 plt.plot(line2[0], line2[1], '-', color = 'b')
-plt.text(-575, -50, r'Eigenspace for $\lambda_2 = 0.9$')
-plt.text(-50, -300, r'Eigenspace for $\lambda_1 = 1.1$')
+plt.text(-575, -50, 'Eigenspace for $\\lambda_2 = 0.9$\nSpan $\\{(2, 1)\\}$', size = 13)
+plt.text(-50, -300, 'Eigenspace for $\\lambda_1 = 1.1$\nSpan $\\{(1, 4)\\}$', size = 13)
 nsteps = 50
 lines = ax.plot([],[],'o-')
 plt.close()
-# instantiate the animator.
-HTML(animation.FuncAnimation(fig, 
-                        animate, 
-                        frames=nsteps, 
-                        interval=150, 
-                        repeat=False, 
-                        blit=False).to_jshtml(default_mode = 'once'))
+# the slider under the figure steps through x_0, x_1 = A x_0, x_2 = A x_1, ...
+ut.trajectory_figure(ax, A, x[0], nsteps, lines = lines, interval = 150)
 ```
+:::
+
+::: {.fragment}
+Now, the behavior of this dynamical system becomes much clearer!
 :::
 
 ::: {.fragment}

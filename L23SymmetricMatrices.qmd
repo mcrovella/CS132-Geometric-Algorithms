@@ -41,6 +41,7 @@ fig.plotQF(qf, alpha=0.5)
 fig.ax.set_zlabel('z')
 fig.desc['zlabel'] = 'z'
 # do not call fig.save here
+fig.interactive(spin = False)
 ```
 :::
 
@@ -474,17 +475,7 @@ fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
 fig.desc['zlabel'] = 'z'
 fig.set_title(r'$z = 3x_1^2 + 7x_2^2$', 'z = 3x_1^2 + 7x_2^2', size = 18)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 8 * np.arange(45),
-                       fargs = None,
-                       interval = 100).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 
@@ -504,12 +495,7 @@ fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
 fig.desc['zlabel'] = 'z'
 fig.set_title(r'$z = 3x_1^2$', 'z = 3x_1^2', size = 18)
-fig.save()
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 8 * np.arange(45),
-                       fargs = None,
-                       interval = 100).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 
@@ -529,12 +515,7 @@ fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
 fig.desc['zlabel'] = 'z'
 fig.set_title(r'$z = 2x_1^2 - 1x_2^2$', 'z = 2x_1^2 - 1x_2^2', size = 18)
-fig.save()
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 8 * np.arange(45),
-                       fargs = None,
-                       interval = 100).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 
@@ -554,12 +535,7 @@ fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
 fig.desc['zlabel'] = 'z'
 fig.set_title(r'$z = -3x_1^2 - 7x_2^2$', 'z = -3x_1^2 - 7x_2^2', size = 18)
-fig.save()
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 8 * np.arange(45),
-                       fargs = None,
-                       interval = 100).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 
@@ -626,8 +602,7 @@ fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
 fig.desc['zlabel'] = 'z'
 fig.set_title(r'$z = \mathbf{x}^TA\mathbf{x}$', 'z = x^TAx', size = 18)
-fig.ax.view_init(azim = 30)
-fig.save();
+display(fig.interactive(azim = 30, elev = 30, spin = False))
 #
 fig = ut.three_d_figure((23, 6), 'Q(x)', 
                         -5, 5, -5, 5, -5, 5, 
@@ -637,7 +612,7 @@ fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
 fig.desc['zlabel'] = 'z'
 fig.set_title(r'$z = \mathbf{x}^TB\mathbf{x}$', 'z = x^TBx', size = 18)
-fig.save();
+display(fig.interactive(spin = False))
 ```
 :::
 
@@ -722,7 +697,7 @@ fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
 fig.desc['zlabel'] = 'z'
 #fig.set_title(r'$z = \mathbf{x}^TA\mathbf{x}$', 'z = x^TAx', size = 18)
-fig.ax.view_init(azim = 30)
+fig.interactive(azim = 30, elev = 30, spin = False)
 ```
 :::
 
@@ -739,7 +714,7 @@ fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
 fig.desc['zlabel'] = 'z'
 #fig.set_title(r'$z = \mathbf{x}^TA\mathbf{x}$', 'z = x^TAx', size = 18)
-fig.ax.view_init(azim = 30)
+fig.interactive(azim = 30, elev = 30, spin = False)
 ```
 :::
 ::::
@@ -759,7 +734,7 @@ fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
 fig.desc['zlabel'] = 'z'
 #fig.set_title(r'$z = \mathbf{x}^TA\mathbf{x}$', 'z = x^TAx', size = 18)
-fig.ax.view_init(azim = 30)
+fig.interactive(azim = 30, elev = 30, spin = False)
 ```
 :::
 
@@ -776,7 +751,7 @@ fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
 fig.desc['zlabel'] = 'z'
 #fig.set_title(r'$z = \mathbf{x}^TA\mathbf{x}$', 'z = x^TAx', size = 18)
-fig.ax.view_init(azim = 30)
+fig.interactive(azim = 30, elev = 30, spin = False)
 ```
 :::
 ::::

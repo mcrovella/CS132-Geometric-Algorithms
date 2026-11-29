@@ -191,19 +191,7 @@ fig.plotIntersection([0,1,0,0], [1,0,0,0])
 fig.set_title(r'$A{\bf x}$ where $A = \left[\bf a_1\;a_2\right]$', 
               'Ax where A = [a_1 a_2]',
               size=14)
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 8 * np.arange(45),
-                       fargs = None,
-                       interval = 30,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 
 ::: {.content-visible when-profile="slides"}
@@ -363,19 +351,7 @@ fig.plotPoint(a2[0], a2[1], a2[2], 'r')
 fig.plotPoint(a3[0], a3[1], a3[2], 'r')
 fig.plotPoint(0, 0, 0, 'b')
 fig.set_title(r'$b_1 - \frac{1}{2}b_2 + b_3 = 0$', size=20)
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 4 * np.arange(90),
-                       fargs = None,
-                       interval = 30,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 

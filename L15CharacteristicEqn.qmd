@@ -40,6 +40,7 @@ for i in range(75):
     plt.plot([x[0],newx[0]],[x[1],newx[1]],'r-')
     plt.plot(newx[0],newx[1],'ro')
     x = newx
+ut.render_figure()
 ```
 :::
 
@@ -74,18 +75,6 @@ $$ A = \begin{bmatrix}\cos 0.1&-\sin 0.1\\\sin 0.1&\cos 0.1\end{bmatrix} $$
 
 ```{python}
 #| echo: false
-# we put x into a list [x] so that it can be read inside the
-# animate() closure.   Currently can only read env variables in a closure
-
-# this is the routine that will be called on each timestep
-# relies on A, [x], xvals, yvals, lines as globals
-def animate(i):
-    newx = A @ x[0]
-    x[0] = newx
-    xvals.append(x[0][0])
-    yvals.append(x[0][1])
-    lines[0].set_data(xvals, yvals)
-    
 def anim_plot(xmin = -500, xmax = 500, ymin = -500, ymax = 500):
     fig, ax = plt.subplots(figsize = (4.5, 4.5))
     ax.set_xlim(xmin, xmax)
@@ -108,13 +97,8 @@ fig, ax = anim_plot()
 #
 lines = ax.plot([], [], 'ro-')
 #
-# instantiate the animator.
-HTML(animation.FuncAnimation(fig, 
-                        animate, 
-                        frames = 75, 
-                        fargs = None,
-                        interval = 100, 
-                        repeat=False).to_jshtml(default_mode = 'once'))
+# the slider under the figure steps through x_0, x_1 = A x_0, x_2 = A x_1, ...
+ut.trajectory_figure(ax, A, x[0], 75, lines = lines, interval = 100)
 ```
 
 ::: {.content-visible when-profile="slides"}
@@ -136,13 +120,8 @@ fig, ax = anim_plot(-200, 1200, -200, 500)
 #
 lines = ax.plot([], [], 'ro-')
 #
-# instantiate the animator.
-HTML(animation.FuncAnimation(fig, 
-                        animate, 
-                        frames = 75, 
-                        fargs = None,
-                        interval = 100, 
-                        repeat=False).to_jshtml(default_mode = 'once'))
+# the slider under the figure steps through x_0, x_1 = A x_0, x_2 = A x_1, ...
+ut.trajectory_figure(ax, A, x[0], 75, lines = lines, interval = 100)
 ```
 
 ::: {.content-visible when-profile="slides"}
@@ -164,13 +143,8 @@ fig, ax = anim_plot(-400, 800, -300, 500)
 #
 lines = ax.plot([], [], 'ro-')
 #
-# instantiate the animator.
-HTML(animation.FuncAnimation(fig, 
-                        animate, 
-                        frames = 75, 
-                        fargs = None,
-                        interval = 100, 
-                        repeat=False).to_jshtml(default_mode = 'once'))
+# the slider under the figure steps through x_0, x_1 = A x_0, x_2 = A x_1, ...
+ut.trajectory_figure(ax, A, x[0], 75, lines = lines, interval = 100)
 ```
 
 ::: {.content-visible when-profile="slides"}
@@ -638,7 +612,8 @@ ax.annotate('Initial State', xy=(x0[0], x0[1]),  xycoords='data',
                                 'fc': '0.5', 
                                 'ec': 'none',
                                 'connectionstyle' : 'arc3,rad=-0.3'},
-                );
+                )
+ut.render_figure()
 ```
 :::
 
@@ -779,9 +754,6 @@ ax.plot(x0[0],x0[1],'bo')
 v = np.zeros((40,2))
 for i in range(40):
     v[i] = v1+(0.92**i)*v2
-    ax.plot(v[i,0],v[i,1],'o')
-ax.text(v[4][0]+0.02,v[4][1]+0.02,r'${\bf x_4}$',size=12)
-ax.text(v[10][0]+0.02,v[10][1]+0.02,r'${\bf x_{10}}$',size=12)
 ax.text(x0[0]+0.02,x0[1]+0.02,r'${\bf x_0}$',size=16)
 ax.plot(v1[0],v1[1],'ro')
 #ax.text(A.dot(x0)[0]+0.2,A.dot(x0)[1]+0.2,r'$A{\bf x_0}$',size=16)
@@ -804,6 +776,10 @@ ax.annotate('Initial State', xy=(v[0,0], v[0,1]),  xycoords='data',
                                 'fc': '0.5', 
                                 'ec': 'none',
                                 'connectionstyle' : 'arc3,rad=-0.3'},
-                );
+                )
+# the slider under the figure moves the chain from its initial state x_0
+# toward the steady state, one step at a time
+ut.trajectory_figure(ax, points = v, color = 'b', connect = False,
+                     labels = {4: r'${\bf x_4}$', 10: r'${\bf x_{10}}$'})
 ```
 :::

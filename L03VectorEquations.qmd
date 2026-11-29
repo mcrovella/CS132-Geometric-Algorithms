@@ -23,18 +23,18 @@ This comment somehow suppresses the title page
 
 ::: {.content-visible when-profile="slides"}
 ```{python}
-#| echo: False
-ax = ut.plotSetup(size=(8,4))
-ut.centerAxes(ax)
-ax.arrow(0, 0, 1, 2, head_width=0.2, head_length=0.2, length_includes_head = True)
-ax.arrow(0, 0, 4, 1, head_width=0.2, head_length=0.2, length_includes_head = True)
-ax.plot([4,5],[1,3],'--')
-ax.plot([1,5],[2,3],'--')
-ax.text(5.25,3.25,r'${\bf u}$+${\bf v}$',size=12)
-ax.text(1.5,2.5,r'${\bf u}$',size=12)
-ax.text(4.75,1,r'${\bf v}$',size=12)
-ut.plotPoint(ax,5,3,'b')
-ax.plot(0,0,'');
+#| echo: false
+fig = ut.two_d_figure('Figure 3.2d.1', size=(8,4))
+fig.centerAxes()
+fig.plotArrowVec([1, 2], color='b')
+fig.plotArrowVec([4, 1], color='b')
+fig.plotLine([[4, 1], [5, 3]], '--', color='gray')
+fig.plotLine([[1, 2], [5, 3]], '--', color='gray')
+fig.text(5.25, 3.25, r'${\bf u} + {\bf v}$', size=12)
+fig.text(1.5, 2.5, r'${\bf u}$', size=12)
+fig.text(4.75, 1, r'${\bf v}$', size=12)
+fig.plotPoint(5, 3, 'b')
+fig.render()
 ```
 :::
 
@@ -171,16 +171,15 @@ We will sometimes write vectors as a list, like this: $(-2,-1).$
 
 ```{python}
 #| echo: false
-ax = ut.plotSetup(size=(6,3))
-ut.centerAxes(ax)
-ut.plotPoint(ax, -2, -1)
-ut.plotPoint(ax, 2, 2)
-ut.plotPoint(ax, 3, -1)
-ax.plot(0, -2, '')
-ax.plot(-4, 0, '')
-ax.text(3.5, -1.1, '$(3,-1)$', size=12)
-ax.text(2.5, 1.9, '$(2,2)$', size=12)
-ax.text(-4.5, -1.1, '$(-2,-1)$', size=12);
+fig = ut.two_d_figure('Figure 3.2d.2', size=(6,3))
+fig.centerAxes()
+fig.plotPoint(-2, -1)
+fig.plotPoint(2, 2)
+fig.plotPoint(3, -1)
+fig.text(3.5, -1.1, '$(3,-1)$', size=12)
+fig.text(2.5, 1.9, '$(2,2)$', size=12)
+fig.text(-4.5, -1.1, '$(-2,-1)$', size=12)
+fig.render()
 ```
 :::
 
@@ -194,18 +193,15 @@ This style comes from physics, but can be a helpful visualization in any case.
 
 ```{python}
 #| echo: false
-ax = ut.plotSetup(size=(6,3))
-ut.centerAxes(ax)
-ax.arrow(0, 0, -2, -1, head_width=0.2, head_length=0.2, length_includes_head = True)
-ax.arrow(0, 0, 2, 2, head_width=0.2, head_length=0.2, length_includes_head = True)
-ax.arrow(0, 0, 3, -1, head_width=0.2, head_length=0.2, length_includes_head = True)
-ax.plot(0, -2, '')
-ax.plot(-4, 0, '')
-ax.plot(0, 2, '')
-ax.plot(4 ,0, '')
-ax.text(3.5, -1.1, '$(3,-1)$', size=12)
-ax.text(2.5, 1.9, '$(2,2)$', size=12)
-ax.text(-4.5, -1.1, '$(-2,-1)$', size=12);
+fig = ut.two_d_figure('Figure 3.2d.3', size=(6,3))
+fig.centerAxes()
+fig.plotArrowVec([-2, -1], color='b')
+fig.plotArrowVec([2, 2], color='b')
+fig.plotArrowVec([3, -1], color='b')
+fig.text(3.5, -1.1, '$(3,-1)$', size=12)
+fig.text(2.5, 1.9, '$(2,2)$', size=12)
+fig.text(-4.5, -1.1, '$(-2,-1)$', size=12)
+fig.render()
 ```
 
 ## Vector Addition, Geometrically
@@ -219,17 +215,17 @@ If ${\bf u}$ and ${\bf v}$ in $\mathbb{R}^2$ are represented as points in the pl
 
 ```{python}
 #| echo: false
-ax = ut.plotSetup(size=(6,3))
-ut.centerAxes(ax)
-ax.arrow(0, 0, 1, 2, head_width=0.2, head_length=0.2, length_includes_head = True)
-ax.arrow(0, 0, 4, 1, head_width=0.2, head_length=0.2, length_includes_head = True)
-ax.plot([4,5],[1,3],'--')
-ax.plot([1,5],[2,3],'--')
-ax.text(5.25,3.25,r'${\bf u}$+${\bf v}$',size=12)
-ax.text(1.5,2.5,r'${\bf u}$',size=12)
-ax.text(4.75,1,r'${\bf v}$',size=12)
-ut.plotPoint(ax,5,3,'b')
-ax.plot(0,0,'');
+fig = ut.two_d_figure('Figure 3.2d.4', size=(6,3))
+fig.centerAxes()
+fig.plotArrowVec([1, 2], color='b')
+fig.plotArrowVec([4, 1], color='b')
+fig.plotLine([[4, 1], [5, 3]], '--', color='gray')
+fig.plotLine([[1, 2], [5, 3]], '--', color='gray')
+fig.text(5.25, 3.25, r'${\bf u} + {\bf v}$', size=12)
+fig.text(1.5, 2.5, r'${\bf u}$', size=12)
+fig.text(4.75, 1, r'${\bf v}$', size=12)
+fig.plotPoint(5, 3, 'b')
+fig.render()
 ```
 
 This should be clear from the definition of vector addition (i.e., addition of corresponding elements).
@@ -249,17 +245,17 @@ Multiplying by a negative value reverses the "direction" of $\bf v$.
 
 ```{python}
 #| echo: false
-ax = ut.plotSetup(size=(6,3))
-ut.centerAxes(ax)
+fig = ut.two_d_figure('Figure 3.2d.5', size=(6,3))
+fig.centerAxes()
 factors = [-1.5, 0, 1, 2]
 ftext = ['-3/2', '0', '', '2']
 for f in factors:
-    ut.plotPoint(ax, 3.0*f, f)
-ax.arrow(0,0,6,2,head_width=0.2, head_length=0.2, length_includes_head = True)
-ax.arrow(0,0,-4.5,-1.5,head_width=0.2, head_length=0.2,length_includes_head = True)
+    fig.plotPoint(3.0*f, f)
+fig.plotArrowVec([6, 2], color='b')
+fig.plotArrowVec([-4.5, -1.5], color='b')
 for f in range(len(factors)):
-    ax.text(3.0*factors[f]+0.2, factors[f]-0.5, r'{}$\bf v$'.format(ftext[f]), size=14)
-print('');
+    fig.text(3.0*factors[f]+0.2, factors[f]-0.5, r'${}{{\bf v}}$'.format(ftext[f]), size=14)
+fig.render()
 ```
 :::
 
@@ -280,18 +276,7 @@ fig.plotLine([[0, 0, 0], [4, 4, 6]], 'r', '--')
 fig.plotPoint(4, 4, 6, 'r')
 fig.plotPoint(2, 2, 3, 'r')
 fig.set_title('Multiplying a 3D vector by a scalar')
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 
 ::: {.content-visible when-profile="slides"}
@@ -339,67 +324,46 @@ $$ {\bf 0} \;\;(= 0{\bf v_1} + 0{\bf v_2}) $$
 
 ```{python}
 #| echo: false
-ax = ut.plotSetup(-6, 6, -4, 4, size=(10,5))
-ut.centerAxes(ax)
-ax.set_xticks([])
-ax.set_yticks([])
+fig = ut.two_d_figure('Figure 3.2d.6', -6, 6, -4, 4, size=(10,5))
+fig.centerAxes()
+fig.hideTicks()
 factors = [-3, -2, -1, 0, 1, 2, 3]
 u = [2, 1]
 v = [-1, 1]
 for f in factors:
-    ut.plotPoint(ax, f*u[0], f*u[1])
-    ax.text(f*u[0]+0.25,f*u[1]-0.25,r'{}$\bf u$'.format(f),size=12)
-    ut.plotPoint(ax, f*v[0], f*v[1])
-    ax.text(f*v[0]+0.25,f*v[1]-0.25,r'{}$\bf v$'.format(f),size=12)
-ax.arrow(0, 0, u[0], u[1], lw = 2, head_width=0.2, head_length=0.2, length_includes_head = True)
-ax.arrow(0, 0, v[0], v[1], lw = 2, head_width=0.2, head_length=0.2, length_includes_head = True)
-ut.plotPoint(ax,2*u[0]+v[0],2*u[1]+v[1],'g')
-ax.text(2*u[0]+v[0]+0.25,2*u[1]+v[1]+0.25,r'$\bf w$',size=12)
-ut.plotPoint(ax,-u[0]-v[0],-u[1]-v[1],'b')
-ax.text(-u[0]-v[0]+0.25,-u[1]-v[1]+0.25,r'$\bf p$',size=12)
-ut.plotPoint(ax,-u[0]+3*v[0],-u[1]+3*v[1],'y')
-ax.text(-u[0]+3*v[0]+0.25,-u[1]+3*v[1]+0.25,r'$\bf q$',size=12);
+    fig.plotPoint(f*u[0], f*u[1])
+    fig.text(f*u[0]+0.25, f*u[1]-0.25, r'${}{{\bf u}}$'.format(f), size=12)
+    fig.plotPoint(f*v[0], f*v[1])
+    fig.text(f*v[0]+0.25, f*v[1]-0.25, r'${}{{\bf v}}$'.format(f), size=12)
+fig.plotArrowVec(u, color='b')
+fig.plotArrowVec(v, color='b')
+fig.plotPoint(2*u[0]+v[0], 2*u[1]+v[1], 'g')
+fig.text(2*u[0]+v[0]+0.25, 2*u[1]+v[1]+0.25, r'$\bf w$', size=12)
+fig.plotPoint(-u[0]-v[0], -u[1]-v[1], 'b')
+fig.text(-u[0]-v[0]+0.25, -u[1]-v[1]+0.25, r'$\bf p$', size=12)
+fig.plotPoint(-u[0]+3*v[0], -u[1]+3*v[1], 'y')
+fig.text(-u[0]+3*v[0]+0.25, -u[1]+3*v[1]+0.25, r'$\bf q$', size=12)
+fig.exploreCombinations(u, v, named = {'w': (2, 1), 'p': (-1, -1), 'q': (-1, 3)})
+fig.render()
 ```
 
+::::: {.columns}
+:::: {.column width="33%"}
 ::: {.fragment}
 $${\bf w} = 2{\bf u} + {\bf v}$$
 :::
-
+::::
+:::: {.column width="33%"}
 ::: {.fragment}
 $${\bf p} = -{\bf u} - {\bf v}$$
 :::
-
+::::
+:::: {.column width="33%"}
 ::: {.fragment}
 $${\bf q} = -{\bf u} + 3{\bf v}$$
 :::
-
-::: {.content-visible when-profile="slides"}
-##
-:::
-
-```{python}
-#| echo: false
-ax = ut.plotSetup(-6, 6, -4, 4, size=(10, 5))
-ut.centerAxes(ax)
-ax.set_xticks([])
-ax.set_yticks([])
-factors = [-3, -2, -1, 0, 1, 2, 3]
-u = [2, 1]
-v = [-1, 1]
-for f in factors:
-    ut.plotPoint(ax, f*u[0], f*u[1])
-    ax.text(f*u[0]+0.25,f*u[1]-0.25,r'{}$\bf u$'.format(f),size=12)
-    ut.plotPoint(ax, f*v[0], f*v[1])
-    ax.text(f*v[0]+0.25,f*v[1]-0.25,r'{}$\bf v$'.format(f),size=12)
-ax.plot([factors[0]*u[0],factors[-1]*u[0]],[factors[0]*u[1],factors[-1]*u[1]],'b--')
-ax.plot([factors[0]*v[0],factors[-1]*v[0]],[factors[0]*v[1],factors[-1]*v[1]],'b--')
-ut.plotPoint(ax,2*u[0]+v[0],2*u[1]+v[1],'g')
-ax.text(2*u[0]+v[0]+0.25,2*u[1]+v[1]+0.25,r'${\bf w} = 2{\bf u} + {\bf v}$',size=12)
-ut.plotPoint(ax,-u[0]-v[0],-u[1]-v[1],'b')
-ax.text(-u[0]-v[0]-1.2,-u[1]-v[1]-0.5,r'${\bf p} = -{\bf u} -{\bf v}$',size=12)
-ut.plotPoint(ax,-u[0]+3*v[0],-u[1]+3*v[1],'y')
-ax.text(-u[0]+3*v[0]-0.25,-u[1]+3*v[1]+0.35,r'${\bf q} = -{\bf u} + 3{\bf v}$',size=12);
-```
+::::
+:::::
 
 ::: {.content-visible when-profile="slides"}
 ##
@@ -444,22 +408,10 @@ fig.plotPoint(a1[0], a1[1], a1[2], 'b')
 fig.plotPoint(a2[0], a2[1], a2[2], 'b')
 fig.plotPoint(b[0], b[1], b[2], 'r')
 fig.plotPoint(0, 0, 0, 'b')
-fig.ax.quiver(0, 0, 0, a1[0], a1[1], a1[2], length = 1)
-fig.ax.quiver(0, 0, 0, a2[0], a2[1], a2[2], length = 1, lw = 1)
+fig.plotArrow([0, 0, 0], a1)
+fig.plotArrow([0, 0, 0], a2, lw = 1)
 fig.set_title(r'Can we find $x_1\mathbf{a_1} + x_2\mathbf{a_2} = \mathbf{b}$?')
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 
@@ -533,23 +485,11 @@ fig.plotPoint(a1[0], a1[1], a1[2], 'b')
 fig.plotPoint(a2[0], a2[1], a2[2], 'b')
 fig.plotPoint(b[0], b[1], b[2], 'r')
 fig.plotPoint(0, 0, 0, 'b')
-fig.ax.quiver(0, 0, 0, a1[0], a1[1], a1[2], length = 3, arrow_length_ratio = 0.15, lw = 2)
-fig.ax.quiver(3 * a1[0], 3 * a1[1], 3 * a1[2], a2[0], a2[1], a2[2], length = 2, arrow_length_ratio = 0.15, lw = 2)
+fig.plotArrow([0, 0, 0], a1, length = 3, arrow_length_ratio = 0.15, lw = 2)
+fig.plotArrow([3 * a1[0], 3 * a1[1], 3 * a1[2]], a2, length = 2, arrow_length_ratio = 0.15, lw = 2)
 fig.text(3*a1[0]+0.3, 3*a1[1]+0.3, 3*a1[2]+0.3, r'$3\bf a_1$', '3 a1', size=14)
 fig.set_title(r'$3\mathbf{a_1} + 2\mathbf{a_2} = \mathbf{b}$')
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 
@@ -657,19 +597,7 @@ fig.plotIntersection([0,0,1,0], [0,1,0,0])
 fig.plotIntersection([0,0,1,0], [1,0,0,0])
 fig.plotIntersection([0,1,0,0], [1,0,0,0])
 fig.set_title('Span of a Single Vector')
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 
 ::: {.content-visible when-profile="slides"}
@@ -700,19 +628,7 @@ fig.plotIntersection([0,0,1,0], [0,1,0,0])
 fig.plotIntersection([0,0,1,0], [1,0,0,0])
 fig.plotIntersection([0,1,0,0], [1,0,0,0])
 fig.set_title('Span of two vectors')
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 
 ## Asking Whether a Vector Lies Within a Span
@@ -778,19 +694,7 @@ fig.plotPoint(b[0], b[1], b[2], 'b')
 fig.plotPoint(0, 0, 0, 'b')
 fig.ax.view_init(azim=135.0,elev=43.0)
 fig.set_title('An Inconsistent System', size = 14)
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 
@@ -840,19 +744,7 @@ fig.plotPoint(0, 0, 0, 'b')
 fig.ax.view_init(azim=135.0,elev=43.0)
 # plt.suptitle('$x_1{\bf a_1} + x_2{\bf a_2} = {\bf b}$',size=20)
 fig.set_title('Inconsistent Vector Equation')
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 ::::
@@ -877,19 +769,7 @@ fig.plotLinEqn(eq3, 'Blue')
 fig.plotIntersection(eq1, eq3, color = 'Brown')
 fig.plotIntersection(eq2, eq3, color = 'Green')
 fig.set_title('Inconsistent System of Equations', size = 14)
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 ::::

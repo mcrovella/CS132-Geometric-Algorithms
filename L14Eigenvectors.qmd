@@ -129,7 +129,8 @@ epidemic = pd.DataFrame(x, columns = ['Exposed', 'Infectious', 'Recovered'])
 epidemic.plot(figsize = (6, 4))
 plt.xlabel('Day', size = 14)
 plt.ylabel('Number of People', size = 14)
-plt.title('Predicted Course of the Epidemic', size = 20);
+plt.title('Predicted Course of the Epidemic', size = 20)
+ut.render_figure()
 ```
 :::
 
@@ -154,7 +155,8 @@ plt.axhline(1.1, color = 'k', linestyle = ':', linewidth = 1)
 plt.ylim(ymin = 0.9, ymax = 1.6)
 plt.xlabel('Day', size = 14)
 plt.ylabel('Size compared to previous day', size = 14)
-plt.title('Daily Growth of Each Group', size = 20);
+plt.title('Daily Growth of Each Group', size = 20)
+ut.render_figure()
 ```
 :::
 
@@ -216,61 +218,6 @@ That is the idea we will develop today.
 
 ::: {.content-visible when-profile="slides"}
 ##
-
-Demo: eigshow
-
-##
-:::
-
-::: {.content-visible when-profile="web"}
-Let's start with a simple example: a __shear__ matrix:
-
-$$ A = \begin{bmatrix}1&0.1\\0&1\end{bmatrix} $$
-
-Let's look at what this matrix does to each point in the plane.
-
-```{python}
-#| echo: False
-A = np.array([[1, 0.1],
-              [0,   1]])
-ax = ut.plotSetup(-7,7,-7, 7, size=(8,6))
-ut.centerAxes(ax)
-for x in range(-6,7):
-    for y in range(-6,7):
-        v = np.array([x,y])
-        ut.plotVec(ax, v)
-        ut.plotVec(ax, A.dot(v),'b')
-```
-
-We can use arrows to show how each red point is moved to the corresponding blue point.
-
-```{python}
-#| echo: False
-ax = ut.plotSetup(-7,7,-7, 7, size=(8,6))
-ut.centerAxes(ax)
-A = np.array([[1,0.1],[0,1]])
-for x in range(-6,7):
-    for y in range(-6,7):
-        ut.plotArrowVec(ax, A.dot(np.array([x,y])), [x,y])
-```
-
-Now let's look at a more complicated situation.
-
-Consider the matrix $A = \begin{bmatrix}1.0&0.2\\0.1&0.9\end{bmatrix}$.
-
-```{python}
-#| echo: False
-V = np.array([[2,-1],[1,1]])
-L = np.array([[1.1,0],
-              [0,0.8]])
-A = V.dot(L).dot(np.linalg.inv(V))
-ax = ut.plotSetup(-7,7,-7, 7, size=(12,8))
-ut.centerAxes(ax)
-for x in range(-6,7):
-    for y in range(-6,7):
-        v = np.array([x,y])
-        ut.plotArrowVec(ax, A.dot(v), v)
-```
 :::
 
 The starting point for understanding what $A$ does is to look for special vectors which __do not change their direction__ when multiplied by $A$.
@@ -296,7 +243,8 @@ ax.text(A.dot(v)[0],A.dot(v)[1]+0.2,r'$A{\bf v}$',size=20)
 ut.plotArrowVec(ax, u, [0,0], color='Red')
 ut.plotArrowVec(ax, A.dot(u), [0,0], color='Red')
 ax.text(u[0]-0.5,u[1]+0.1,r'${\bf u}$',size=20)
-ax.text(A.dot(u)[0]-0.7,A.dot(u)[1]+0.3,r'$A{\bf u}$',size=20);
+ax.text(A.dot(u)[0]-0.7,A.dot(u)[1]+0.3,r'$A{\bf u}$',size=20)
+ut.render_figure()
 ```
 :::
 
@@ -318,7 +266,17 @@ where special vectors are transformed by $A$ into scalar multiples of themselves
 
 ::: {.content-visible when-profile="slides"}
 ##
-::: 
+:::
+
+```{python}
+#| echo: false
+# eigshow: drag x around the unit circle and watch Ax
+ut.eigshow_figure()
+```
+
+::: {.content-visible when-profile="slides"}
+##
+:::
 
 __Definitions.__  
 
@@ -511,7 +469,8 @@ ax.annotate('', xy=(A.dot(v)[0], A.dot(v)[1]),  xycoords='data',
                                 'connectionstyle' : 'arc3,rad=-0.5'},
                 )
 ax.text(3,9,r'Eigenspace for $\lambda$ = 7',size=16)
-ax.text(-9.5,8,r'Eigenspace for $\lambda = -4$',size=16);
+ax.text(-9.5,8,r'Eigenspace for $\lambda = -4$',size=16)
+ut.render_figure()
 ```
 :::
 
@@ -589,9 +548,11 @@ fig.plotPoint(u[0], u[1], u[2], 'r')
 fig.plotPoint(v[0], v[1], v[2], 'r')
 fig.plotPoint(w[0], w[1], w[2], 'r')
 fig.plotPoint(0, 0, 0, 'k')
-fig.ax.quiver(pts[:,0],pts[:,1],pts[:,2],pts[:,0],pts[:,1],pts[:,2],length=1.0,color='Red',lw=2)
+for p in pts:
+    fig.plotArrow(p, p, color='Red', lw=2)
 pts = 2.0*pts
-fig.ax.quiver(pts[:,0],pts[:,1],pts[:,2],pts[:,0],pts[:,1],pts[:,2],length=1.0,color='Blue',lw=2)
+for p in pts:
+    fig.plotArrow(p, p, color='Blue', lw=2)
 u = 2*u
 v = 2*v
 w = 2*w
@@ -602,18 +563,7 @@ fig.plotPoint(w[0], w[1], w[2], 'b')
 # ut.plotIntersection3d(ax,[0,0,1,0],[0,1,0,0])
 # ut.plotIntersection3d(ax,[0,0,1,0],[1,0,0,0])
 fig.plotIntersection([0,1,0,0], [1,0,0,0])
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 

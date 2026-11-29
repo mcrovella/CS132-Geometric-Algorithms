@@ -92,7 +92,8 @@ perpline1, perpline2 = ut.perp_sym(np.array([0,0]), u, v, 0.5)
 plt.plot(perpline1[0], perpline1[1], 'k', lw = 1)
 plt.plot(perpline2[0], perpline2[1], 'k', lw = 1)
 ax.text(2*pt[0],-0.75,r'$\mathbf{u}$',size=20)
-ax.text(pt[0]+0.1,pt[1]+0.2,r'$\mathbf{y}$',size=20);
+ax.text(pt[0]+0.1,pt[1]+0.2,r'$\mathbf{y}$',size=20)
+ut.render_figure()
 ```
 :::
 :::
@@ -130,7 +131,8 @@ ax.text(0+0.1,pt[1]+0.2,r'$\mathbf{z}$',size=20)
 perpline1, perpline2 = ut.perp_sym(np.array([0,0]), u, v, 0.5)
 plt.plot(perpline1[0], perpline1[1], 'k', lw = 1)
 plt.plot(perpline2[0], perpline2[1], 'k', lw = 1);
-# ax.text(0+0.1,pt[1]+0.2,r'$\mathbf{z = y -\hat{y}}$',size=20);
+# ax.text(0+0.1,pt[1]+0.2,r'$\mathbf{z = y -\hat{y}}$',size=20)
+ut.render_figure()
 ```
 :::
 
@@ -197,7 +199,8 @@ ax.text(2*pt[0],-0.75,r'$\mathbf{u}$',size=20)
 ax.text(pt[0]+0.1,pt[1]+0.2,r'$\mathbf{y}$',size=20)
 ax.text(0+0.1,pt[1]+0.2,r'$\mathbf{z = y -\hat{y}}$',size=20)
 ax.text(0+0.1,pt[1]+0.8,r'Component of $\mathbf{y}$ orthogonal to $\mathbf{u}$',size=16)
-ax.text(pt[0],-1.25,r'Orthogonal projection of $\mathbf{y}$ onto to $\mathbf{u}$',size=16);
+ax.text(pt[0],-1.25,r'Orthogonal projection of $\mathbf{y}$ onto to $\mathbf{u}$',size=16)
+ut.render_figure()
 ```
 :::
 :::
@@ -232,7 +235,8 @@ ax.text(2*pt[0],-0.75,r'$\mathbf{u}$',size=20)
 ax.text(pt[0]+0.1,pt[1]+0.2,r'$\mathbf{y}$',size=20)
 ax.text(0+0.1,pt[1]+0.2,r'$\mathbf{z = y -\hat{y}}$',size=20)
 ax.text(0+0.1,pt[1]+0.8,r'Component of $\mathbf{y}$ orthogonal to $\mathbf{u}$',size=16)
-ax.text(pt[0],-1.25,r'Orthogonal projection of $\mathbf{y}$ onto to $\mathbf{u}$',size=16);
+ax.text(pt[0],-1.25,r'Orthogonal projection of $\mathbf{y}$ onto to $\mathbf{u}$',size=16)
+ut.render_figure()
 ```
 :::
 
@@ -322,7 +326,8 @@ plt.plot(perpline1[0], perpline1[1], 'k', lw = 1)
 plt.plot(perpline2[0], perpline2[1], 'k', lw = 1)
 ax.plot([y[0],yhat[0]],[y[1],yhat[1]],'g--')
 ax.plot([0,y[0]],[0,y[1]],'b-')
-ax.plot([0,z[0]],[0,z[1]],'g-');
+ax.plot([0,z[0]],[0,z[1]],'g-')
+ut.render_figure()
 ```
 :::
 :::
@@ -359,7 +364,8 @@ plt.plot(perpline1[0], perpline1[1], 'k', lw = 1)
 plt.plot(perpline2[0], perpline2[1], 'k', lw = 1)
 ax.plot([y[0],yhat[0]],[y[1],yhat[1]],'g--')
 ax.plot([0,y[0]],[0,y[1]],'b-')
-ax.plot([0,z[0]],[0,z[1]],'g-');
+ax.plot([0,z[0]],[0,z[1]],'g-')
+ut.render_figure()
 ```
 :::
 :::
@@ -507,7 +513,8 @@ ax.text(11,4.5,r'$W$',size=20)
 perpline1, perpline2 = ut.perp_sym(yhat, y, np.array([0,0]), 0.75)
 plt.plot(perpline1[0], perpline1[1], 'k', lw = 1)
 plt.plot(perpline2[0], perpline2[1], 'k', lw = 1)
-ax.plot([y[0],yhat[0]],[y[1],yhat[1]],'b--');
+ax.plot([y[0],yhat[0]],[y[1],yhat[1]],'b--')
+ut.render_figure()
 ```
 :::
 :::
@@ -546,12 +553,11 @@ fig.text(wpos[0], wpos[1], wpos[2], r'$W$', 'W', size=22)
 # lines
 fig.plotLine([y, yhat], 'b')
 #ut.plotPoint3d(ax,0,0,0,'b')
-fig.ax.view_init(azim=57.0,elev=-75.0)
 fig.hideAxes() 
 fig.plotPerpSym(yhat, y, a2-2*a1, 2.5)
 fig.set_title(r'Projection of $\mathbf{y}$ onto Subspace $W$', 
               'Projection of y onto Subspace W', size = 16)
-qrcode = fig.save();
+fig.interactive(azim = 57, elev = -75, spin = False)
 ```
 :::
 :::
@@ -623,11 +629,10 @@ fig.plotLine([y, yhat], 'b')
 fig.plotLine([v, yhat], 'b')
 fig.plotLine([y, v], 'b')
 #ut.plotPoint3d(ax,0,0,0,'b')
-fig.ax.view_init(azim=57.0,elev=-69.0)
 fig.hideAxes() 
 fig.set_title(r'Relationship of $\mathbf{y}$ to $\hat{\mathbf{y}} = \operatorname{Proj}_W \mathbf{y}$', 
               'Relationship of y Proj_W y', size = 16)
-qrcode = fig.save();
+fig.interactive(azim = 57, elev = -69, spin = False)
 ```
 :::
 :::
@@ -725,17 +730,7 @@ fig.plotLinEqn([w[0], w[1], w[2], 0], 'Green')
 fig.plotLine([-1.3 * w, 1.3 * w], 'b')
 fig.text(1.3, 2.6, 4.1, r'$W$', 'W', 16)
 fig.text(-3.5, 3, 0.2, r'$W^\perp$', 'W-perp', 16)
-fig.ax.view_init(azim = 20, elev = 15)
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 15)
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 20 + 6 * np.arange(60),
-                       fargs = None,
-                       interval = 60,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 20, elev = 15)
 ```
 :::
 

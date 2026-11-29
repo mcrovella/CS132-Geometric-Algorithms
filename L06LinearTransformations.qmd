@@ -541,11 +541,14 @@ So to find the matrix of any given linear transformation of vectors in $\mathbb{
 
 ```{python}
 #| echo: false
-ax = dm.plotSetup(-3,3,-3,3,size=(6,6))
-ax.plot([0],[1],'ro',markersize=8)
-ax.text(0.25,1,'(0,1)',size=20)
-ax.plot([1],[0],'ro',markersize=8)
-ax.text(1.25,0.25,'(1,0)',size=20);
+fig = ut.two_d_figure('Figure 6.2d.1', -3, 3, -3, 3, size=(6,6))
+fig.centerAxes()
+fig.equalAxes()
+fig.plotPoint(0, 1, 'r')
+fig.text(0.25, 1, '$(0,1)$', size=20)
+fig.plotPoint(1, 0, 'r')
+fig.text(1.25, 0.25, '$(1,0)$', size=20)
+fig.render()
 ```
 ::: {.content-visible when-profile="slides"}
 ##
@@ -562,35 +565,25 @@ For example, let's consider rotation about the origin as a kind of transformatio
 #| echo: false
 u = np.array([1.5, 0.75])
 v = np.array([0.25, 1])
-diamond = np.array([[0,0], u,  u+v, v]).T
-ax = dm.plotSetup()
-plt.plot(u[0], u[1], 'go')
-plt.plot(v[0], v[1], 'yo')
-ax.text(u[0]+.25,u[1],r'$\bf{u}$',size=20)
-ax.text(v[0],v[1]-.35,r'$\bf{v}$',size=20)
+fig = ut.two_d_figure('Figure 6.2d.2', -3, 3, -3, 3, size=(6,6))
+fig.centerAxes()
+fig.equalAxes()
+fig.plotPoint(u[0], u[1], 'g')
+fig.plotPoint(v[0], v[1], 'y')
+fig.text(u[0]+.25, u[1], r'$\bf{u}$', size=20)
+fig.text(v[0], v[1]-.35, r'$\bf{v}$', size=20)
 rotation = np.array([[0, -1],[1, 0]])
 up = rotation @ u
 vp = rotation @ v
-plt.plot(up[0], up[1], 'go')
-plt.plot(vp[0], vp[1], 'yo')
-ax.text(up[0]-1,up[1],r'$T(\mathbf{u})$',size=20)
-ax.text(vp[0]-.9,vp[1]+.15,r'$T(\mathbf{v})$',size=20)
-ax.text(0.75, 1.75, r'$\theta$', size = 20)
-ax.text(-.5, 0.25, r'$\theta$', size = 20)
-ax.annotate("",
-            xy=((up)[0]+.1, (up)[1]+.1), xycoords='data',
-            xytext=((u)[0]-.1, (u)[1]+.1), textcoords='data',
-            size=20, va="center", ha="center",
-            arrowprops=dict(arrowstyle="simple",
-                            connectionstyle="arc3,rad=0.3"),
-            )
-ax.annotate("",
-            xy=((vp)[0]+.1, (vp)[1]+.1), xycoords='data',
-            xytext=((v)[0]-.1, (v)[1]), textcoords='data',
-            size=20, va="center", ha="center",
-            arrowprops=dict(arrowstyle="simple",
-                            connectionstyle="arc3,rad=0.3"),
-            );
+fig.plotPoint(up[0], up[1], 'g')
+fig.plotPoint(vp[0], vp[1], 'y')
+fig.text(up[0]-1, up[1], r'$T(\mathbf{u})$', size=20)
+fig.text(vp[0]-.9, vp[1]+.15, r'$T(\mathbf{v})$', size=20)
+fig.text(0.75, 1.75, r'$\theta$', size = 20)
+fig.text(-.5, 0.25, r'$\theta$', size = 20)
+fig.plotCurvedArrow([u[0]-.1, u[1]+.1], [up[0]+.1, up[1]+.1])
+fig.plotCurvedArrow([v[0]-.1, v[1]], [vp[0]+.1, vp[1]+.1])
+fig.render()
 ```
 :::
 
@@ -611,25 +604,11 @@ This figure shows that "the rotation of $\mathbf{u+v}$ is the sum of the rotatio
 #| echo: false
 u = np.array([1.5, 0.75])
 v = np.array([0.25, 1])
-diamond = np.array([[0,0], u,  u+v, v]).T
-ax = dm.plotSetup()
-dm.plotSquare(diamond)
-ax.text(u[0]+.25,u[1],r'$\bf{u}$',size=20)
-ax.text(v[0],v[1]+.25,r'$\bf{v}$',size=20)
-ax.text(u[0]+v[0]+.25,u[1]+v[1],r'$\bf{u + v}$',size=20)
-rotation = np.array([[0, -1],[1, 0]])
-up = rotation @ u
-vp = rotation @ v
-diamond = np.array([[0,0], up,  up+vp, vp]).T
-dm.plotSquare(diamond)
-ax.text(0.75, 2.4, r'$\theta$', size = 20)
-ax.annotate("",
-            xy=((up+vp)[0]+.1, (up+vp)[1]+.1), xycoords='data',
-            xytext=((u+v)[0]-.1, (u+v)[1]+.1), textcoords='data',
-            size=20, va="center", ha="center",
-            arrowprops=dict(arrowstyle="simple",
-                            connectionstyle="arc3,rad=0.3"),
-            );
+fig = ut.two_d_figure('Figure 6.2d.3', -3, 3, -3, 3, size=(6,6))
+fig.centerAxes()
+fig.equalAxes()
+fig.exploreRotation(u, v, angle = 90)
+fig.render()
 ```
 :::
 
@@ -656,59 +635,11 @@ Referring to the diagram below, we can see that $\left[\begin{array}{r}1\\0\end{
 
 ```{python}
 #| echo: false
-import matplotlib.patches as patches
-ax = dm.plotSetup(-1.2, 1.2, -0.5, 1.2)
-# red circle portion
-arc = patches.Arc([0., 0.], 2., 2., angle = 0., theta1 = 340., 
-                 theta2 = 200.,
-                 linewidth = 2, color = 'r',
-                 linestyle = '-.')
-ax.add_patch(arc)
-#
-# labels
-ax.text(1.1, 0.1, r'$\mathbf{e}_1 = (1, 0)$', size = 20)
-ax.text(0.1, 1.1, r'$\mathbf{e}_2 = (0, 1)$', size = 20)
-#
-# angle of rotation and rotated points
-theta = np.pi / 6
-e1t = [np.cos(theta), np.sin(theta)]
-e2t = [-np.sin(theta), np.cos(theta)]
-#
-# theta labels
-ax.text(0.5, 0.08, r'$\theta$', size = 20)
-ax.text(-0.25, 0.5, r'$\theta$', size = 20)
-#
-# arrows from origin
-ax.arrow(0, 0, e1t[0], e1t[1],
-        length_includes_head = True,
-        width = .02)
-ax.arrow(0, 0, e2t[0], e2t[1],
-        length_includes_head = True,
-        width = .02)
-#
-# new point labels
-ax.text(e1t[0]+.05, e1t[1]+.05, r'$[\cos\; \theta, \sin \;\theta]$', size = 20)
-ax.text(e2t[0]-1.1, e2t[1]+.05, r'$[-\sin\; \theta, \cos \;\theta]$', size = 20)
-#
-# curved arrows showing rotation
-ax.annotate("",
-            xytext=(0.7, 0), xycoords='data',
-            xy=(0.7*e1t[0], 0.7*e1t[1]), textcoords='data',
-            size=10, va="center", ha="center",
-            arrowprops=dict(arrowstyle="simple",
-                            connectionstyle="arc3,rad=0.3"),
-            )
-ax.annotate("",
-            xytext=(0, 0.7), xycoords='data',
-            xy=(0.7*e2t[0], 0.7*e2t[1]), textcoords='data',
-            size=10, va="center", ha="center",
-            arrowprops=dict(arrowstyle="simple",
-                            connectionstyle="arc3,rad=0.3"),
-            )
-#
-# new points
-plt.plot([e1t[0], e2t[0]], [e1t[1], e2t[1]], 'bo', markersize = 10)
-plt.plot([0, 1], [1, 0], 'go', markersize = 10);
+fig = ut.two_d_figure('Figure 6.2d.4', -2.1, 2.1, -0.5, 1.3, size=(8,4))
+fig.centerAxes()
+fig.equalAxes()
+fig.exploreUnitRotation(angle = 30)
+fig.render()
 ```
 :::
 

@@ -605,12 +605,9 @@ In the figure below, $A = \begin{bmatrix}\mathbf{a}_1 & \mathbf{a}_2 & \mathbf{a
 ::: {.fragment .ctrd}
 ```{python}
 #| echo: false
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection
-
-def plot_parallelepiped(ax, A, color):
-    # draw the image of the unit cube under the 3x3 matrix A
-    # the six faces of the unit cube, each as an ordered list of four corners
-    faces = []
+def plot_parallelepiped(fig, A, color):
+    # draw the image of the unit cube under the 3x3 matrix A:
+    # each of the six faces of the unit cube, as an ordered list of four corners
     for axis in range(3):
         for val in [0, 1]:
             face = []
@@ -620,40 +617,22 @@ def plot_parallelepiped(ax, A, color):
                 corner[(axis + 1) % 3] = s
                 corner[(axis + 2) % 3] = t
                 face.append(A @ corner)
-            faces.append(face)
-    ax.add_collection3d(Poly3DCollection(faces, facecolor = color, edgecolor = color,
-                                         alpha = 0.15, linewidth = 1.5))
-
+            fig.plotPolygon(face, color, alpha = 0.15)
 A = np.array([[1.5,  0.5,  0.25],
               [0.25, 1.75, 0.5],
               [0.25, 0.5,  2.0]])
-fig = plt.figure(figsize = (5, 5))
-ax = fig.add_subplot(111, projection = '3d')
+fig = ut.three_d_figure((7, 1), 'The unit cube and its image under A', 
+                        0, 3, 0, 3, 0, 3, figsize = (5, 5), qr = qr_setting)
 plt.close()
 # the unit cube, and its image under A
-plot_parallelepiped(ax, np.eye(3), 'r')
-plot_parallelepiped(ax, A, 'b')
+plot_parallelepiped(fig, np.eye(3), 'r')
+plot_parallelepiped(fig, A, 'b')
 # the columns of A are the edges of the transformed cube
 for i in range(3):
-    ax.plot(*[[0, A[k, i]] for k in range(3)], 'b-', linewidth = 3)
-    ax.text(*(1.08 * A[:, i]), rf'$\mathbf{{a}}_{i+1}$', size = 14)
-ax.set_xlim([0, 3]); ax.set_ylim([0, 3]); ax.set_zlim([0, 3])
-ax.set_box_aspect((1, 1, 1))
-ax.set_xlabel('$x_1$', size = 15)
-ax.set_ylabel('$x_2$', size = 15)
-ax.set_zlabel('$x_3$', size = 15)
-ax.set_title(r'The unit cube (red) and its image under $A$ (blue)')
-ax.view_init(azim = 30, elev = 22)
-#
-def anim(frame):
-    ax.view_init(azim = frame, elev = 22)
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig, anim,
-                       frames = 30 + 6 * np.arange(60),
-                       fargs = None,
-                       interval = 60,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+    fig.plotLine([[0, 0, 0], A[:, i]], 'b')
+    fig.text(*(1.08 * A[:, i]), rf'$\mathbf{{a}}_{i+1}$', f'a_{i+1}', size = 14)
+fig.set_title(r'The unit cube (red) and its image under $A$ (blue)')
+fig.interactive(azim = 30, elev = 22)
 ```
 :::
 

@@ -392,7 +392,7 @@ ax = plt.subplot(133)
 plt.plot(range(15),xs.T[2],'o-')
 ax.set_ylim([0,1])
 plt.title(r'$x_3$',size=24)
-plt.tight_layout()
+ut.render_figure()
 ```
 :::
 
@@ -729,7 +729,7 @@ ax = plt.subplot(133)
 plt.plot(range(15),xs.T[2],'o-')
 ax.set_ylim([0,1])
 plt.title(r'$x_3$',size=24)
-plt.tight_layout()
+ut.render_figure()
 ```
 :::
 
@@ -766,7 +766,7 @@ ax = plt.subplot(133)
 plt.plot(range(15),xs.T[2],'o-',range(15),ys.T[2],'o-r')
 ax.set_ylim([0,1])
 plt.title(r'$x_3$',size=24)
-plt.tight_layout()
+ut.render_figure()
 ```
 :::
 
@@ -795,18 +795,7 @@ for i in range(10):
     x = xnext
 fig.text(x[0][0]-0.05, x[1][0], x[2][0]+0.05, 'Steady State', 'Steady State', 12)
 fig.plotPoint(x[0][0], x[1][0], x[2][0], 'k')
-fig.ax.view_init(azim=40.0,elev=20.0)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 20)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 5 * np.arange(72),
-                       fargs = None,
-                       interval = 100).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 40, elev = 20)
 ```
 
 Although we have been showing each component converging separately, in fact the entire state vector of the system can be thought of as evolving in space.

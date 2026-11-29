@@ -389,6 +389,10 @@ Let's see this geometrically.   Here are two linear transformations of $\mathbb{
 * $R = \left[\begin{array}{rr}0 & -1\\1&0\end{array}\right]$ __rotates__ counterclockwise by 90°, and
 * $S = \left[\begin{array}{rr}2 & 0\\0&1\end{array}\right]$ __stretches__ horizontally by a factor of 2.
 
+::: {.content-visible when-profile="slides"}
+##
+:::
+
 ::: {.fragment}
 Let's apply both of them to our note shape, in each of the two possible orders.
 
@@ -420,7 +424,7 @@ figs = [(S, R, r'Stretch, then rotate:  $RS$',
         (R, S, r'Rotate, then stretch:  $SR$', 
             [(1.0, 2.15), (-1.1, 1.85), 0.4], [(-1.2, 0.15), (-2.9, 0.15), -0.5])]
 for first, second, title, arrow1, arrow2 in figs:
-    ax = dm.plotSetup(-4.5, 4.5, -2, 4.5, size = (5, 4))
+    ax = dm.plotSetup(-4.5, 4.5, -1, 4.5, size = (5, 4))
     dm.plotShape(note)
     dm.plotShape(first @ note, 'g')
     dm.plotShape(second @ (first @ note), 'r')
@@ -469,6 +473,10 @@ Hold the book flat in front of you, and rotate it twice, by 90° each time:
 * once around the $x_3$ axis.
 :::
 
+::: {.content-visible when-profile="slides"}
+##
+:::
+
 ::: {.fragment}
 Now go back to the starting position, and do the same two rotations __in the opposite order.__
 
@@ -478,117 +486,13 @@ Does the book end up in the same position?
 ::: {.fragment .ctrd}
 ```{python}
 #| echo: false
-from mpl_toolkits.mplot3d.art3d import Poly3DCollection
-
-def rot(axis, theta):
-    # the matrix that rotates by angle theta around a coordinate axis (0, 1, or 2)
-    c, s = np.cos(theta), np.sin(theta)
-    i, j = (axis + 1) % 3, (axis + 2) % 3
-    M = np.eye(3)
-    M[i, i], M[i, j], M[j, i], M[j, j] = c, -s, s, c
-    return M
-
 # a box shaped like a book, centered on the origin; each face has its own color
 dims = np.array([1.0, 1.5, 0.3])
 face_colors = ['tab:red', 'tab:orange', 'tab:blue', 'tab:cyan', 'tab:green', 'gold']
-
-def book_faces(M):
-    # the six faces of the book after it has been transformed by the matrix M
-    faces = []
-    for axis in range(3):
-        for val in [-1, 1]:
-            face = []
-            for s, t in [(-1, -1), (1, -1), (1, 1), (-1, 1)]:
-                corner = np.zeros(3)
-                corner[axis] = val
-                corner[(axis + 1) % 3] = s
-                corner[(axis + 2) % 3] = t
-                face.append(M @ (corner * dims))
-            faces.append(face)
-    return faces
-
-fig = plt.figure(figsize = (9, 4.5))
-plt.close()
 # each panel: (axis of first rotation, axis of second rotation)
 orders = [(0, 2), (2, 0)]
-names = ['$x_1$', '$x_2$', '$x_3$']
-azim, elev = 25, 20
-# unit vector pointing from the scene toward the viewer
-view_dir = np.array([np.cos(np.radians(elev)) * np.cos(np.radians(azim)),
-                     np.cos(np.radians(elev)) * np.sin(np.radians(azim)),
-                     np.sin(np.radians(elev))])
-# sample points along each coordinate axis
-n_pts = 400
-axis_pts = []
-for a in range(3):
-    pts = np.zeros((n_pts, 3))
-    pts[:, a] = np.linspace(-2, 2, n_pts)
-    axis_pts.append(pts)
-
-def hidden_by_book(pts, M):
-    # True for each point that the viewer cannot see because the book 
-    # (transformed by M) is in the way.  A point is hidden if a ray from the 
-    # point toward the viewer passes through the book.
-    # Work in the book's own coordinates, where it is an axis-aligned box.
-    p = pts @ M
-    d = view_dir @ M
-    with np.errstate(divide = 'ignore', invalid = 'ignore'):
-        t1 = (-dims - p) / d
-        t2 = ( dims - p) / d
-    t_enter = np.nanmax(np.minimum(t1, t2), axis = 1)
-    t_exit = np.nanmin(np.maximum(t1, t2), axis = 1)
-    return (t_exit > 1e-9) & (t_enter <= t_exit)
-
-books = []
-axis_lines = []
-for k, (first, second) in enumerate(orders):
-    ax = fig.add_subplot(1, 2, k + 1, projection = '3d')
-    ax.set_proj_type('ortho')
-    # draw in the order we specify, so that the axes are drawn over the book
-    ax.computed_zorder = False
-    panel_lines = []
-    for a in range(3):
-        # each axis is drawn in two parts: the part that is in view (solid)
-        # and the part that is behind or inside the book (dotted)
-        seen, = ax.plot([], [], [], 'k-', linewidth = 1.2, zorder = 10)
-        unseen, = ax.plot([], [], [], ':', color = 'k', linewidth = 1.2, zorder = 10)
-        panel_lines.append((seen, unseen))
-        ax.text(*(1.15 * axis_pts[a][-1]), names[a], size = 12, zorder = 10)
-    axis_lines.append(panel_lines)
-    book = Poly3DCollection(book_faces(np.eye(3)), facecolors = face_colors,
-                            edgecolor = 'k', linewidth = 0.8, zorder = 1)
-    ax.add_collection3d(book)
-    books.append(book)
-    ax.set_xlim([-1.6, 1.6]); ax.set_ylim([-1.6, 1.6]); ax.set_zlim([-1.6, 1.6])
-    ax.set_box_aspect((1, 1, 1))
-    ax.set_axis_off()
-    ax.view_init(azim = azim, elev = elev)
-    ax.set_title(f'First rotate about {names[first]},\nthen about {names[second]}', size = 13)
-fig.subplots_adjust(left = 0, right = 1, bottom = 0, top = 0.85, wspace = 0)
-
-# number of frames to pause, and number of frames for each 90 degree turn
-n_hold, n_turn = 8, 18
-def anim(frame):
-    # fraction of the first and of the second rotation completed at this frame
-    t1 = np.clip((frame - n_hold) / n_turn, 0, 1)
-    t2 = np.clip((frame - 2 * n_hold - n_turn) / n_turn, 0, 1)
-    for book, panel_lines, (first, second) in zip(books, axis_lines, orders):
-        M = rot(second, t2 * np.pi / 2) @ rot(first, t1 * np.pi / 2)
-        book.set_verts(book_faces(M))
-        for pts, (seen, unseen) in zip(axis_pts, panel_lines):
-            hidden = hidden_by_book(pts, M)
-            seen_pts = np.where(hidden[:, None], np.nan, pts)
-            unseen_pts = np.where(hidden[:, None], pts, np.nan)
-            seen.set_data_3d(*seen_pts.T)
-            unseen.set_data_3d(*unseen_pts.T)
-anim(0)
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig, anim,
-                       frames = np.arange(2 * n_turn + 4 * n_hold),
-                       fargs = None,
-                       interval = 80,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+# the slider under the figure performs the two quarter turns, one after the other
+ut.rotation_order_figure(dims, face_colors, orders, azim = 25, elev = 20)
 ```
 :::
 

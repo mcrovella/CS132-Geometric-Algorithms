@@ -182,7 +182,7 @@ fig = ut.two_d_figure('Figure 1.2d.1', size = (5,5))
 fig.centerAxes()
 fig.plotLinEqn( 1, -2, -1, color = 'r')
 fig.plotLinEqn(-1,  3,  3, color = 'b')
-plt.legend(loc='best', fontsize = 14);
+fig.render()
 ```
 :::
 
@@ -200,7 +200,7 @@ fig = ut.two_d_figure('Figure 1.2d.2', size = (5,5))
 fig.centerAxes()
 fig.plotLinEqn( 1, -2, -1, color = 'r')
 fig.plotLinEqn(-1,  2,  3, color = 'b')
-plt.legend(loc='best', fontsize = 14);
+fig.render()
 ```
 
 ::: {.fragment}
@@ -217,7 +217,7 @@ fig = ut.two_d_figure('Figure 1.2d.3', size = (5,5))
 fig.centerAxes()
 fig.plotLinEqn( 1, -2, -1, color = 'r')
 fig.plotLinEqn(-1,  2,  1, format = '--', color = 'b')
-plt.legend(loc='best', fontsize = 14)
+fig.render()
 ```
 
 ::: {.fragment}
@@ -250,19 +250,7 @@ fig.plotIntersection(eq1, eq2, color='Blue', line_type='--')
 fig.plotIntersection(eq2, eq3, color='Blue', line_type='--')
 fig.plotIntersection(eq1, eq3, color='Blue', line_type='--')
 # fig.set_title('Example 1')
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 4 * np.arange(90),
-                       fargs = None,
-                       interval = 30,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 
 ::: {.content-visible when-profile="slides"}
@@ -287,19 +275,7 @@ fig.plotIntersection(eq1, eq2, color='Blue', line_type='--')
 fig.plotIntersection(eq2, eq3, color='Blue', line_type='--')
 fig.plotIntersection(eq1, eq3, color='Blue', line_type='--')
 # fig.set_title('Example 2')
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 4 * np.arange(90),
-                       fargs = None,
-                       interval = 30,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 
 ::: {.content-visible when-profile="slides"}
@@ -325,19 +301,7 @@ fig.plotIntersection(eq2, eq3, color='Blue', line_type='--')
 fig.plotIntersection(eq1, eq3, color='Blue', line_type='--')
 #fig.set_title('Example 3')
 #
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 4 * np.arange(90),
-                       fargs = None,
-                       interval = 30,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 
 ::: {.content-visible when-profile="slides"}
@@ -363,19 +327,7 @@ fig.plotLinEqn(eq3, 'Blue')
 # fig.plotIntersection(eq1, eq3, color='Blue', line_type='--')
 #fig.set_title('Example 4')
 # 
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 4 * np.arange(90),
-                       fargs = None,
-                       interval = 30,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 
 ::: {.content-visible when-profile="slides"}
@@ -401,19 +353,7 @@ fig.plotIntersection(eq1, eq2, color='Blue', line_type='--')
 fig.plotIntersection(eq1, eq3, color='Blue', line_type='--')
 # fig.set_title('Example 5')
 #
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 4 * np.arange(90),
-                       fargs = None,
-                       interval = 30,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 
 ## The Matrices of a System
@@ -762,18 +702,19 @@ fig = ut.three_d_figure((1, 6), fig_desc = format(ut.formatEqn(eq1[0:3], eq1[3])
                         xmin = -5, xmax = 5, ymin = -5, ymax = 5, zmin = -5, zmax = 5, qr = qr_setting)
 fig.plotLinEqn(eq1, 'Brown')
 fig.set_title('${}$'.format(ut.formatEqn(eq1[0:3], eq1[3])))
-fig.save()
+display(fig.interactive(spin = False))
 
 fig = ut.three_d_figure((1, 7), format(ut.formatEqn(eq2[0:3], eq2[3])),
                         xmin = -5, xmax = 5, ymin = -5, ymax = 5, zmin = -5, zmax = 5, qr = qr_setting)
 fig.plotLinEqn(eq2, 'Green')
 fig.set_title('${}$'.format(ut.formatEqn(eq2[0:3], eq2[3])))
-fig.save()
+display(fig.interactive(spin = False))
 
 fig = ut.three_d_figure((1, 8), fig_desc = format(ut.formatEqn(eq3[0:3], eq3[3])),
                         xmin = -5, xmax = 5, ymin = -5, ymax = 5, zmin = -5, zmax = 5, qr = qr_setting)
 fig.plotLinEqn(eq3, 'Blue')
 fig.set_title('${}$'.format(ut.formatEqn(eq3[0:3], eq3[3])))
+display(fig.interactive(spin = False))
 ```
 :::
 
@@ -820,19 +761,7 @@ fig.plotIntersection(eq1, eq3, color='Blue', line_type='--')
 fig.plotPoint(1, -2, 0)
 fig.set_title('All Three Equations')
 #
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 4 * np.arange(90),
-                       fargs = None,
-                       interval = 30,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 ::::
@@ -857,19 +786,7 @@ fig.plotIntersection(eq1, eq3, color='Blue', line_type='--')
 fig.plotPoint(1, -2, 0)
 fig.set_title('The Equivalent System')
 # 
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 4 * np.arange(90),
-                       fargs = None,
-                       interval = 30,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 ::::
@@ -1077,18 +994,19 @@ fig = ut.three_d_figure((1, 11), fig_desc = format(ut.formatEqn(eq1[0:3], eq1[3]
                         xmin = -4, xmax = 4, ymin = -4, ymax = 4, zmin = -4, zmax = 4, qr = qr_setting)
 fig.plotLinEqn(eq1, 'Brown')
 fig.set_title('${}$'.format(ut.formatEqn(eq1[0:3], eq1[3])))
-fig.save()
+display(fig.interactive(spin = False))
 
 fig = ut.three_d_figure((1, 12), fig_desc = format(ut.formatEqn(eq2[0:3], eq2[3])),
                         xmin = -4, xmax = 4, ymin = -4, ymax = 4, zmin = -4, zmax = 4, qr = qr_setting)
 fig.plotLinEqn(eq2, 'Green')
 fig.set_title('${}$'.format(ut.formatEqn(eq2[0:3], eq2[3])))
-fig.save()
+display(fig.interactive(spin = False))
 
 fig = ut.three_d_figure((1, 13), fig_desc = format(ut.formatEqn(eq3[0:3], eq3[3])),
                         xmin = -4, xmax = 4, ymin = -4, ymax = 4, zmin = -4, zmax = 4, qr = qr_setting)
 fig.plotLinEqn(eq3, 'Blue')
 fig.set_title('${}$'.format(ut.formatEqn(eq3[0:3], eq3[3])))
+display(fig.interactive(spin = False))
 ```
 :::
 
@@ -1106,19 +1024,7 @@ fig.plotIntersection(eq1, eq2, color='Blue')
 fig.plotIntersection(eq1, eq3, color='Blue')
 fig.set_title('All Three Equations')
 # 
-fig.ax.view_init(azim = 0, elev = 22)
-fig.save()
-#
-def anim(frame):
-    fig.ax.view_init(azim = frame, elev = 22)
-    # fig.canvas.draw()
-#
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 4 * np.arange(90),
-                       fargs = None,
-                       interval = 30,
-                       repeat = False).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 

@@ -10,6 +10,8 @@ import matplotlib as mp
 import pandas as pd
 import matplotlib.pyplot as plt
 import laUtilities as ut
+# 2D matplotlib figures in this lecture are redrawn in the book's standard style
+ut.redraw_all_figures()
 import slideUtilities as sl
 import demoUtilities as dm
 import pandas as pd
@@ -118,7 +120,7 @@ fig.plotQF(qf, alpha=0.6)
 fig.ax.set_zlabel('z')
 fig.desc['zlabel'] = 'z'
 fig.set_title(r'$z = 3x_1^2 + 7x_2^2$', 'z = 3x_1^2 + 7x_2^2', size = 18)
-fig.save();
+fig.interactive(spin = False)
 ```
 :::
 :::
@@ -154,12 +156,7 @@ fig.desc['zlabel'] = 'z'
 #fig.set_title(r'Intersection of quadratic form $z = 3 x_1^2 + 7 x_2^2$ and $\Vert \mathbf{x}\Vert = 1$',
 #                'Intersection of quadratic form z = 3 x_1^2 + 7 x_2^2 and ||x|| = 1',
 #                size = 18)
-fig.save()
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 8 * np.arange(45),
-                       fargs = None,
-                       interval = 100).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 :::
@@ -212,12 +209,7 @@ fig.desc['zlabel'] = 'z'
 fig.set_title(r'Max and Min of $z = 3 x_1^2 + 7 x_2^2$ s.t. $\Vert x\Vert = 1$',
                 'Max and Min of z = 3 x_1^2 + 7 x_2^2 s.t. ||x|| = 1',
                 size = 18)
-fig.save()
-# create and display the animation 
-HTML(animation.FuncAnimation(fig.fig, anim,
-                       frames = 8 * np.arange(45),
-                       fargs = None,
-                       interval = 100).to_jshtml(default_mode = 'loop'))
+fig.interactive(azim = 0, elev = 22)
 ```
 :::
 :::

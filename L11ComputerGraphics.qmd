@@ -198,6 +198,7 @@ plt.axis('equal')
 # plot the ball
 for b in ball:
     ax.plot(b[0],b[1])
+ut.render_figure()
 ```
 
 ## Rotation
@@ -229,8 +230,6 @@ $$\begin{bmatrix}\cos \alpha&0&\sin \alpha\\0&1&0\\-\sin \alpha&0&\cos\alpha\end
 ::: {.fragment}
 ```{python}
 #| echo: false
-import matplotlib.animation as animation
-mp.rcParams['animation.html'] = 'jshtml'
 
 fig = plt.figure()
 ax = plt.axes(xlim=(-4,4),ylim=(-4,4))
@@ -242,25 +241,12 @@ for b in ball:
     ballLines += ax.plot([],[])
 plt.close()
 #
-#to get additional args to animate:
-#def animate(angle, *fargs):
-#    fargs[0].view_init(azim=angle)
-def animate(frame):
-    angle = 2.0 * np.pi * (frame/100.0)
-    rotationMatrix = np.array([[np.cos(angle), 0, -np.sin(angle)],
-                               [0,             1,              0],
-                               [np.sin(angle), 0, np.cos(angle)]])
-    for b,l in zip(ball,ballLines):
-        rb = rotationMatrix @ b
-        l.set_data(rb[0],rb[1])
-    fig.canvas.draw()
-#
-# create the animation 
-animation.FuncAnimation(fig, animate,
-                       frames=np.arange(0,100,1),
-                       fargs=None,
-                       interval=100,
-                       repeat=True)
+# the slider under the figure rotates the ball around the y axis:
+# each face b is drawn as  rotationMatrix @ b,  where for an angle alpha
+#     rotationMatrix = [[cos(alpha), 0, -sin(alpha)],
+#                       [0,          1,           0],
+#                       [sin(alpha), 0,  cos(alpha)]]
+ut.wireframe_spin_figure(ax, ball, lines = ballLines)
 ```
 :::
 
@@ -475,20 +461,11 @@ for c in cube:
     cubeLines += ax.plot([],[])
 plt.close()
 #
-def animate(i):
-    angle = 2.0 * np.pi * (i/100.0)
-    P = np.array([[1.,0,0,0],[0,1.,0,0],[0,0,0,0],[0,0,-1./8,1]]).dot(np.array([[np.cos(angle),0,-np.sin(angle),0],[0,1,0,0],[np.sin(angle),0,np.cos(angle),0],[0,0,0,1]]))
-    for b,l in zip(cube,cubeLines):
-        rb = P.dot(b)
-        l.set_data(rb[0]/rb[3],rb[1]/rb[3])
-    #fig.canvas.draw()
-#
-# create the animation 
-HTML(animation.FuncAnimation(fig, animate,
-                       frames=np.arange(0,100,1),
-                       fargs=None,
-                       interval=100,
-                       repeat=False).to_jshtml(default_mode = 'loop'))
+# the perspective projection (center of projection at z = 8)
+P = np.array([[1.,0,0,0],[0,1.,0,0],[0,0,0,0],[0,0,-1./8,1]])
+# the slider under the figure rotates the cube around the y axis; each face b
+# is drawn as  P @ rotationMatrix @ b,  divided by its last coordinate
+ut.wireframe_spin_figure(ax, cube, project = P, lines = cubeLines)
 ```
 :::
 
@@ -632,87 +609,20 @@ __Example.__   Let's work in homogenous coordinates for points in $\mathbb{R}^2$
 ```{python}
 #| echo: false
 ax = plt.axes(xlim=(-5,5),ylim=(-5,5))
-plt.plot(-2,-2,'')
-plt.plot(2,2,'')
 plt.axis('equal')
 tri = np.array([[0.,1,-1,0],[1,-1,-1,1],[1,1,1,1]])
-plt.plot(tri[0]/tri[2],tri[1]/tri[2],'b',label='X')
-plt.legend();
+# the buttons under the figure apply the three transformations, one after another
+ut.transformation_steps_figure(ax, tri, name = 'X', color = 'b',
+    caption = "We'll use this triangle to show the sequence of transformations.",
+    steps = [
+        dict(name = 'S', button = 'Scale', kind = 'scale', value = 0.3, color = 'r',
+             caption = 'Scaling by 0.3.'),
+        dict(name = 'R', button = 'Rotate', kind = 'rotate', value = 90, color = 'g',
+             caption = 'Scaling by 0.3, then rotating by 90° about the origin.'),
+        dict(name = 'T', button = 'Translate', kind = 'translate', value = [-0.5, 2], color = 'y',
+             caption = 'Scaling by 0.3, then rotation of 90° about the origin, '
+                       'then translation by $(-0.5, 2)$.')])
 ```
-We'll use this triangle to show the sequence of transformations.
-
-::: {.content-visible when-profile="slides"}
-##
-:::
-
-
-```{python}
-#| echo: false
-ax = plt.axes(xlim=(-5,5),ylim=(-5,5))
-plt.plot(-2,-2,'')
-plt.plot(2,2,'')
-plt.axis('equal')
-tri = np.array([[0.,1,-1,0],[1,-1,-1,1],[1,1,1,1]])
-plt.plot(tri[0]/tri[2],tri[1]/tri[2],'b',label='X')
-scale = np.array([[.3,0,0],[0,.3,0],[0,0,1]])
-rotate = np.array([[0,-1.,0],[1,0,0],[0,0,1]])
-translate = np.array([[1,0,-0.5],[0,1,2],[0,0,1]])
-newtri = scale.dot(tri)
-plt.plot(newtri[0]/newtri[2],newtri[1]/newtri[2],'r',label='S(X)')
-plt.legend();
-```
-
-Scaling by 0.3.
-
-::: {.content-visible when-profile="slides"}
-##
-:::
-
-```{python}
-#| echo: false
-ax = plt.axes(xlim=(-5,5),ylim=(-5,5))
-plt.plot(-2,-2,'')
-plt.plot(2,2,'')
-plt.axis('equal')
-tri = np.array([[0.,1,-1,0],[1,-1,-1,1],[1,1,1,1]])
-plt.plot(tri[0]/tri[2],tri[1]/tri[2],'b',label='X')
-scale = np.array([[.3,0,0],[0,.3,0],[0,0,1]])
-rotate = np.array([[0,-1.,0],[1,0,0],[0,0,1]])
-translate = np.array([[1,0,-0.5],[0,1,2],[0,0,1]])
-newtri = scale.dot(tri)
-plt.plot(newtri[0]/newtri[2],newtri[1]/newtri[2],'r',label='S(X)')
-newtri = rotate.dot(scale).dot(tri)
-plt.plot(newtri[0]/newtri[2],newtri[1]/newtri[2],'g',label='R(S(X))')
-plt.legend();
-```
-
-Scaling by 0.3, then rotating by 90$^\circ$ about the origin.
-
-::: {.content-visible when-profile="slides"}
-##
-:::
-
-```{python}
-#| echo: false
-ax = plt.axes(xlim=(-5,5),ylim=(-5,5))
-plt.plot(-2,-2,'')
-plt.plot(2,2,'')
-plt.axis('equal')
-tri = np.array([[0.,1,-1,0],[1,-1,-1,1],[1,1,1,1]])
-plt.plot(tri[0]/tri[2],tri[1]/tri[2],'b',label='X')
-scale = np.array([[.3,0,0],[0,.3,0],[0,0,1]])
-rotate = np.array([[0,-1.,0],[1,0,0],[0,0,1]])
-translate = np.array([[1,0,-0.5],[0,1,2],[0,0,1]])
-newtri = scale.dot(tri)
-plt.plot(newtri[0]/newtri[2],newtri[1]/newtri[2],'r',label='S(X)')
-newtri = rotate.dot(scale).dot(tri)
-plt.plot(newtri[0]/newtri[2],newtri[1]/newtri[2],'g',label='R(S(X))')
-newtri = translate.dot(rotate).dot(scale).dot(tri)
-plt.plot(newtri[0]/newtri[2],newtri[1]/newtri[2],'y',label='T(R(S(X)))')
-plt.legend();
-```
-
-Scaling by 0.3, then rotation of 90$^\circ$ about the origin, then translation of $\begin{bmatrix}-0.5\\2\end{bmatrix}$.
 
 ::: {.content-visible when-profile="slides"}
 ##
@@ -863,9 +773,15 @@ Hooke's Law and Newton's 2nd Law are used as the equations of motion to capture 
 ::: {.fragment}
 ```{python}
 #| echo: false
-from IPython.display import YouTubeVideo
 id='ib1vmRDs8Vw'
-display(YouTubeVideo(id=id, width=900, height=400))
+# YouTube refuses to play an embedded video ("video player configuration
+# error") unless the page identifies itself, so ask the browser to send the
+# page's origin; the frame also shrinks to fit narrow pages
+HTML(f'<iframe style="width: min(100%, 900px); aspect-ratio: 9 / 4;" '
+     f'src="https://www.youtube.com/embed/{id}" title="YouTube video" frameborder="0" '
+     'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; '
+     'picture-in-picture; web-share" '
+     'referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>')
 ```
 :::
 
