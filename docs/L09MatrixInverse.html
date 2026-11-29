@@ -64,7 +64,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </style>
 
 
-<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.min.js" integrity="sha384-ZvpUoO/+PpLXR1lu4jmpXWu80pZlYUAfxl5NsBMWOEPSjUn/6Z/hRTt8+pR6L4N2" crossorigin="anonymous"></script><script src="site_libs/quarto-nav/quarto-nav.js"></script>
 <script src="site_libs/quarto-nav/headroom.min.js"></script>
 <script src="site_libs/clipboard/clipboard.min.js"></script>
 <script src="site_libs/quarto-search/autocomplete.umd.js"></script>
@@ -109,6 +109,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     "search-label": "Search"
   }
 }</script>
+<script src="https://cdn.jsdelivr.net/npm/requirejs@2.3.6/require.min.js" integrity="sha384-c9c+LnTbwQ3aujuU7ULEPVvgLs+Fn6fJUvIGTsuu1ZcCf11fiEubah0ttpca4ntM sha384-6V1/AdqZRWk1KAlWbKBlGhN7VG4iE/yAZcO6NZPMF8od0vukrvr0tg4qY6NSrItx" crossorigin="anonymous"></script>
+
+<script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
   <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
@@ -575,7 +578,7 @@ This comment somehow suppresses the title page
 <p>To invert a matrix in <code>Python/numpy,</code> use the function <code>np.linalg.inv().</code> For example:</p>
 </div>
 <div class="fragment">
-<div id="48469dae" class="cell" data-execution_count="3">
+<div id="06c69371" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array(</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    [[ <span class="fl">2.0</span>, <span class="fl">5.0</span>],</span>
@@ -595,7 +598,7 @@ B =
 </div>
 <p>What do you think happens if you call <code>np.linalg.inv()</code> on a matrix that is not invertible?</p>
 <div class="fragment">
-<div id="c6dbfe16" class="cell" data-execution_count="4">
+<div id="958c48e9" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="fl">2.</span>,<span class="fl">4.</span>],[<span class="fl">2.</span>,<span class="fl">4.</span>]])</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>np.linalg.inv(A)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-error">
@@ -626,7 +629,7 @@ File <span class="ansi-green-fg">~/miniforge3/envs/quarto/lib/python3.12/site-pa
 <p>The right way to handle this is:</p>
 </div>
 <div class="fragment">
-<div id="2ecc2757" class="cell" data-execution_count="5">
+<div id="8537af0d" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="fl">2.</span>,<span class="fl">4.</span>],[<span class="fl">2.</span>,<span class="fl">4.</span>]])</span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span>:</span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    np.linalg.inv(A)</span>
@@ -831,7 +834,7 @@ File <span class="ansi-green-fg">~/miniforge3/envs/quarto/lib/python3.12/site-pa
 </div>
 <p>Let’s look at some invertible and non-invertible linear transformations.</p>
 <div class="fragment">
-<div id="cdf40ade" class="cell" data-execution_count="6">
+<div id="f48e445e" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>square <span class="op">=</span> np.array([[<span class="fl">0.0</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">0</span>],[<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">0</span>,<span class="dv">0</span>]])</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array(</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    [[<span class="fl">0.5</span>, <span class="dv">0</span>], </span>
@@ -849,11 +852,9 @@ File <span class="ansi-green-fg">~/miniforge3/envs/quarto/lib/python3.12/site-pa
 <pre><code>&lt;IPython.core.display.Latex object&gt;</code></pre>
 </div>
 <div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="L09MatrixInverse_files/figure-html/cell-6-output-3.png" width="477" height="476" class="figure-img"></p>
-</figure>
-</div>
+<link rel="stylesheet" href="viz3d/viz3d.css">
+<div class="viz2d" role="img" aria-label="figure"><script type="application/json">{"FigureName": "figure", "xmin": -3.0, "xmax": 3.0, "ymin": -3.0, "ymax": 3.0, "width": 576.0, "height": 576.0, "xlabel": "x_1", "ylabel": "x_2", "xtitle": "", "ytitle": "", "centered": true, "ticks": true, "equal": true, "legend": false, "objects": [{"type": "polyline", "color": "#0000ff", "alpha": 1.0, "linetype": "-", "points": [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0], [0.0, 1.0]], "width": 2.25}, {"type": "point", "color": "#ff0000", "x": 0.0, "y": 1.0, "r": 4.5}, {"type": "point", "color": "#008000", "x": 1.0, "y": 1.0, "r": 4.5}, {"type": "point", "color": "#00bfbf", "x": 1.0, "y": 0.0, "r": 4.5}, {"type": "point", "color": "#bfbf00", "x": 0.0, "y": 0.0, "r": 4.5}, {"type": "polygon", "color": "#0000ff", "alpha": 0.15, "points": [[0.0, 1.0], [1.0, 1.0], [1.0, 0.0], [0.0, 0.0], [0.0, 1.0]]}, {"type": "polyline", "color": "#0000ff", "alpha": 1.0, "linetype": "-", "points": [[0.0, 1.0], [0.5, 1.0], [0.5, 0.0], [0.0, 0.0], [0.0, 1.0]], "width": 2.25}, {"type": "point", "color": "#ff0000", "x": 0.0, "y": 1.0, "r": 4.5}, {"type": "point", "color": "#008000", "x": 0.5, "y": 1.0, "r": 4.5}, {"type": "point", "color": "#00bfbf", "x": 0.5, "y": 0.0, "r": 4.5}, {"type": "point", "color": "#bfbf00", "x": 0.0, "y": 0.0, "r": 4.5}, {"type": "polygon", "color": "#ff0000", "alpha": 0.15, "points": [[0.0, 1.0], [0.5, 1.0], [0.5, 0.0], [0.0, 0.0], [0.0, 1.0]]}]}</script></div>
+<script src="viz3d/viz3d.bundle.js"></script>
 </div>
 </div>
 </div>
@@ -865,7 +866,7 @@ File <span class="ansi-green-fg">~/miniforge3/envs/quarto/lib/python3.12/site-pa
 <div class="fragment">
 <p>Clearly, just as <span class="math inline">\(A\)</span> contracted the <span class="math inline">\(x_1\)</span> direction by 0.5, <span class="math inline">\(A^{-1}\)</span> will expand the <span class="math inline">\(x_1\)</span> direction by 2.</p>
 </div>
-<div id="40ba0081" class="cell" data-execution_count="7">
+<div id="bd083e3c" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array(</span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    [[<span class="dv">0</span>,<span class="dv">0</span>],</span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>     [<span class="dv">0</span>,<span class="dv">1</span>]])</span>
@@ -876,11 +877,9 @@ File <span class="ansi-green-fg">~/miniforge3/envs/quarto/lib/python3.12/site-pa
 <pre><code>&lt;IPython.core.display.Latex object&gt;</code></pre>
 </div>
 <div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="L09MatrixInverse_files/figure-html/cell-7-output-2.png" width="477" height="476" class="figure-img"></p>
-</figure>
-</div>
+<link rel="stylesheet" href="viz3d/viz3d.css">
+<div class="viz2d" role="img" aria-label="figure"><script type="application/json">{"FigureName": "figure", "xmin": -3.0, "xmax": 3.0, "ymin": -3.0, "ymax": 3.0, "width": 576.0, "height": 576.0, "xlabel": "x_1", "ylabel": "x_2", "xtitle": "", "ytitle": "", "centered": true, "ticks": true, "equal": true, "legend": false, "objects": [{"type": "polyline", "color": "#0000ff", "alpha": 1.0, "linetype": "-", "points": [[0.0, 1.0], [0.0, 1.0], [0.0, 0.0], [0.0, 0.0], [0.0, 1.0]], "width": 2.25}, {"type": "point", "color": "#ff0000", "x": 0.0, "y": 1.0, "r": 4.5}, {"type": "point", "color": "#008000", "x": 0.0, "y": 1.0, "r": 4.5}, {"type": "point", "color": "#00bfbf", "x": 0.0, "y": 0.0, "r": 4.5}, {"type": "point", "color": "#bfbf00", "x": 0.0, "y": 0.0, "r": 4.5}, {"type": "polygon", "color": "#0000ff", "alpha": 0.15, "points": [[0.0, 1.0], [0.0, 1.0], [0.0, 0.0], [0.0, 0.0], [0.0, 1.0]]}]}</script></div>
+<script src="viz3d/viz3d.bundle.js"></script>
 </div>
 </div>
 <div class="fragment">
@@ -897,13 +896,11 @@ File <span class="ansi-green-fg">~/miniforge3/envs/quarto/lib/python3.12/site-pa
 </div>
 <p>Here is another example:</p>
 <div class="fragment">
-<div id="070a0923" class="cell" data-execution_count="8">
+<div id="d98f42b8" class="cell" data-execution_count="7">
 <div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="L09MatrixInverse_files/figure-html/cell-8-output-1.png" width="477" height="476" class="figure-img"></p>
-</figure>
-</div>
+<link rel="stylesheet" href="viz3d/viz3d.css">
+<div class="viz2d" role="img" aria-label="figure"><script type="application/json">{"FigureName": "figure", "xmin": -3.0, "xmax": 3.0, "ymin": -3.0, "ymax": 3.0, "width": 576.0, "height": 576.0, "xlabel": "x_1", "ylabel": "x_2", "xtitle": "", "ytitle": "", "centered": true, "ticks": true, "equal": true, "legend": false, "objects": [{"type": "point", "color": "#008000", "x": 1.04, "y": 0.52, "r": 6.0}, {"type": "point", "color": "#ff0000", "x": 1.0, "y": 0.0, "r": 5.25}, {"type": "arrow", "color": "#000000", "points": [[1.0, 0.0], [1.04, 0.52]]}, {"type": "point", "color": "#008000", "x": 1.04, "y": 0.52, "r": 6.0}, {"type": "point", "color": "#ff0000", "x": 0.5, "y": 1.0, "r": 5.25}, {"type": "arrow", "color": "#000000", "points": [[0.5, 1.0], [1.04, 0.52]]}, {"type": "point", "color": "#008000", "x": 1.56, "y": 0.78, "r": 6.0}, {"type": "point", "color": "#ff0000", "x": 0.5, "y": 2.0, "r": 5.25}, {"type": "arrow", "color": "#000000", "points": [[0.5, 2.0], [1.56, 0.78]]}, {"type": "point", "color": "#008000", "x": -0.52, "y": -0.26, "r": 6.0}, {"type": "point", "color": "#ff0000", "x": -1.0, "y": 1.0, "r": 5.25}, {"type": "arrow", "color": "#000000", "points": [[-1.0, 1.0], [-0.52, -0.26]]}, {"type": "point", "color": "#008000", "x": -2.08, "y": -1.04, "r": 6.0}, {"type": "point", "color": "#ff0000", "x": -1.0, "y": -2.0, "r": 5.25}, {"type": "arrow", "color": "#000000", "points": [[-1.0, -2.0], [-2.08, -1.04]]}, {"type": "point", "color": "#008000", "x": 2.392, "y": 1.196, "r": 6.0}, {"type": "point", "color": "#ff0000", "x": 2.8, "y": -1.0, "r": 5.25}, {"type": "arrow", "color": "#000000", "points": [[2.8, -1.0], [2.392, 1.1959999999999997]]}, {"type": "point", "color": "#008000", "x": -2.2880000000000003, "y": -1.1440000000000001, "r": 6.0}, {"type": "point", "color": "#ff0000", "x": -2.7, "y": 1.0, "r": 5.25}, {"type": "arrow", "color": "#000000", "points": [[-2.7, 1.0], [-2.2880000000000003, -1.1440000000000001]]}]}</script></div>
+<script src="viz3d/viz3d.bundle.js"></script>
 </div>
 </div>
 <p>In this figure, we are looking at how the red points <span class="math inline">\((x_1, x_2)\)</span> are mapped to the green points under the transformation</p>
@@ -943,7 +940,7 @@ File <span class="ansi-green-fg">~/miniforge3/envs/quarto/lib/python3.12/site-pa
 </div>
 <div class="fragment">
 <p>We can detect this situation using the <strong>condition number</strong> of the matrix. The closer a matrix is to being singular, the larger its condition number.</p>
-<div id="b70345ad" class="cell" data-execution_count="9">
+<div id="73e382fa" class="cell" data-execution_count="8">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="fl">2.0000000001</span>],[<span class="dv">2</span>, <span class="dv">4</span>]])</span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.linalg.cond(A))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">

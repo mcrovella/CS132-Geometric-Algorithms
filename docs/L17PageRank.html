@@ -712,7 +712,7 @@ P' = \begin{bmatrix}
 </div>
 <p>Let’s see how to do <strong>Step 4</strong> in Python:</p>
 <div class="fragment">
-<div id="fb6feea7" class="cell" data-execution_count="3">
+<div id="25e1ce4b" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Here is the P'' matrix as computed in steps 1 through 3.</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> np.array([</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>[<span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">6</span>, <span class="fl">19.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>,  <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>],</span>
@@ -730,7 +730,7 @@ P' = \begin{bmatrix}
 </div>
 </div>
 <div class="fragment">
-<div id="93cfac58" class="cell" data-execution_count="4">
+<div id="f17b3a72" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># find the location of the largest eigenvalue (1), </span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># by computing the indices that would sort the eigenvalues</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># from smallest to largest</span></span>
@@ -744,7 +744,7 @@ P' = \begin{bmatrix}
 </div>
 </div>
 <div class="fragment">
-<div id="e5cb8f04" class="cell" data-execution_count="5">
+<div id="3f0c91c9" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># using the index of the largest eigenvalue, extract</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># the corresponding eigenvector (the steady state vector)</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>steadyState <span class="op">=</span> np.real(eigenvectors[:,principal])</span>
@@ -756,7 +756,7 @@ P' = \begin{bmatrix}
 </div>
 </div>
 <div class="fragment">
-<div id="c8927b68" class="cell" data-execution_count="6">
+<div id="99677115" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># find the order of the pages in the steady state vector</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># this function sorts from smallest to largest (reverse of what we want)</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>reverseOrder <span class="op">=</span> np.argsort(steadyState)</span>
@@ -767,7 +767,7 @@ P' = \begin{bmatrix}
 </div>
 </div>
 <div class="fragment">
-<div id="651efeed" class="cell" data-execution_count="7">
+<div id="078b0a2a" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># reverse the order to get the most important page first</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># and add one to convert from zero indexing to indexing of example</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>order <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> reverseOrder[::<span class="op">-</span><span class="dv">1</span>]</span>

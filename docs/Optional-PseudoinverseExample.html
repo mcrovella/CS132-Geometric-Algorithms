@@ -401,7 +401,7 @@ This comment somehow suppresses the title page
 <div class="fragment">
 <p>This is a sensible model, but notice that the first column of <span class="math inline">\(A\)</span> is the sum of the other two.</p>
 <p>So the columns of <span class="math inline">\(A\)</span> are dependent, and <span class="math inline">\(A^TA\)</span> is not invertible:</p>
-<div id="54b4c3de" class="cell" data-execution_count="3">
+<div id="acc44d48" class="cell" data-execution_count="2">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array([[<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>],</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>],</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>              [<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>],</span>
@@ -419,7 +419,7 @@ This comment somehow suppresses the title page
 <p><span class="math inline">\(A^TA\)</span> is <span class="math inline">\(3\times 3\)</span> but only has rank 2. The normal equations do not have a unique solution.</p>
 </div>
 <p>So let’s use the pseudoinverse. First we compute the SVD:</p>
-<div id="d664fe10" class="cell" data-execution_count="4">
+<div id="2140ddd4" class="cell" data-execution_count="3">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>U, sigma, VT <span class="op">=</span> np.linalg.svd(A, full_matrices <span class="op">=</span> <span class="va">False</span>)</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">round</span>(sigma, <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -432,14 +432,14 @@ This comment somehow suppresses the title page
 </div>
 <div class="fragment">
 <p>Now we construct the pseudoinverse <span class="math inline">\(A^+ = V\Sigma^{-1}U^T\)</span>:</p>
-<div id="f691fe10" class="cell" data-execution_count="5">
+<div id="bab54273" class="cell" data-execution_count="4">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>r <span class="op">=</span> <span class="dv">2</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>A_plus <span class="op">=</span> VT[:r].T <span class="op">@</span> np.diag(<span class="dv">1</span> <span class="op">/</span> sigma[:r]) <span class="op">@</span> U[:, :r].T</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </div>
 <div class="fragment">
 <p>And we compute the least-squares solution <span class="math inline">\(\mathbf{\hat{x}} = A^+\mathbf{b}\)</span>:</p>
-<div id="eaf65845" class="cell" data-execution_count="6">
+<div id="eff934c3" class="cell" data-execution_count="5">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>x_hat <span class="op">=</span> A_plus <span class="op">@</span> b</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">round</span>(x_hat, <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -449,7 +449,7 @@ This comment somehow suppresses the title page
 </div>
 <div class="fragment">
 <p>What does the model predict using this solution?</p>
-<div id="1f8f35ab" class="cell" data-execution_count="7">
+<div id="66649b2b" class="cell" data-execution_count="6">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">round</span>(A <span class="op">@</span> x_hat, <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[2. 2. 2. 7. 7. 7.]</code></pre>
@@ -472,7 +472,7 @@ This comment somehow suppresses the title page
 </div>
 <div class="fragment">
 <p>In practice, we don’t need to construct the pseudoinverse ourselves. It is provided by <code>numpy</code>:</p>
-<div id="1b470e16" class="cell" data-execution_count="8">
+<div id="dedf8185" class="cell" data-execution_count="7">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.<span class="bu">round</span>(np.linalg.pinv(A) <span class="op">@</span> b, <span class="dv">4</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[ 3. -1.  4.]</code></pre>
