@@ -16,7 +16,10 @@ book: ## compile the book but do not publish it
 
 pushbook:
 pushbook: ## publish the last compiled book
-	rsync -avb _site/ docs
+	# -b (keep a '~' backup of every replaced file) was dropped: the backups
+	# were being committed and published.  Slide-profile figure folders are
+	# not part of the book.
+	rsync -av --exclude 'figure-revealjs/' _site/ docs
 	git add docs
 	git commit -m 'book update'
 	git push

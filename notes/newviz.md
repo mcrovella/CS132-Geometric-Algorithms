@@ -205,6 +205,15 @@ merged and deleted. `docs/` was updated with `rsync -a --exclude
 'figure-revealjs/' _site/ docs/` (no --delete; docs/ still carries ~1.8 GB of
 pre-Quarto material and `~` backups -- cleaning that is Mark's call).
 
+docs/ CLEANED 2026-11-29 (Mark asked for the old and outdated material to be
+removed): `rsync -a --delete --delete-excluded --exclude 'figure-revealjs/'
+_site/ docs/`, `.nojekyll` re-created, then per-lecture figure files that no
+page references were pruned. docs/ went from 1.9 GB (pre-Quarto Jupyter Book
+output `_sources`, `_images`, `_static`, 845 `~` backups, old pages) to 54 MB,
+209 files. All 35 pages identical to the build, every link resolves, all 26
+lectures scanned from docs/ with no errors. `make pushbook` no longer uses
+rsync's `-b`, which is what had been creating the `~` backups.
+
 SHARED FREEZE BETWEEN PROFILES (found while publishing):
 - Quarto names a page's frozen result after the OUTPUT FILE EXTENSION
   (`_freeze/<page>/execute-results/html.json`; see `freezeResultFile` in
