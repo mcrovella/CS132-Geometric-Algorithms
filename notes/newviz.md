@@ -199,6 +199,31 @@ FULL RENDER AND LINK CHECK, 2026-11-29 (Mark asked for it):
   a link checker walking every src/href in built pages, and a headless-Chrome
   scan that loads each lecture and compares figures built against containers.
 
+PUBLISHED 2026-11-29: `master` pushed at `f721de8` (commits `a6dc1bf` new
+visualizations, `1539040` resource-path fix, `f721de8` docs/ update). `newviz`
+merged and deleted. `docs/` was updated with `rsync -a --exclude
+'figure-revealjs/' _site/ docs/` (no --delete; docs/ still carries ~1.8 GB of
+pre-Quarto material and `~` backups -- cleaning that is Mark's call).
+
+SHARED FREEZE BETWEEN PROFILES (found while publishing):
+- Quarto names a page's frozen result after the OUTPUT FILE EXTENSION
+  (`_freeze/<page>/execute-results/html.json`; see `freezeResultFile` in
+  quarto.js, Quarto 1.11.9). Book and slides both write `.html`, so they share
+  one frozen result per lecture: whichever profile executed last wins, and a
+  project render of the other profile silently reuses it (wrong default figure
+  sizes, image paths in the other profile's `figure-*` folder).
+- Consequence for publishing: execute every page with `--profile web` LAST,
+  then `quarto render --profile web`, then copy to docs/. That is what was done.
+- Fix, ADOPTED by Mark 2026-11-29 and committed: in
+  `_quarto-slides.yml`, `format: revealjs: output-ext: htm`. Slides are then
+  written as `.htm` and frozen as `htm.json`, separate from the book's
+  `html.json`. Verified: a slides render no longer changes `html.json`; a
+  slides project render produced all 26 `.htm` decks with no errors. Slide
+  decks are therefore `_revealjs/L01LinearEquations.htm` etc.; the stale
+  `.html` decks were deleted from `_revealjs/`.
+- Also found and fixed (commit `1539040`): unanchored `resources:` globs made
+  each profile's render copy the other profile's output folder into its own.
+
 What is still matplotlib across the book: L04 network diagram, L13
 Standard/B-Basis tabs (Mark: leave) and four-subspaces diagram, L19 bar chart,
 L20 box diagram, L25 photographs. Also untouched by Mark's instruction: the
