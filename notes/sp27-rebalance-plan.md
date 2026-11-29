@@ -152,3 +152,11 @@ three_d_figure((24, n)), image names, sidebar order).
 - 2026-11-29 (Mark's request): branch `Fall26` created from master @4537374 (the pre-revision book) and pushed to GitHub,
   so GitHub Pages can be pointed back at it. Whole revision committed on Sp27, merged into master, pushed; Sp27 then deleted.
   Not committed (left untracked): `.claude/` and root-level `L*_files/` preview folders.
+- 2026-11-29 BUG FOUND after publishing: figures missing on GitHub for L07GeometricTransformations (29 images),
+  L08MatrixOperations (2), L24ConstrainedOptimization (6). Cause: `notes/sp27-renumber.py` renamed `_freeze/<old>` to
+  `_freeze/<new>` to save execution time; for the three lectures whose source text did not change in the renumbering,
+  quarto reused the cached results, whose image paths still used the OLD file stems, so no figure folder was built.
+  My post-build link check only looked at `images/` and `.html` links, so it missed this.
+  Fix: deleted those three _freeze dirs, rebuilt both profiles (0 missing asset references in _site and _revealjs,
+  all figure/script/link refs checked), re-synced docs/ (0 missing). LESSON: never rename _freeze dirs; after any
+  rebuild check ALL src/href references, not just images/.
