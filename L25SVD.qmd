@@ -53,210 +53,22 @@ The singular value decomposition is a matrix factorization.
 Now, the first thing to know is that __EVERY__ matrix has a singular value decomposition.
 :::
 
-## Maximizing $\Vert A\mathbf{x}\Vert$
-
-::: {.fragment}
-The singular value decomposition (let's just call it SVD) is based on a very simple question:
-:::
-
-::: {.fragment}
-Let's say you are given an arbitrary matrix $A$, which does not need to be square.
-:::
-
-::: {.fragment}
-Here is the question:
-
-Among all unit vectors, what is the vector $\mathbf{x}$ that maximizes $\Vert A\mathbf{x}\Vert$?
-:::
-
-::: {.fragment}
-In other words, in which direction does $A$ create the largest output vector from a unit input?
-:::
-
 ::: {.content-visible when-profile="slides"}
 ##
 :::
 
-To set the stage to answer this question, let's review a few facts.
-
-You recall that the eigenvalues of a __square__ matrix $A$ measure the amount that $A$ "stretches or shrinks" certain special vectors (the eigenvectors).
+At the end of the last lecture we asked a simple question: for a matrix $A$, which unit vector $\mathbf{x}$ makes $A\mathbf{x}$ as long as possible?
 
 ::: {.fragment}
-For example, for a square $A$, if $A\mathbf{x} = \lambda\mathbf{x}$ and $\Vert \mathbf{x}\Vert = 1,$ then
+We found the answer using what we know about quadratic forms.   Since 
 
-$$\Vert A\mathbf{x}\Vert = \Vert\lambda\mathbf{x}\Vert = |\lambda|\,\Vert\mathbf{x}\Vert = |\lambda|.$$
-:::
+$$\Vert A\mathbf{x}\Vert^2 = \mathbf{x}^TA^TA\mathbf{x}$$
 
-::: {.fragment}
-::: {.ctrd}
-```{python}
-#| echo: false
-V = np.array([[2,1],[.1,1]])
-L = np.array([[1.2,0],
-              [0,0.7]])
-A = V @ L @ np.linalg.inv(V)
-#
-ax = dm.plotSetup(-1.5,1.5,-1.5, 1.5, size=(9,6))
-ut.centerAxes(ax)
-theta = [2 * np.pi * f for f in np.array(range(360))/360.0]
-x = [np.array([np.sin(t), np.cos(t)]) for t in theta]
-Ax = [A.dot(xv) for xv in x]
-ax.plot([xv[0] for xv in x],[xv[1] for xv in x],'-b')
-ax.plot([Axv[0] for Axv in Ax],[Axv[1] for Axv in Ax],'--r')
-theta_step = np.linspace(0, 2*np.pi, 24)
-for th in theta_step:
-    x = np.array([np.sin(th), np.cos(th)])
-    ut.plotArrowVec(ax, A @ x, x, head_width=.04, head_length=.04, length_includes_head = True, color='g')
-u, s, v = np.linalg.svd(A)
-ut.plotArrowVec(ax, [0.3* V[0][0], 0.3*V[1][0]], head_width=.04, head_length=.04, length_includes_head = True, color='Black')
-ut.plotArrowVec(ax, [0.3* V[0][1], 0.3*V[1][1]], head_width=.04, head_length=.04, length_includes_head = True, color='Black')
-ax.set_title(r'Eigenvectors of $A$ and the image of the unit circle under $A$');
-```
-:::
-
-The __largest__ value of $\Vert A\mathbf{x}\Vert$ is the long axis of the ellipse.  Clearly there is some $\mathbf{x}$ that is mapped to that point by $A$.   That $\mathbf{x}$ is what we want to find.
+is a quadratic form with symmetric matrix $A^TA$, its maximum over all unit vectors is $\lambda_1$, the largest eigenvalue of $A^TA$.   And the maximum occurs when $\mathbf{x}$ is the corresponding unit eigenvector of $A^TA$.
 :::
 
 ::: {.fragment}
-And let's make clear that we can apply this idea to __arbitrary__ (non-square) matrices.
-:::
-
-::: {.content-visible when-profile="slides"}
-##
-:::
-
-:::: {.content-hidden when-profile="slides"}
-::: {.column-margin}
-Image credit: _Linear Algebra and its
-Applications,_ by David C. Lay
-:::
-::::
-
-Here is an example that shows that we can still ask the question of what unit $\mathbf{x}$ maximizes $\Vert A\mathbf{x}\Vert$ even when $A$ is not square.
-
-For example:
-
-If $A = \begin{bmatrix}4&11&14\\8&7&-2\end{bmatrix},$ 
-
-then the linear transformation $\mathbf{x} \mapsto A\mathbf{x}$ maps the unit sphere $\{\mathbf{x} : \Vert \mathbf{x} \Vert = 1\}$ in $\mathbb{R}^3$ onto an ellipse in $\mathbb{R}^2$, as shown here:
-
-![](images/Lay-fig-7-4-1.jpg){width=650 fig-alt="Multiplication by A"}
-
-::: {.content-visible when-profile="slides"}
-##
-:::
-
-### $\Vert A\mathbf{x}\Vert^2$ is a Quadratic Form
-
-::: {.fragment}
-Now, here is a way to answer our question:
-
-__Problem.__ Find the unit vector $\mathbf{x}$ at which the length $\Vert A\mathbf{x}\Vert$ is maximized, and compute this maximum length.
-:::
-
-::: {.fragment}
-__Solution.__
-
-The quantity $\Vert A\mathbf{x}\Vert^2$ is maximized at the same $\mathbf{x}$ that maximizes $\Vert A\mathbf{x}\Vert$, and $\Vert A\mathbf{x}\Vert^2$ is easier to study.
-
-So let's ask to find the unit vector $\mathbf{x}$ at which $\Vert A\mathbf{x}\Vert^2$ is maximized.
-:::
-
-::: {.fragment}
-Observe that
-
-$$ \Vert A\mathbf{x}\Vert^2 = (A\mathbf{x})^T(A\mathbf{x}) $$
-:::
-
-::: {.fragment}
-$$ = \mathbf{x}^TA^TA\mathbf{x} $$
-:::
-
-::: {.fragment}
-$$ = \mathbf{x}^T(A^TA)\mathbf{x} $$
-:::
-
-::: {.fragment}
-Now, $A^TA$ is a symmetric matrix.  
-
-So we see that $\Vert A\mathbf{x}\Vert^2 = \mathbf{x}^TA^TA\mathbf{x}$ is a quadratic form!
-
-... and we are seeking to maximize it subject to the constraint $\Vert \mathbf{x}\Vert = 1$.
-:::
-
-::: {.fragment}
-As we learned in the last lecture, the maximum value of a quadratic form, subject to the constraint that $\Vert\mathbf{x}\Vert = 1$, is the largest eigenvalue of the symmetric matrix.
-
-So the maximum value of $\Vert A\mathbf{x}\Vert^2$ subject to $\Vert\mathbf{x}\Vert = 1$ is $\lambda_1$, the largest eigenvalue of $A^TA$.
-
-Also, the maximum is attained at a unit eigenvector of $A^TA$ corresponding to $\lambda_1$.
-:::
-
-::: {.content-visible when-profile="slides"}
-##
-:::
-
-For the matrix $A$ in the 2 $\times$ 3 example,
-
-$$A^TA = \begin{bmatrix}4&8\\11&7\\14&-2\end{bmatrix} \,\begin{bmatrix}4&11&14\\8&7&-2\end{bmatrix} = \begin{bmatrix}80&100&40\\100&170&140\\40&140&200\end{bmatrix}.$$
-
-::: {.fragment}
-The eigenvalues of $A^TA$ are $\lambda_1 = 360, \lambda_2 = 90,$ and $\lambda_3 = 0.$   
-
-The corresponding unit eigenvectors are, respectively, 
-
-$$\mathbf{v}_1 = \begin{bmatrix}1/3\\2/3\\2/3\end{bmatrix}, \mathbf{v}_2 = \begin{bmatrix}-2/3\\-1/3\\2/3\end{bmatrix}, \mathbf{v}_3 = \begin{bmatrix}2/3\\-2/3\\1/3\end{bmatrix}.  $$
-:::
-
-::: {.fragment}
-For $\Vert\mathbf{x}\Vert = 1$, the maximum value of $\Vert A\mathbf{x}\Vert$ is $\Vert A\mathbf{v}_1\Vert = \sqrt{360}.$
-:::
-
-::: {.fragment}
-This example shows that the key to understanding the effect of $A$ on the unit sphere in $\mathbb{R}^3$ is to examime the quadratic form $\mathbf{x}^T(A^TA)\mathbf{x}.$  
-:::
-
-::: {.content-visible when-profile="slides"}
-##
-:::
-
-We can also go back to our 2 $\times$ 2 example.
-
-Let's plot the eigenvectors of $A^TA$.  
-
-::: {.fragment}
-::: {.ctrd}
-```{python}
-#| echo: false
-ax = dm.plotSetup(-1.5,1.5,-1.5, 1.5, size=(9,6))
-ut.centerAxes(ax)
-theta = [2 * np.pi * f for f in np.array(range(360))/360.0]
-x = [np.array([np.sin(t), np.cos(t)]) for t in theta]
-Ax = [A.dot(xv) for xv in x]
-ax.plot([xv[0] for xv in x],[xv[1] for xv in x],'-b')
-ax.plot([Axv[0] for Axv in Ax],[Axv[1] for Axv in Ax],'--r')
-theta_step = np.linspace(0, 2*np.pi, 24)
-#for th in theta_step:
-#    x = np.array([np.sin(th), np.cos(th)])
-#    ut.plotArrowVec(ax, A @ x, x, head_width=.04, head_length=.04, length_includes_head = True, color='g')
-u, s, v = np.linalg.svd(A)
-ut.plotArrowVec(ax, [v[0][0], v[1][0]], head_width=.04, head_length=.04, length_includes_head = True, color='Black')
-ut.plotArrowVec(ax, [v[0][1], v[1][1]], head_width=.04, head_length=.04, length_includes_head = True, color='Black')
-ut.plotArrowVec(ax, [s[0]*u[0][0], s[0]*u[1][0]], [v[0][0], v[1][0]], head_width=.04, head_length=.04, length_includes_head = True, color='g')
-ut.plotArrowVec(ax, [s[1]*u[0][1], s[1]*u[1][1]], [v[0][1], v[1][1]], head_width=.04, head_length=.04, length_includes_head = True, color='g')
-ax.set_title(r'Eigenvectors of $A^TA$ and their images under $A$');
-```
-:::
-:::
-
-::: {.fragment}
-We see that the eigenvector corresponding to the largest eigenvalue of $A^TA$ indeed shows us where $\Vert A\mathbf{x}\Vert$ is maximized -- where the ellipse is longest.
-
-Also, the other eigenvector of $A^TA$ shows us where the ellipse is narrowest.
-:::
-
-::: {.fragment}
-In fact, the entire geometric behavior of the transformation $\mathbf{x}\mapsto A\mathbf{x}$ is captured by the quadratic form $\mathbf{x}^TA^TA\mathbf{x}$.
+So the matrix $A^TA$ holds the key to understanding what $A$ does.   Today we follow that idea to its conclusion.
 :::
 
 ## The Singular Values of a Matrix
@@ -268,7 +80,7 @@ Notice that even though $A$ is not square in general, $A^TA$ is square and __sym
 
 So, there is a lot we can say about $A^TA$.  
 
-In particular, since $A^TA$ is symmetric, it can be __orthogonally diagonalized__ (as we saw in the last lecture).
+In particular, since $A^TA$ is symmetric, it can be __orthogonally diagonalized__ (as we saw when we studied symmetric matrices).
 :::
 
 ::: {.fragment}
@@ -544,7 +356,7 @@ And because $V$ is an orthogonal matrix:
 $$ A = U\Sigma V^T$$
 :::
 
-## The Reduced SVD and the Pseudoinverse
+## The Reduced SVD
 
 ::: {.fragment}
 Let's step back to get a sense of how the SVD decomposes a matrix.
@@ -607,149 +419,468 @@ Note that in the reduced SVD, $\Sigma$ has all nonzero entries on its diagonal, 
 However, we still have that $A = U\Sigma V^T$.
 :::
 
-::: {.content-visible when-profile="slides"}
-##
-:::
+## The SVD and the Four Subspaces
 
-### The Pseudoinverse
+The SVD also completes the picture of the __four subspaces__ of a matrix that we have been developing.
 
 ::: {.fragment}
-Consider the case where we are working with the reduced SVD of $A$:
-    
-$$A = U\Sigma V^T.$$
+Recall that an $m\times n$ matrix $A$ of rank $r$ has four subspaces associated with it: the row space and the null space (in $\mathbb{R}^n$), and the column space and the left null space (in $\mathbb{R}^m$).
 
-In the reduced SVD, $\Sigma$ is invertible (it is a diagonal matrix with all positive entries on the diagonal).
+The (full) SVD, $A = U\Sigma V^T$, gives us an __orthonormal basis__ for every one of them:
 :::
 
 ::: {.fragment}
-Using this decomposition we can define an important matrix corresponding to $A$.
-:::
-
-::: {.fragment}
-$$A^+ = V \Sigma^{-1} U^T$$
-:::
-
-::: {.fragment}
-This matrix $A^+$ is called the __pseudoinverse__ of $A$.
-
-(Sometimes called the Moore-Penrose pseudoinverse).
-:::
-
-::: {.fragment}
-Obviously, $A$ cannot have an inverse, because it is not even square (let alone invertible) in general.
-
-So why is $A^+$ called the pseudoinverse?
-:::
-
-::: {.fragment}
-Let's go back to our favorite equation, $A\mathbf{x} = \mathbf{b}$, specifically in the case where there are no solutions.   
-
-In that case, we can find least-squares solutions by finding $\mathbf{\hat{x}}$ such that $A\mathbf{\hat{x}}$ is the projection of $\mathbf{b}$ onto $\operatorname{Col}A$.
-
-And, __if $A^TA$ is invertible,__ that $\mathbf{\hat{x}}$ is given by
-
-$$ \mathbf{\hat{x}} = (A^TA)^{-1}A^T\mathbf{b}$$
-:::
-
-::: {.fragment}
-But, what if $A^TA$ is not invertible?   
-
-There are still least-square solutions, but now there are an infinite number.   
-
-What if we just want to find __one__ of them?
-:::
-
-::: {.fragment}
-We can do that using the pseudoinverse:
-
-$$\mathbf{\hat{x}} = A^+ \mathbf{b}$$
-:::
-
-::: {.fragment}
-Why does this work?  Let's see.
-
-If we define $\mathbf{\hat{x}}$ this way, then what is $A\mathbf{\hat{x}}$?
-
-$$A\mathbf{\hat{x}} = AA^+ \mathbf{b}$$
-:::
-
-::: {.fragment}
-$$ = (U\Sigma V^T)(V\Sigma^{-1}U^T)\mathbf{b}$$
-:::
-
-::: {.fragment}
-$$ = U\Sigma\Sigma^{-1}U^T\mathbf{b}$$
-:::
-
-::: {.fragment}
-$$ = UU^T\mathbf{b}$$
-:::
-
-::: {.fragment}
-Now, $U$ is an orthonormal basis for $\operatorname{Col}A$.
-
-And, $U^T\mathbf{b}$ are the coefficients of the projection of $\mathbf{b}$ onto each column of $U$, since the columns are unit length.
-
-So, $UU^T\mathbf{b}$ is the projection of $\mathbf{b}$ onto $\operatorname{Col}A$.
+| Columns | are an orthonormal basis for |
+|:---|:---|
+| $\mathbf{v}_1,\dots,\mathbf{v}_r$ &nbsp;&nbsp; (first $r$ columns of $V$) | the row space, $\operatorname{Row} A$ |
+| $\mathbf{v}_{r+1},\dots,\mathbf{v}_n$ &nbsp;&nbsp; (remaining columns of $V$) | the null space, $\operatorname{Nul} A$ |
+| $\mathbf{u}_1,\dots,\mathbf{u}_r$ &nbsp;&nbsp; (first $r$ columns of $U$) | the column space, $\operatorname{Col} A$ |
+| $\mathbf{u}_{r+1},\dots,\mathbf{u}_m$ &nbsp;&nbsp; (remaining columns of $U$) | the left null space, $\operatorname{Nul} A^T$ |
 :::
 
 :::: {.content-hidden when-profile="slides"}
 ::: {.column-margin}
-To see why this is true, recall that when we project onto an orthogonal basis, the projection is especially easy.
+Here is why.   We already know that $\mathbf{u}_1, \dots, \mathbf{u}_r$ form an orthonormal basis for $\operatorname{Col} A$.
 
-Let's say that $\mathbf{u}_1$ and $\mathbf{u}_2$ form an orthogonal basis for some subspace.  Then the projection of $\mathbf{b}$ onto that subspace is very simple:
+The vectors $\mathbf{v}_{r+1},\dots,\mathbf{v}_n$ are the eigenvectors of $A^TA$ whose eigenvalue is zero.   For each of them, $\Vert A\mathbf{v}_i\Vert^2 = \lambda_i = 0$, so $A\mathbf{v}_i = \mathbf{0}$.  So they are in $\operatorname{Nul} A$.   There are $n - r$ of them and they are orthonormal, and $\dim\operatorname{Nul} A = n-r$, so they form an orthonormal basis for $\operatorname{Nul} A$.
 
-$$ \hat{\mathbf{b}} = \frac{\mathbf{u}_1^T\mathbf{b}}{\mathbf{u}_1^T\mathbf{u}_1}\mathbf{u}_1 + \frac{\mathbf{u}_2^T\mathbf{b}}{\mathbf{u}_2^T\mathbf{u}_2}\mathbf{u}_2. $$
+Then $\mathbf{v}_1,\dots,\mathbf{v}_r$ are orthogonal to all of $\operatorname{Nul} A$.   So they are in $(\operatorname{Nul} A)^\perp$, which is the row space of $A$.   Since there are $r$ of them, they form an orthonormal basis for $\operatorname{Row} A$.
 
-Now, how does this become $UU^T\mathbf{b}$?   Say that  $\mathbf{u}_1$ and $\mathbf{u}_2$ are the columns of $U$.
-
-$U$ is an orthonormal matrix, so $\mathbf{u}_1$ and $\mathbf{u}_2$ are unit vectors, so $\mathbf{u}_1^T\mathbf{u}_1 = 1$ and $\mathbf{u}_2^T\mathbf{u}_2 = 1$.
-
-So 
-
-$$ \hat{\mathbf{b}} = \mathbf{u}_1^T\mathbf{b}\mathbf{u}_1 + \mathbf{u}_2^T\mathbf{b}\mathbf{u}_2. $$
-
-Note that $\mathbf{u}_1^T\mathbf{b}$ and $\mathbf{u}_2^T\mathbf{b}$ are scalar quantities, which we can collect into a vector, that can be expressed as $U^T\mathbf{b}$.
-
-And multiplying that vector by $U$ gives us the projection above:
-
-$$ \hat{\mathbf{b}} = \mathbf{u}_1^T\mathbf{b}\mathbf{u}_1 + \mathbf{u}_2^T\mathbf{b}\mathbf{u}_2  = UU^T\mathbf{b}. $$
+Applying the same reasoning to $A^T = V\Sigma^TU^T$ shows that the remaining columns of $U$ form an orthonormal basis for the left null space.
 :::
 ::::
 
 ::: {.fragment}
-So, $\mathbf{\hat{x}} = A^+ \mathbf{b}$ is a least squares solution of $A\mathbf{x} = \mathbf{b}$, 
+And the SVD tells us exactly what $A$ does, in terms of these bases:
 
-because $A\mathbf{\hat{x}}$ is the projection of $\mathbf{b}$ onto the column space of $A$.
+$$A\mathbf{v}_i = \sigma_i\mathbf{u}_i\;\;\text{for}\;\;i = 1,\dots,r,\;\;\;\;\;\;\;\;\text{and}\;\;\;\;\;\;\;\;A\mathbf{v}_i = \mathbf{0}\;\;\text{for}\;\;i = r+1,\dots,n.$$
 :::
 
 ::: {.fragment}
-And this is true __even when $A^TA$ is not invertible__,
+That is: $A$ takes each basis vector of its row space to a multiple of the corresponding basis vector of its column space, and it takes its null space to zero.
 
-ie, this formula works for __any__ $A$.
+Notice that the reduced SVD keeps exactly the parts of $U$ and $V$ that correspond to the row space and the column space.
+:::
 
-Remember, any $A$ has an SVD, and so any $A$ has a pseudoinverse!
+## Matrices as Data
+
+The SVD is not only a beautiful piece of theory; it is also an extremely useful tool.   Now we will turn to the "Swiss Army Knife" aspect of the SVD.    
+
+Our focus will be on applications to data analysis.
+
+So for the rest of this lecture we will be thinking of matrices as __data__.
+
+(Rather than thinking of matrices as linear operators.)
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+::: {.ctrd}
+![](https://imgs.xkcd.com/comics/assigning_numbers.png){height=450}
+:::
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+Image Credit: [xkcd](https://imgs.xkcd.com/comics/assigning_numbers.png)
+:::
+::::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+As a specific example, here is a typical data matrix.   This matrix could be the result of measuring a collection of data objects, and noting a set of features for each object.
+
+$${\text{$m$ data objects}}\left\{\begin{array}{c}\;\\\;\\\;\\\;\\\;\end{array}\right.\;\;\overbrace{\left[\begin{array}{ccccc}
+\begin{array}{c}a_{11}\\\vdots\\a_{i1}\\\vdots\\a_{m1}\end{array}&
+\begin{array}{c}\dots\\\ddots\\\dots\\\ddots\\\dots\end{array}&
+\begin{array}{c}a_{1j}\\\vdots\\a_{ij}\\\vdots\\a_{mj}\end{array}&
+\begin{array}{c}\dots\\\ddots\\\dots\\\ddots\\\dots\end{array}&
+\begin{array}{c}a_{1n}\\\vdots\\a_{in}\\\vdots\\a_{mn}\end{array}
+\end{array}\right]}^{n \text{~features}}$$
+
+::: {.fragment}
+For example, rows could be people, and columns could be movie ratings.   
+
+Or rows could be documents, and columns could be words within the documents.
+:::
+
+## Approximating a Matrix
+
+::: {.fragment}
+To understand the power of SVD for analyzing data, it helps to think of it as a tool for __approximating one matrix by another, simpler, matrix.__
 :::
 
 ::: {.fragment}
-Using these facts, we can now think of the least squares solution set of $A\mathbf{x} = \mathbf{b}$ in a particularly simple way.
-
-It is always the case for any least-squares solution $\mathbf{\hat{x}}$ that:
-    
-$$\mathbf{\hat{x}} = A^+ \mathbf{b} + \mathbf{z}$$
-
-where $\mathbf{z}$ is __a vector in the nullspace of $A$__.
+To talk about when one matrix __approximates__ another, we need a "length" for matrices.  
 :::
 
 ::: {.fragment}
-Hence we can write the set of all least-squares solutions in a particuarly clear way:
-    
-$$\{\hat{\mathbf{x}}\} = \{A^+ \mathbf{b} + \mathbf{z}\,|\,\mathbf{z} \in \operatorname{Nul} A\}.$$
+We will use the __Frobenius norm__.
+
+The Frobenius norm is just the usual vector norm, treating the matrix as if it were a vector.
+
+In other words, the definition of the Frobenius norm of $A$, denoted $\Vert A\Vert_F$, is:
+
+$$\Vert A\Vert_F = \sqrt{\sum a_{ij}^2}.$$
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+The approximations we'll discuss are __low-rank__ approximations.
+
+Recall that the rank of a matrix $A$ is the largest number of linearly independent columns of $A$.
+
+Or, equivalently, the dimension of $\operatorname{Col} A$.
+
+::: {.fragment}
+Let's define the __rank-$k$ approximation__ to $A$:
+
+When $k < \operatorname{Rank}A$, the rank-$k$ approximation to $A$ is the closest rank-$k$ matrix to $A$, i.e., 
+
+$$A^{(k)} =\arg \min_{\operatorname{Rank}B = k} \Vert A-B\Vert_F.$$
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Why is a rank-$k$ approximation valuable?
+
+::: {.fragment}
+The reason is that a rank-$k$ matrix may take up __much__ less space than the original $A$.
+
+$\small {\normalsize m}\left\{\begin{array}{c}\;\\\;\\\;\\\;\\\;\end{array}\right.\;\;\overbrace{\left[\begin{array}{cccc}\begin{array}{c}\vdots\\\vdots\\{\bf a_1}\\\vdots\\\vdots\end{array}&\begin{array}{c}\vdots\\\vdots\\{\bf a_2}\\\vdots\\\vdots\end{array}&\dots&\begin{array}{c}\vdots\\\vdots\\{\bf a_n}\\\vdots\\\vdots\end{array}\\\end{array}\right]}^{\normalsize n} =
+\overbrace{\left[\begin{array}{cc}\vdots&\vdots\\\vdots&\vdots\\\sigma_1\mathbf{u}_1&\sigma_k\mathbf{u}_k\\\vdots&\vdots\\\vdots&\vdots\end{array}\right]}^{\normalsize k}
+\times
+\overbrace{\left[\begin{array}{ccc}\dots&\mathbf{v}_1&\dots\\\dots&\mathbf{v}_k&\dots\end{array}\right]}^{\normalsize n}$
+
+Notice that:
+
+* $A$ takes space $mn$
+* but the rank-$k$ approximation only takes space $(m+n)k$.
 :::
 
 ::: {.fragment}
-When $A$ has dependent columns, then it has a nontrivial nullspace, and the above expression gives the infinite set of least-squares solutions.
+For example, if A is $1000 \times 1000$, and $k=10$, then
 
-When $A$ has independent columns, then its nullspace consists only of $\mathbf{0}$, and the above expression gives the unique least-squares solution.
+* A takes space $1000000$
+* while the rank-$k$ approximation takes space $20000$,
+
+So the rank-$k$ approximation is just 2\% the size of $A$.
 :::
 
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+The fact that the SVD finds the _best_ rank-$k$ approximation to any matrix is called the Eckart-Young-Mirsky Theorem.  You can find a proof of the theorem [here](https://en.wikipedia.org/wiki/Low-rank_approximation).  In fact it is true for the Frobenius norm (the norm we are using here) as well as another matrix norm, the _spectral_ norm.
+
+More good resources on how to understand SVD as a data approximation method are [here](https://www.jeremykun.com/2016/04/18/singular-value-decomposition-part-1-perspectives-on-linear-algebra/) and [here](https://liorpachter.wordpress.com/2014/05/26/what-is-principal-component-analysis/). 
+:::
+::::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+The key to using the SVD for matrix approximation is as follows:
+
+::: {.ctrd}
+<font color = "blue"><b>The best rank-<em>k</em> approximation to any matrix can be found via the SVD.</b></font>
+:::
+
+::: {.fragment}
+In fact, for an $m\times n$ matrix $A$, the SVD does two things:
+
+&nbsp; 1. It gives the best rank-$k$ approximation to $A$ for __every__ $k$ up to the rank of $A$.
+
+&nbsp; 2. It gives the __distance__ of the best rank-$k$ approximation $A^{(k)}$ from $A$ for each $k$.
+:::
+
+::: {.fragment}
+When we say "best", we mean in terms of Frobenius norm $\Vert A-A^{(k)}\Vert_F$, 
+
+and by distance we mean the same quantity, $\Vert A-A^{(k)}\Vert_F$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+How do we use SVD to find the best rank-$k$ approximation to $A$?
+
+::: {.fragment}
+Conceptually, we "throw away" the portions of the SVD having the smallest singular values.
+:::
+
+::: {.fragment}
+More specifically: in terms of the singular value decomposition, 
+
+$$ A = U\Sigma V^T, $$
+
+the best rank-$k$ approximation to $A$ is formed by taking 
+
+* $U' =$ the $k$ leftmost columns of $U$, 
+* $\Sigma ' =$ the $k\times k$ upper left submatrix of $\Sigma$, and 
+* $(V')^T=$ the $k$ upper rows of $V^T$, 
+
+and constructing 
+
+$$A^{(k)} = U'\Sigma'(V')^T.$$
+:::
+
+::: {.fragment}
+The distance (in Frobenius norm) of the best rank-$k$ approximation $A^{(k)}$ from $A$ is equal to 
+
+$$\sqrt{\sum_{i=k+1}^r\sigma^2_i}.$$
+:::
+
+::: {.fragment}
+Notice that this quantity is summing over the singular values __beyond__ $k$.
+:::
+
+::: {.fragment}
+What this means is that if, beyond some $k$, all of the singular values are small, then __$A$ can be closely approximated by a rank-$k$ matrix.__   
+:::
+
+## Signal Compression
+
+::: {.fragment}
+When working with measurement data, ie measurements of real-world objects, we find that data is often  __approximately low-rank.__
+
+In other words, a matrix of measurements can often be well approximated by a low-rank matrix.
+:::
+
+::: {.fragment}
+Classic examples include 
+
+* measurements of human abilities - eg, psychology
+* measurements of human preferences -- eg, movie ratings, social networks
+* images, movies, sound recordings
+* genomics, biological data
+* medical records
+* text documents 
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+For example, here is a photo.
+
+We can think of this as a $512\times 512$ matrix $A$ whose entries are grayscale values (numbers between 0 and 1).
+
+::: {.ctrd}
+```{python}
+#| echo: false
+boat = np.loadtxt('data/boat.dat')
+import matplotlib.cm as cm
+plt.figure(figsize=(6,6))
+plt.imshow(boat,cmap = cm.Greys_r);
+```
+:::
+
+::: {.fragment}
+Let's look at the singular values of this matrix.
+
+We compute $A = U\Sigma V^T$ and look at the values on the diagonal of $\Sigma$.
+
+This is often called the matrix's "spectrum."
+:::
+
+::: {.fragment}
+::: {.ctrd}
+```{python}
+#| echo: false
+u, s, vt = np.linalg.svd(boat, full_matrices=False)
+plt.figure(figsize=(6, 4))
+plt.plot(s, lw=3)
+plt.xticks(fontsize = 16)
+plt.yticks(fontsize = 16)
+plt.ylabel(r'$\sigma_k$', size=20)
+plt.xlabel(r'$k$', size=24); 
+```
+:::
+
+What is this telling us?   
+
+Most of the singular values of $A$ are quite small. 
+
+Only the first few singular values are large -- up to, say, $k$ = 40.
+:::
+
+::: {.fragment}
+Remember that the error we get when we use a rank-$k$ approximation is
+
+$$\Vert A-A^{(k)}\Vert_F = \sqrt{\sum_{i=k+1}^r\sigma^2_i}.$$
+
+So we can use the singular values of $A$ to compute the relative error over a range of possible approximations $A^{(k)}$.
+:::
+
+::: {.fragment}
+::: {.ctrd}
+```{python}
+#| echo: false
+fig = plt.figure(figsize=(6, 4))
+Anorm = np.linalg.norm(boat)
+err = np.cumsum(s[::-1]**2)
+err = np.sqrt(err[::-1])
+plt.plot(range(1,41), err[:40]/Anorm, lw=3)
+plt.xlim([0,40])
+plt.ylim([0,1])
+plt.xlabel(r'$k$', size=20)
+plt.xticks(fontsize = 18)
+plt.yticks(fontsize = 18)
+plt.title(r'Relative Error of rank-$k$ approximation to $A$', size=16); 
+```
+:::
+This matrix $A$ has rank of 512.   
+
+But the error when we approximate $A$ by a rank 40 matrix is only around 10\%.
+
+We say that the __effective__ rank of $A$ is low (perhaps 40).
+:::
+
+::: {.fragment}
+Let's find the closest rank-$k$ matrix to $A$ and view it.
+
+We can do this quite easily using the SVD.
+
+We simply construct our approximation of $A$ using only the first $k$ columns of $U$ and top $k$ rows of $V^T$. The slider selects $k$.
+:::
+
+::: {.fragment}
+$$U\Sigma V^T = A$$
+
+$$A^{(k)} = U'\Sigma'(V')^T.$$
+:::
+
+::: {.fragment}
+::: {.ctrd}
+```{python}
+#| echo: false
+import io
+import base64
+
+u, s, vt = np.linalg.svd(boat, full_matrices=False)
+max_rank = 40
+
+def panel_png(image, title):
+    fig, ax = plt.subplots(figsize=(4.5, 4.3))
+    ax.imshow(image, cmap=cm.Greys_r)
+    ax.set_title(title, fontsize=18)
+    fig.subplots_adjust(left=0.14, right=0.98, bottom=0.1, top=0.88)
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=100)
+    plt.close(fig)
+    return base64.b64encode(buf.getvalue()).decode("ascii")
+
+approx_pngs = []
+for rank in range(1, max_rank + 1):
+    approx = (u[:, :rank] * s[:rank]) @ vt[:rank]
+    approx_pngs.append(panel_png(approx, f"Rank {rank}"))
+original_png = panel_png(boat, "Rank 512")
+
+images_js = ",".join(f'"{png}"' for png in approx_pngs)
+html = f"""
+<div id="boat-rank">
+  <div style="display:flex; justify-content:center; align-items:flex-start; gap:0.4rem;">
+    <img id="boat-rank-approx" alt="Rank {max_rank} approximation of the boat" src="data:image/png;base64,{approx_pngs[max_rank - 1]}" style="width:48%; height:auto;">
+    <img id="boat-rank-original" alt="Original boat image" src="data:image/png;base64,{original_png}" style="width:48%; height:auto;">
+  </div>
+  <div style="margin:0.6rem auto 0; width:70%; text-align:center;">
+    <div style="font-size:1.15rem; margin-bottom:0.2rem;">Rank <span id="boat-rank-label">{max_rank}</span></div>
+    <input id="boat-rank-slider" type="range" min="1" max="{max_rank}" value="{max_rank}" step="1" style="width:100%;" aria-label="Approximation rank">
+  </div>
+</div>
+<script>
+(function() {{
+  var images = [{images_js}];
+  var slider = document.getElementById("boat-rank-slider");
+  var img = document.getElementById("boat-rank-approx");
+  var label = document.getElementById("boat-rank-label");
+  function show(rank) {{
+    img.src = "data:image/png;base64," + images[rank - 1];
+    img.alt = "Rank " + rank + " approximation of the boat";
+    label.textContent = String(rank);
+  }}
+  slider.addEventListener("input", function() {{ show(parseInt(slider.value, 10)); }});
+}})();
+</script>
+"""
+HTML(html)
+```
+:::
+:::
+
+::: {.fragment}
+Note that the rank-40 boat takes up only 40/512 = __8% of the space of the original image!__
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+This general principle is what makes image, video, and sound compression effective.  
+
+When you 
+
+* watch HDTV, or 
+* listen to an MP3, or 
+* look at a JPEG image, 
+
+these signals have been compressed using the fact that they are __effectively low-rank__ matrices.
+
+::: {.fragment}
+As you can see from the example of the boat image, it is often possible to compress such signals enormously, leading to an immense savings of storage space and transmission bandwidth.
+
+In fact the entire premise of the show "Silicon Valley" is based on this fact :)
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+In "Silicon Valley," a startup called Pied Piper has invented a revolutionary compression algorithm.   The quality of a compression algorithm is measured on the show by its __Weissman score.__
+
+<!-- TODO (Mark): add a still from "Silicon Valley" here.  Save it as images/silicon-valley-weissman.jpg
+     and uncomment the block below.
+
+::: {.ctrd}
+![](images/silicon-valley-weissman.jpg){width=550 fig-alt="A still from the HBO series Silicon Valley showing a Weissman score"}
+:::
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+Image from the HBO series _Silicon Valley._
+:::
+::::
+-->
+
+::: {.fragment}
+The Weissman score did not exist before the show.   The show's producers wanted a believable way for their characters to compare compression algorithms, so they asked Stanford professor Tsachy Weissman and his student Vinith Misra to invent one.
+:::
+
+::: {.fragment}
+The idea is simple: a good compression algorithm should make data __small,__ and it should do it __quickly.__   The Weissman score rewards both, by comparing an algorithm to a standard, well-known compressor.
+
+In the show, Pied Piper stuns the audience at a startup competition by achieving a Weissman score of 5.2.
+:::
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+The Weissman score of a compression algorithm is 
+
+$$W = \alpha\,\frac{r}{\overline{r}}\,\frac{\log \overline{T}}{\log T}$$
+
+where $r$ is the algorithm's compression ratio and $T$ is the time it takes to compress; $\overline{r}$ and $\overline{T}$ are the same quantities for a standard compressor; and $\alpha$ is a scaling constant.
+
+Strictly speaking, the Weissman score is defined for _lossless_ compression, in which the original data can be recovered exactly.   Compression using a low-rank approximation, as we have done here, is _lossy:_ we get back something close to the original, but not identical to it.
+:::
+::::
+
+::: {.fragment}
+Although it started as a prop for a television show, the Weissman score has since been used in real engineering courses and research papers.
+:::

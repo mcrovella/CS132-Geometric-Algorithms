@@ -1,0 +1,861 @@
+---
+jupyter: python3
+---
+```{python}
+#| echo: false
+qr_setting = None
+#
+import numpy as np
+import matplotlib as mp
+import pandas as pd
+import matplotlib.pyplot as plt
+import laUtilities as ut
+import slideUtilities as sl
+import demoUtilities as dm
+import pandas as pd
+from datetime import datetime
+from matplotlib import animation
+from IPython.display import HTML
+from IPython.display import Latex
+
+```
+<!--
+This comment somehow suppresses the title page
+-->
+## Eigenvectors and Eigenvalues
+
+::: {.content-visible when-profile="slides"}
+::: {.ctrd}
+![](images/eigshow-fig.png){width=300}
+:::
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+Many parts of this page are based on _Linear Algebra and its
+Applications,_ by David C. Lay
+:::
+::::
+
+Imagine that we are in the early days of an epidemic.   A new infectious disease has appeared in a large city.
+
+The most urgent questions are:  is the outbreak going to __grow__, or will it die out?   And if it is growing, __how fast?__
+
+::: {.fragment}
+To answer these questions we need a model.   On any given day, we will keep track of three groups of people:
+
+* __Exposed:__ people who have caught the disease, but are not yet contagious
+* __Infectious:__ people who have the disease and can pass it on to others
+* __Recovered:__ people who have had the disease, and are now resistant to it
+:::
+
+::: {.fragment}
+So the state of the epidemic on day $t$ is not a single number.  It is a __vector:__
+
+$$\mathbf{x}_t = \begin{bmatrix}e_t\\ i_t\\ r_t\end{bmatrix}$$
+
+where $e_t$, $i_t$, and $r_t$ are the number of exposed, infectious, and recovered people on day $t$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Now, how does the epidemic change from one day to the next?   Let's say that we have observed that, each day:
+
+* each infectious person exposes (on average) 0.6 new people to the disease,
+* 20% of the exposed people become infectious, and
+* 30% of the infectious people recover.
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+These rates are illustrative, but they are in a realistic range for many infectious diseases.
+
+The model we are using is a simplified version of the standard model used in epidemiology, called the SEIR model.
+:::
+::::
+
+::: {.fragment}
+Then we can write down what happens to each group:
+
+$$\begin{array}{rcrcrcr}
+e_{t+1} &=& 0.8\, e_t &+& 0.6\, i_t & & \\
+i_{t+1} &=& 0.2\, e_t &+& 0.7\, i_t & & \\
+r_{t+1} &=&  & & 0.3\, i_t &+& r_t 
+\end{array}$$
+:::
+
+::: {.fragment}
+For example, the second equation says that tomorrow's infectious people consist of the 20% of today's exposed people who become infectious, plus the 70% of today's infectious people who have not yet recovered.
+:::
+
+::: {.fragment}
+This is a linear system, so we can write it using a matrix:
+
+$$ \mathbf{x}_{t+1} = A \mathbf{x}_t\;\;\;\;\text{where}\;\;\;\;A = \begin{bmatrix}0.8&0.6&0\\0.2&0.7&0\\0&0.3&1\end{bmatrix}.$$
+
+We have seen models of this kind before, when we studied Markov Chains.  This is a __linear dynamical system.__
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Now we can use $A$ to predict the course of the epidemic.
+
+Let's say that on day 0, a group of 70 people arrive in the city, all of whom have just been exposed.  So 
+
+$$\mathbf{x}_0 = \begin{bmatrix}70\\0\\0\end{bmatrix}.$$
+
+Then we simply compute $\mathbf{x}_1 = A\mathbf{x}_0$, $\mathbf{x}_2 = A\mathbf{x}_1$, and so on.
+
+::: {.fragment}
+```{python}
+#| echo: false
+A = np.array(
+    [[0.8, 0.6, 0],
+     [0.2, 0.7, 0],
+     [0,   0.3, 1]])
+ndays = 45
+x = np.zeros((ndays + 1, 3))
+x[0] = [70, 0, 0]
+for t in range(ndays):
+    x[t + 1] = A @ x[t]
+epidemic = pd.DataFrame(x, columns = ['Exposed', 'Infectious', 'Recovered'])
+epidemic.plot(figsize = (6, 4))
+plt.xlabel('Day', size = 14)
+plt.ylabel('Number of People', size = 14)
+plt.title('Predicted Course of the Epidemic', size = 20);
+```
+:::
+
+::: {.fragment}
+The outbreak is growing, and the growth is getting faster and faster.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Let's look more closely at __how fast__ each group is growing.   
+
+For each group, we'll plot its size on each day divided by its size on the previous day.
+
+::: {.fragment}
+```{python}
+#| echo: false
+growth = (epidemic / epidemic.shift(1))[4:]
+growth.plot(figsize = (6, 4))
+plt.axhline(1.1, color = 'k', linestyle = ':', linewidth = 1)
+plt.ylim(ymin = 0.9, ymax = 1.6)
+plt.xlabel('Day', size = 14)
+plt.ylabel('Size compared to previous day', size = 14)
+plt.title('Daily Growth of Each Group', size = 20);
+```
+:::
+
+::: {.fragment}
+Something remarkable is happening.
+
+The matrix $A$ moves people between the three groups in a fairly complicated way.   And at first, the three groups grow at quite different rates.
+:::
+
+::: {.fragment}
+But after a few weeks, all three groups are doing exactly the same, very simple thing:  __each one is growing by 10% per day.__
+
+That is, in the long run, $A\mathbf{x}_t$ is (very nearly) just $1.1\,\mathbf{x}_t$.
+:::
+
+::: {.fragment}
+Where does this number 1.1 come from?   It does not appear anywhere in $A$.
+
+Can we "extract" this simple growth rate from $A$?    How?
+:::
+
+::: {.fragment}
+Today's lecture will start to develop the tools to answer such questions (and more).
+:::
+
+## Eigenvectors and Eigenvalues
+
+::: {.fragment}
+As we've seen, linear transformations (thinking geometrically) can "move" a vector to a new location.
+:::
+
+::: {.fragment}
+For example, a linear transformation $A\mathbf{x}$ can do the following to $\mathbf{x}$:
+
+* rotate $\mathbf{x}$
+* reflect $\mathbf{x}$
+* shear $\mathbf{x}$
+* project $\mathbf{x}$
+* scale $\mathbf{x}$
+:::
+
+::: {.fragment}
+Of the above transformations, one is a bit different: __scaling__.
+    
+That is because, if a matrix $A$ scales $\mathbf{x}$, 
+
+that transformation could also have been expressed __without__ a matrix-vector multiplication
+:::
+
+::: {.fragment}
+that is, a scaling can be simply written as $\lambda\mathbf{x}$ for some scalar value $\lambda$.
+:::
+
+::: {.fragment}
+In many ways, life would be simpler if we could avoid all of the complexities of rotation, reflection, and projection ... and only work in terms of scaling.
+
+That is the idea we will develop today.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+
+Demo: eigshow
+
+##
+:::
+
+::: {.content-visible when-profile="web"}
+Let's start with a simple example: a __shear__ matrix:
+
+$$ A = \begin{bmatrix}1&0.1\\0&1\end{bmatrix} $$
+
+Let's look at what this matrix does to each point in the plane.
+
+```{python}
+#| echo: False
+A = np.array([[1, 0.1],
+              [0,   1]])
+ax = ut.plotSetup(-7,7,-7, 7, size=(8,6))
+ut.centerAxes(ax)
+for x in range(-6,7):
+    for y in range(-6,7):
+        v = np.array([x,y])
+        ut.plotVec(ax, v)
+        ut.plotVec(ax, A.dot(v),'b')
+```
+
+We can use arrows to show how each red point is moved to the corresponding blue point.
+
+```{python}
+#| echo: False
+ax = ut.plotSetup(-7,7,-7, 7, size=(8,6))
+ut.centerAxes(ax)
+A = np.array([[1,0.1],[0,1]])
+for x in range(-6,7):
+    for y in range(-6,7):
+        ut.plotArrowVec(ax, A.dot(np.array([x,y])), [x,y])
+```
+
+Now let's look at a more complicated situation.
+
+Consider the matrix $A = \begin{bmatrix}1.0&0.2\\0.1&0.9\end{bmatrix}$.
+
+```{python}
+#| echo: False
+V = np.array([[2,-1],[1,1]])
+L = np.array([[1.1,0],
+              [0,0.8]])
+A = V.dot(L).dot(np.linalg.inv(V))
+ax = ut.plotSetup(-7,7,-7, 7, size=(12,8))
+ut.centerAxes(ax)
+for x in range(-6,7):
+    for y in range(-6,7):
+        v = np.array([x,y])
+        ut.plotArrowVec(ax, A.dot(v), v)
+```
+:::
+
+The starting point for understanding what $A$ does is to look for special vectors which __do not change their direction__ when multiplied by $A$.
+
+::: {.fragment}
+__Example.__
+
+Let $A = \begin{bmatrix}3&-2\\1&0\end{bmatrix}, \mathbf{u} = \begin{bmatrix}-1\\1\end{bmatrix}, \mathbf{v}=\begin{bmatrix}2\\1\end{bmatrix}.$  The images of $\mathbf{u}$ and $\mathbf{v}$ under multiplication by $A$ are shown here:
+
+```{python}
+#| echo: false
+ax = ut.plotSetup(size=(12,8))
+ut.centerAxes(ax)
+A = np.array([[3,-2],[1,0]])
+u = np.array([-1,1])
+v = np.array([2,1])
+#
+ut.plotArrowVec(ax, v, [0,0], color='Blue')
+ut.plotArrowVec(ax, A.dot(v), [0,0], color='Blue')
+ax.text(v[0],v[1]+0.2,r'${\bf v}$',size=20)
+ax.text(A.dot(v)[0],A.dot(v)[1]+0.2,r'$A{\bf v}$',size=20)
+#
+ut.plotArrowVec(ax, u, [0,0], color='Red')
+ut.plotArrowVec(ax, A.dot(u), [0,0], color='Red')
+ax.text(u[0]-0.5,u[1]+0.1,r'${\bf u}$',size=20)
+ax.text(A.dot(u)[0]-0.7,A.dot(u)[1]+0.3,r'$A{\bf u}$',size=20);
+```
+:::
+
+::: {.fragment}
+For a "typical" vector (like $\mathbf{u}$) the action of $A$ is to scale, reflect, and/or rotate it.  
+
+But for some special vectors (like $\mathbf{v}$) the action of $A$ is only to "stretch" it (without any rotation or reflection).
+
+In fact, $A\mathbf{v}$ is simply $2\mathbf{v}.$
+:::
+
+::: {.fragment}
+Today we will by studying equations such as 
+
+$$ A\mathbf{x} = 2\mathbf{x}\;\;\;\;\text{or}\;\;\;\;A\mathbf{x} = -4\mathbf{x}$$
+
+where special vectors are transformed by $A$ into scalar multiples of themselves.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+::: 
+
+__Definitions.__  
+
+::: {.fragment}
+An __eigenvector__ of an $n\times n$ matrix $A$ is a nonzero vector $\mathbf{x}$ such that $A\mathbf{x} = \lambda\mathbf{x}$ for some scalar $\lambda.$  
+:::
+
+::: {.fragment}
+A scalar $\lambda$ is called an __eigenvalue__ of $A$ if there is a nontrivial solution $\mathbf{x}$ of $A\mathbf{x} = \lambda\mathbf{x}.$  
+:::
+
+::: {.fragment}
+Such an $\mathbf{x}$ is called an _eigenvector corresponding to $\lambda.$_
+:::
+
+## Checking Eigenvectors and Eigenvalues
+
+::: {.fragment}
+Before considering how to compute eigenvectors, let's look at simply how to determine if a given vector is an eigenvector of a matrix.
+:::
+
+::: {.fragment}
+__Example.__  Let $A = \begin{bmatrix}1&6\\5&2\end{bmatrix}, \mathbf{u} = \begin{bmatrix}6\\-5\end{bmatrix}, \mathbf{v}=\begin{bmatrix}3\\-2\end{bmatrix}.$  
+
+Are $\mathbf{u}$ and $\mathbf{v}$ eigenvectors of $A$?
+:::
+
+::: {.fragment}
+__Solution.__
+
+$$A\mathbf{u} = \begin{bmatrix}1&6\\5&2\end{bmatrix}\begin{bmatrix}6\\-5\end{bmatrix} = \begin{bmatrix}-24\\20\end{bmatrix} = -4\begin{bmatrix}6\\-5\end{bmatrix} = -4\mathbf{u}.$$
+:::
+
+::: {.fragment}
+$$A\mathbf{v} = \begin{bmatrix}1&6\\5&2\end{bmatrix}\begin{bmatrix}3\\-2\end{bmatrix} = \begin{bmatrix}-9\\11\end{bmatrix} \neq \lambda\begin{bmatrix}3\\-2\end{bmatrix}.$$
+:::
+
+::: {.fragment}
+So $\mathbf{u}$ is an eigenvector corresponding to the eigenvalue $-4$, 
+
+but $\mathbf{v}$ is not an eigenvector of $A$.
+:::
+
+## Finding Eigenvectors
+
+Our first task will be to find eigenvectors.  We'll start by working through an example.
+
+::: {.fragment}
+__Example.__   Let's use the same matrix $A = \begin{bmatrix}1&6\\5&2\end{bmatrix}.$
+
+We'll now show that 7 is an eigenvalue of the matrix $A$, and we will find the corresponding eigenvectors.
+:::
+
+::: {.fragment}
+For 7 to be an eigenvalue of $A$, it must be the case that 
+
+$$ A\mathbf{x}=7\mathbf{x}$$
+
+has a nontrivial solution.
+:::
+
+::: {.fragment}
+This is equivalent to:
+
+$$ A\mathbf{x} - 7\mathbf{x} = {\bf 0}$$
+:::
+
+::: {.fragment}
+or 
+
+$$ (A - 7I)\mathbf{x} = {\bf 0}.$$
+:::
+
+::: {.fragment}
+To solve this homogeneous equation, form the matrix
+
+$$A - 7I = \begin{bmatrix}1&6\\5&2\end{bmatrix}-\begin{bmatrix}7&0\\0&7\end{bmatrix} = \begin{bmatrix}-6&6\\5&-5\end{bmatrix}.$$
+:::
+
+::: {.fragment}
+To see that $(A - 7I)\mathbf{x} = {\bf 0}$ has a nontrivial solution, observe that the columns of $A-7I$ are obviously linearly dependent. 
+
+So there are nonzero vectors that are solutions of $(A - 7I)\mathbf{x} = {\bf 0}$.
+
+<font color = "blue">So 7 is an eigenvalue of $A$.</font>
+:::
+
+::: {.fragment}
+To find the corresponding eigenvectors, we solve $(A - 7I)\mathbf{x} = {\bf 0}$ using row operations:
+
+$$\begin{bmatrix}-6&6&0\\5&-5&0\end{bmatrix}\sim\begin{bmatrix}1&-1&0\\0&0&0\end{bmatrix}.$$
+:::
+
+::: {.fragment}
+This says that $x_1 = x_2,$ and $x_2$ is free.
+
+So the general solution has the form $x_2\begin{bmatrix}1\\1\end{bmatrix}.$  
+
+<font color = "blue">Each vector of this form with $x_2 \neq 0$ is an eigenvector corresponding to $\lambda = 7.$</font>
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+::::: {.fragment .fade-down .r-fit-text}
+Question Time!   Q16.1
+:::::
+:::
+
+## Eigenspace
+
+::: {.fragment}
+Now, let's generalize what we just did.
+
+From the previous example, we can conclude that $\lambda$ is an eigenvalue of an $n\times n$ matrix $A$ if and only if the equation
+
+$$(A-\lambda I)\mathbf{x} = {\bf 0}$$
+
+has a nontrivial solution.
+:::
+
+::: {.fragment}
+Notice that the set of _all_ solutions of that equation is just 
+
+__the null space of the matrix $A-\lambda I.$__
+:::
+
+::: {.fragment}
+So the set of all eigenvectors corresponding to a particular $\lambda$ (along with the trivial solution, that is the $\mathbf{0}$ vector) forms a _subspace_ of $\mathbb{R}^n$, 
+
+and is called the __eigenspace__ of $A$ corresponding to $\lambda$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+::: 
+
+__Example.__  For matrix $A = \begin{bmatrix}1&6\\5&2\end{bmatrix},$ we found that the general solution for the eigenvector corresponding to $\lambda = 7$ is the expression $x_2\begin{bmatrix}1\\1\end{bmatrix}.$  
+
+::: {.fragment}
+This means that the eigenspace corresponding to $\lambda = 7$ consist|s of all multiples of $\begin{bmatrix}1\\1\end{bmatrix},$ 
+
+... in other words $\operatorname{Span}\left\{\begin{bmatrix}1\\1\end{bmatrix}\right\}$.
+:::
+
+::: {.fragment}
+So we would also say that $\left\{\begin{bmatrix}1\\1\end{bmatrix}\right\}$ is a basis for the eigenspace corresponding to $\lambda = 7$.
+:::
+
+::: {.fragment}
+We could also show that the eigenspace corresponding to $\lambda = -4$ is $\operatorname{Span}\left\{\begin{bmatrix}-6\\5\end{bmatrix}\right\}$
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+ax = ut.plotSetup(-10,10,-6,10,size=(7,7))
+ut.centerAxes(ax)
+A = np.array([[1,6],[5,2]])
+u = np.array([1,1])
+v = np.array([3./2,-5./4])
+#
+ax.plot(v[0],v[1],'bo')
+ax.plot(A.dot(v)[0],A.dot(v)[1],'bo')
+ax.text(v[0],v[1]+0.2,r'${\bf v}$',size=20)
+ax.text(A.dot(v)[0]+0.2,A.dot(v)[1]+0.2,r'$A{\bf v}$',size=20)
+ax.plot([-10,10],[5*10/6.0,-5*10/6.0],'b-',lw=2)
+#
+ax.plot(u[0],u[1],'ro')
+ax.plot(A.dot(u)[0],A.dot(u)[1],'ro')
+ax.text(u[0]+0.7,u[1],r'${\bf u}$',size=20)
+ax.text(A.dot(u)[0]+0.7,A.dot(u)[1],r'$A{\bf u}$',size=20)
+ax.plot([-6,10],[-6,10],'r-',lw=2)
+# 
+ax.annotate('', xy=(A.dot(u)[0], A.dot(u)[1]),  xycoords='data',
+                xytext=(u[0], u[1]), textcoords='data',
+                size=18,
+                #bbox=dict(boxstyle="round", fc="0.8"),
+                arrowprops={'arrowstyle': 'simple',
+                                'fc': '0.5', 
+                                'ec': 'none',
+                                'connectionstyle' : 'arc3,rad=0.5'},
+                )
+ax.annotate('', xy=(A.dot(v)[0], A.dot(v)[1]),  xycoords='data',
+                xytext=(v[0], v[1]), textcoords='data',
+                size=18,
+                #bbox=dict(boxstyle="round", fc="0.8"),
+                arrowprops={'arrowstyle': 'simple',
+                                'fc': '0.5', 
+                                'ec': 'none',
+                                'connectionstyle' : 'arc3,rad=-0.5'},
+                )
+ax.text(3,9,r'Eigenspace for $\lambda$ = 7',size=16)
+ax.text(-9.5,8,r'Eigenspace for $\lambda = -4$',size=16);
+```
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+::: 
+
+__Example.__  Let $A = \begin{bmatrix}4&-1&6\\2&1&6\\2&-1&8\end{bmatrix}.$  An eigenvalue of $A$ is $2.$  Find a basis for the the corresponding eigenspace.
+
+::: {.fragment}
+__Solution.__  The eigenspace we are looking for is the nullspace of $A - 2I.$  
+
+We will use the strategy for finding a basis for a nullspace that we learned in an earlier lecture.
+:::
+
+::: {.fragment}
+Form
+
+$$A - 2I = \begin{bmatrix}4&-1&6\\2&1&6\\2&-1&8\end{bmatrix}-\begin{bmatrix}2&0&0\\0&2&0\\0&0&2\end{bmatrix} = \begin{bmatrix}2&-1&6\\2&-1&6\\2&-1&6\end{bmatrix}$$
+:::
+
+::: {.fragment}
+and row reduce the augmented matrix for $(A-2I)\mathbf{x}={\bf 0}$:
+
+$$\begin{bmatrix}2&-1&6&0\\2&-1&6&0\\2&-1&6&0\end{bmatrix} \sim \begin{bmatrix}2&-1&6&0\\0&0&0&0\\0&0&0&0\end{bmatrix}$$
+:::
+
+::: {.fragment}
+At this point, it is clear that 2 is indeed an eigenvalue of $A$, 
+
+because the equation $(A-2I)\mathbf{x} = {\bf 0}$ has free variables.  
+:::
+
+::: {.fragment}
+The general solution is $x_1 = \frac{1}{2}x_2 -3x_3.$
+
+Expressed as a vector, the general solution is:
+
+$$\begin{bmatrix}\frac{1}{2}x_2 - 3x_3\\x_2\\x_3\end{bmatrix}.$$
+:::
+
+::: {.fragment}
+Expressed as a vector sum, this is:
+
+$$x_2\begin{bmatrix}1/2\\1\\0\end{bmatrix} + x_3\begin{bmatrix}-3\\0\\1\end{bmatrix}\;\;\;\;\text{with $x_2$ and $x_3$ free.}$$
+:::
+
+::: {.fragment}
+So this eigenspace is a two-dimensional subspace of $\mathbb{R}^3,$ and a basis for this subspace is
+
+$$\left\{\begin{bmatrix}1/2\\1\\0\end{bmatrix},\begin{bmatrix}-3\\0\\1\end{bmatrix}\right\}.$$
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+fig = ut.three_d_figure((14, 1), fig_desc = '2D Eigenspace for lambda = 2',
+                        xmin = -3, xmax = 3, ymin = -3, ymax = 3, zmin = -3, zmax = 3,
+                        qr = qr_setting, figsize = (7, 7))
+plt.close()
+v = np.array([1.,2.,0])
+v = v/np.sqrt(np.sum(v*v))
+u = np.array([-3.0,0,1.0])
+u = u/np.sqrt(np.sum(u*u))
+w = -v-2.0*u
+w = w/np.sqrt(np.sum(w*w))
+pts = np.array([v,u,w])
+#ax.text(v[0],v[1],v[2],r'$\bf v$',size=20)
+#ax.text(u[0],u[1],u[2],r'$\bf u$',size=20)
+fig.text(-2, -2, -3, r'Eigenspace for $\lambda=2$', 'Eigenspace for lambda = 2', size=20)
+#ax.text(0.2,0.2,-4,r'$\bf 0$',size=20)
+# plotting the span of v
+fig.plotSpan(u, v, 'Green')
+fig.plotPoint(u[0], u[1], u[2], 'r')
+fig.plotPoint(v[0], v[1], v[2], 'r')
+fig.plotPoint(w[0], w[1], w[2], 'r')
+fig.plotPoint(0, 0, 0, 'k')
+fig.ax.quiver(pts[:,0],pts[:,1],pts[:,2],pts[:,0],pts[:,1],pts[:,2],length=1.0,color='Red',lw=2)
+pts = 2.0*pts
+fig.ax.quiver(pts[:,0],pts[:,1],pts[:,2],pts[:,0],pts[:,1],pts[:,2],length=1.0,color='Blue',lw=2)
+u = 2*u
+v = 2*v
+w = 2*w
+fig.plotPoint(u[0], u[1], u[2], 'b')
+fig.plotPoint(v[0], v[1], v[2], 'b')
+fig.plotPoint(w[0], w[1], w[2], 'b')
+# plotting the axes
+# ut.plotIntersection3d(ax,[0,0,1,0],[0,1,0,0])
+# ut.plotIntersection3d(ax,[0,0,1,0],[1,0,0,0])
+fig.plotIntersection([0,1,0,0], [1,0,0,0])
+fig.ax.view_init(azim = 0, elev = 22)
+fig.save()
+#
+def anim(frame):
+    fig.ax.view_init(azim = frame, elev = 22)
+    # fig.canvas.draw()
+#
+# create and display the animation 
+HTML(animation.FuncAnimation(fig.fig, anim,
+                       frames = 5 * np.arange(72),
+                       fargs = None,
+                       interval = 100).to_jshtml(default_mode = 'loop'))
+```
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+::::: {.fragment .fade-down .r-fit-text}
+Question Time!   Q16.2
+:::::
+:::
+
+## Eigenvalues of a Triangular Matrix
+
+::: {.fragment}
+__Theorem.__  The eigenvalues of a triangular matrix are the entries on its main diagonal.
+:::
+
+::: {.fragment}
+__Proof.__  We'll consider the $3\times 3$ case.  If $A$ is upper triangular, then $A-\lambda I$ has the form
+
+$$A - \lambda I = \begin{bmatrix}a_{11}&a_{12}&a_{13}\\0&a_{22}&a_{23}\\0&0&a_{33}\end{bmatrix} - \begin{bmatrix}\lambda&0&0\\0&\lambda&0\\0&0&\lambda\end{bmatrix}$$
+:::
+
+::: {.fragment}
+$$ = \begin{bmatrix}a_{11}-\lambda&a_{12}&a_{13}\\0&a_{22}-\lambda&a_{23}\\0&0&a_{33}-\lambda\end{bmatrix}$$
+:::
+
+::: {.fragment}
+Now, $\lambda$ is an eigenvalue of $A$ if and only if the equation $(A-\lambda I)\mathbf{x} = {\bf 0}$ has a nontrivial solution -- 
+
+in other words, if and only if the equation has a free variable.
+:::
+
+::: {.fragment}
+The special pattern that the zero entries have in $A$ means that there will be a free variable if any diagonal entry is also zero, because then there will be a column without a pivot.
+:::
+
+::: {.fragment}
+That is, $(A-\lambda I)\mathbf{x} = {\bf 0}$ has a free variable if and only if at least one of the entries on the diagonal of $(A-\lambda I)$ is zero.
+:::
+
+::: {.fragment}
+This happens if and only if $\lambda$ equals one of the entries $a_{11}, a_{22},$ or $a_{33}$ on the diagonal of $A$.
+:::
+
+::: {.fragment}
+__Example.__  Let $A = \begin{bmatrix}3&6&-8\\0&0&6\\0&0&2\end{bmatrix}$ and $B = \begin{bmatrix}4&0&0\\-2&1&0\\5&3&4\end{bmatrix}$.
+:::
+
+::: {.fragment}
+Then the eigenvalues of $A$ are 3, 0, and 2.   The eigenvalues of $B$ are 4 and 1.
+:::
+
+## Invertibility and Eigenvalues
+
+::: {.fragment}
+So far we haven't probed what it means for a matrix to have an eigenvalue of 0.
+:::
+
+::: {.fragment}
+This happens if and only if the equation $A\mathbf{x} = 0\mathbf{x}$ has a nontrivial solution.
+:::
+
+::: {.fragment}
+But that equation is equivalent to $A\mathbf{x} = {\bf 0}$ which has a nontrivial solution if and only if $A$ is not invertible.
+:::
+
+::: {.fragment}
+This means that 
+
+<center><font color = "blue">0 is an eigenvalue of <em>A</em> if and only if <em>A</em> is not invertible.</font></center>
+:::
+
+::: {.fragment}
+This draws an important connection between invertibility and zero eigenvalues.
+:::
+
+::: {.fragment}
+So we have __yet another__ addition to the Invertible Matrix Theorem!
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+::::: {.fragment .fade-down .r-fit-text}
+Question Time!   Q16.3
+:::::
+:::
+
+## Eigenvectors Solve Difference Equations
+
+::: {.fragment}
+Let's return to the problem we considered at the outset: predicting future values of $\mathbf{x}_t$ (the number of exposed, infectious, and recovered people on day $t$).
+:::
+
+::: {.fragment}
+We modeled the future as $\mathbf{x}_{t+1} = A\mathbf{x}_t\;\;\;(t = 0,1,2,\dots).$
+
+So then $\mathbf{x}_{t} = A^t\mathbf{x}_0\;\;\;(t = 0,1,2,\dots).$
+:::
+
+::: {.fragment}
+A __solution__ of such an equation is an explicit description of $\{\mathbf{x}_t\}$ whose formula for each $\mathbf{x}_t$ does not depend directly on $A$ or on the preceding terms in the sequence other than the initial term $\mathbf{x}_0.$
+:::
+
+::: {.fragment}
+The simplest way to build a solution is to take an eigenvector $\mathbf{x}_0$ and its corresponding eigenvalue $\lambda$.
+
+Then 
+
+$$ \mathbf{x}_t = \lambda^t \mathbf{x}_0 \;\;\;(t = 0,1,2,\dots)$$
+:::
+
+::: {.fragment}
+This sequence is a solution because 
+
+$$A\mathbf{x}_t = A(\lambda^t\mathbf{x}_0) = \lambda^t(A\mathbf{x}_0) = \lambda^t(\lambda\mathbf{x}_0) = \lambda^{t+1}\mathbf{x}_0 = \mathbf{x}_{t+1}.$$
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+We can extend this to combinations of eigenvectors.  
+
+::: {.fragment}
+If $A$ has two eigenvectors $\mathbf{u}$ and $\mathbf{v}$ corresponding to eigenvalues $\lambda$ and $\mu$,
+then another solution is 
+
+$$\mathbf{x}_t = \lambda^t\mathbf{u} + \mu^t \mathbf{v}$$
+:::
+
+::: {.fragment}
+To address the problem of predicting the course of the epidemic, 
+
+we assume that we can express the state vector $\mathbf{x}$ as a linear combination of eigenvectors $\mathbf{u}_1, \mathbf{u}_2, \dots,\mathbf{u}_p$.  
+
+That is, 
+
+$$\mathbf{x}_0 = a_1\mathbf{u}_1 + a_2\mathbf{u}_2+\dots+a_p\mathbf{u}_p.$$
+:::
+
+::: {.fragment}
+Then at time $t$, 
+
+$$\mathbf{x}_t = \lambda_1^ta_1\mathbf{u}_1 + \lambda_2^ta_2\mathbf{u}_2 + \dots + \lambda_p^ta_p\mathbf{u}_p.$$
+
+Which gives us an explicit solution for the number of people in each group on any future day.
+:::
+
+::: {.fragment}
+Note that the expression above is exponential in each of the $\lambda_1,\dots,\lambda_p$. 
+:::
+
+::: {.fragment}
+The resulting value will be essentially determined by the largest $\lambda_i$.   
+
+To see this, let's say that $\lambda_1$ is the largest eigenvalue, and $\lambda_2$ is the second largest.   
+:::
+
+::: {.fragment}
+Then the proportion of $\mathbf{u}_1$ to $\mathbf{u}_2$ contained in $\mathbf{x}_t$ will be given by $(\lambda_1/\lambda_2)^t$.   
+
+Since this ratio is larger than 1, the relative proportion of $\mathbf{u}_1$ will grow exponentially.  
+:::
+
+::: {.fragment}
+This shows the importance of the largest eigenvalue in the value of $\mathbf{x}_t$ for large $t$.  
+
+In the long run, $\mathbf{x}_t$ will be very close to $\lambda_1^t\mathbf{u}_1.$
+:::
+
+::: {.fragment}
+The largest eigenvalue shows the asymptotic rate of growth (or shrinkage) of the state vector $\mathbf{x}_t$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Now we can see exactly what was going on in our epidemic.   The matrix was 
+
+$$A = \begin{bmatrix}0.8&0.6&0\\0.2&0.7&0\\0&0.3&1\end{bmatrix}.$$
+
+::: {.fragment}
+It turns out that $A$ has three eigenvalues: $1.1$, $1$, and $0.4$.   (We'll see how to find the eigenvalues of a matrix in the next lecture.)
+
+Corresponding eigenvectors are:
+
+$$\mathbf{u}_1 = \begin{bmatrix}2\\1\\3\end{bmatrix}\;(\lambda_1 = 1.1),\;\;\;\;\;\;\mathbf{u}_2 = \begin{bmatrix}0\\0\\1\end{bmatrix}\;(\lambda_2 = 1),\;\;\;\;\;\;\mathbf{u}_3 = \begin{bmatrix}3\\-2\\1\end{bmatrix}\;(\lambda_3 = 0.4).$$
+
+You can check each of these, using the method from the beginning of this lecture.
+:::
+
+::: {.fragment}
+Our starting state can be written as a linear combination of these eigenvectors:
+
+$$\mathbf{x}_0 = \begin{bmatrix}70\\0\\0\end{bmatrix} = 20\begin{bmatrix}2\\1\\3\end{bmatrix} - 70\begin{bmatrix}0\\0\\1\end{bmatrix} + 10\begin{bmatrix}3\\-2\\1\end{bmatrix}.$$
+:::
+
+::: {.fragment}
+So the state of the epidemic on any day $t$ is 
+
+$$\mathbf{x}_t = 20\,(1.1)^t\begin{bmatrix}2\\1\\3\end{bmatrix} - 70\,(1)^t\begin{bmatrix}0\\0\\1\end{bmatrix} + 10\,(0.4)^t\begin{bmatrix}3\\-2\\1\end{bmatrix}.$$
+:::
+
+::: {.fragment}
+Now everything we observed is explained:
+
+* The third term shrinks rapidly, since $(0.4)^t$ goes quickly to zero.   After the first week or so, it is negligible.
+* The second term never changes.   It only affects the recovered group, and it matters less and less as the numbers grow.  (This is why the recovered group took the longest to settle down to 10% growth.)
+* The first term grows by a factor of 1.1 each day, and soon it is much larger than the others.
+:::
+
+::: {.fragment}
+So the largest eigenvalue, 1.1, is the growth rate of the epidemic: __10% per day.__   
+
+And the corresponding eigenvector tells us the makeup of the epidemic:  in the long run, the exposed, infectious, and recovered groups are (very nearly) in the proportions $2 : 1 : 3$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Finally, the eigenvalues can tell us what it would take to __stop__ the epidemic.
+
+::: {.fragment}
+Suppose that people in the city take precautions, so that each infectious person exposes only 0.3 new people each day (instead of 0.6).   The matrix becomes 
+
+$$\begin{bmatrix}0.8&0.3&0\\0.2&0.7&0\\0&0.3&1\end{bmatrix}$$
+
+and the eigenvalue that was $1.1$ becomes $1$.    The outbreak stops growing.   
+:::
+
+::: {.fragment}
+With any further reduction in contacts, that eigenvalue drops below 1, and the number of exposed and infectious people shrinks toward zero.   The epidemic dies out.
+
+So the question we started with -- will the outbreak grow, or die out? -- comes down to whether an eigenvalue of $A$ is __greater than 1__ or __less than 1.__
+:::
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+A caution about this model.   It assumes that each infectious person always finds 0.6 new people to expose each day.   That is reasonable early in an epidemic, when almost no one in the city has had the disease.
+
+But later on, many of the people that an infectious person meets have already been infected.   So the growth of a real epidemic eventually slows down, and our linear model stops being accurate.   Capturing that effect requires a model that is not linear.
+:::
+::::

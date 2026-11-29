@@ -1,0 +1,135 @@
+---
+jupyter: python3
+---
+```{python}
+#| echo: false
+import numpy as np
+```
+<!--
+This comment somehow suppresses the title page
+-->
+## Ill-Conditioned Matrices
+
+::: {.callout-note appearance="simple"}
+This page is __not required material.__  It gives a more detailed explanation of the idea of an ill-conditioned matrix, which was introduced briefly at the end of the lecture on [the Matrix Inverse](L09MatrixInverse.qmd#ill-conditioned-matrices).
+:::
+
+The notion of a matrix inverse has some complications when used in practice.  
+
+As we've noted, numerical computations are not always exact.
+
+In particular, we often find that `a - b(a/b)` does not evaluate to exactly zero on a computer.
+
+For similar reasons, a matrix which is actually singular may not appear to be so when used in a computation.  
+
+This happens because, for example, the determinant does not evaluate to exactly zero, even though it should.  
+
+Recall that when we were implementing Gaussian elimination, we established a rule:
+
+If `a - b(a/b) < epsilon` for sufficiently small `epsilon`, we would treat that quantity as if it were zero.   
+
+We need an equivalent rule for matrices, so that we recognize when matrices are "effectively singular." 
+
+When a matrix $A$ is "effectively singular" we should not try to solve $A{\bf x} = {\bf b}$.
+
+The value we use for this purpose is called the __condition number.__  
+
+Every matrix has a condition number.
+
+The larger the condition number of a matrix, the closer the matrix is to being singular.  
+
+A __singular__ matrix has an __infinite__ condition number.
+
+At the other extreme, the condition number of the identity matrix is 1, which is the smallest possible value.  
+
+__Here is the point:__ a matrix with a very large condition number will __behave much like a singular matrix__ in practice.  
+
+Specifically: one should not try to solve linear systems by computer when the matrix $A$ has a very large condition number.
+
+How large is large?  
+
+It depends, but as a rule of thumb a condition number of $10^8$ or greater would be considered a large condition number.
+
+If a matrix has a large condition number, we might say that it is "effectively singular."
+
+The most common way to put this is that the matrix is "ill-conditioned".
+
+A matrix that has a large condition number can behave almost like it is singular.   
+
+We know that if $A$ is a singular matrix, then $A{\bf x}={\bf b}$ does not have a unique solution.    
+
+If on the other hand $A$ is not singular, but is ill-conditioned, then solving $A{\bf x}={\bf b}$ can be very inaccurate.   
+
+A small change in ${\bf b}$ (such as might be introduced by limited precision in your computer) will result in a huge change to the solution, ${\bf x}$.
+
+### Demonstration of Ill-Conditioning
+
+Here is a demonstration of why this is a problem.
+
+Here is a matrix that is singular:
+
+$$M = \left[\begin{array}{rr}1&2\\2&4\end{array}\right].$$
+
+You can see that it is singular because the second column is a multiple of the first column, so
+
+* the determinant is zero
+* the columns are linearly dependent
+* there is only one pivot position
+* etc.  (see the IMT!)
+
+Here is a matrix that is _almost_ singular:
+
+$$A = \left[\begin{array}{ll}1&2.0000000001\\2&4\end{array}\right].$$
+
+The second column is not a multiple of the first column, so technically this matrix is not singular.  
+
+But the second column is _almost_ a multiple of the first column. 
+
+The determinant is -0.0000000002
+
+You could say the determinant is "almost zero".
+
+This matrix is ill-conditioned.
+
+Now let's solve $A{\bf x} = {\bf b}$ using the ill-conditioned matrix $A.$
+
+First, let's consider when ${\bf b} = \left[\begin{array}{r}1\\2\end{array}\right].$
+
+Solving  $A{\bf x} = \left[\begin{array}{r}1\\2\end{array}\right]$ we get ${\bf x} = \left[\begin{array}{r}1\\0\end{array}\right].$
+
+Now, let's change ${\bf b}$ just a __little bit,__ and solve again.
+
+Let's set ${\bf b} = \left[\begin{array}{l}1\\2.01\end{array}\right].$  
+
+Solving  $A{\bf x} = \left[\begin{array}{l}1\\2.01\end{array}\right]$ we get ${\bf x} = \left[\begin{array}{r}100000000\\-50000000\end{array}\right].$
+
+Notice how a small change in ${\bf b}$ resulted in a huge change in ${\bf x}.$  
+
+This is __very bad!__
+
+It means that we cannot trust the solution -- it could be wildly wrong due to small errors in the input!
+
+This is happening because the matrix $A$ is ill-conditioned -- it has a large condition number.   
+
+In fact the condition number of $A$ is about 12,500,000,000.
+
+Now, this situation would not be a problem ... if you were always dealing with exact quantities in your computer.   
+
+But you are <font color=blue>not.</font>   
+
+Every floating point number has limited precision -- a limited number of digits that can be stored.   
+
+As a result, there can be a small error in the value of any number stored in the computer.    
+
+This is not normally a problem -- you would not typically notice it. 
+
+But if you are solving a system with a large condition number, the small error in ${\bf b}$ can get expanded in a large error in ${\bf x}$.  
+
+The error can be so large that the value you get for ${\bf x}$ is __completely wrong.__
+
+To compute the condition number of a matrix `A` in `Python/numpy`, use `np.linalg.cond(A)`.
+
+```{python}
+A = np.array([[1, 2.0000000001],[2, 4]])
+np.linalg.cond(A)
+```

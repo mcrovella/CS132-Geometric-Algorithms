@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>l06lineartransformations – Geometric Algorithms</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-0dbbca01a3eb91c5544239273a0f147d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./L06LinearTransformations.html">Linear Transformations</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./images/DiagramAR-icon.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/DiagramAR-icon.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./landing_page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L01LinearEquations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Equations</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L02RowReductions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gaussian Elimination</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L03VectorEquations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Vector Equations</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L04Axb.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="math inline">\(A\mathbf{x} = \mathbf{b}\)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L05LinearIndependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Independence</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L06LinearTransformations.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">Linear Transformations</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L07GeometricTransformations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Geometric Transformations and Determinants</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L08MatrixOperations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Matrix Algebra</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L09MatrixInverse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Inverse of a Matrix</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L10MarkovChains.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markov Chains</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L11ComputerGraphics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computer Graphics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L12Subspaces.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Subspaces</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L13DimensionRank.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Dimension and Rank</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L14Eigenvectors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eigenvectors and Eigenvalues</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L15CharacteristicEqn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Characteristic Equation</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L16Diagonalization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Diagonalization</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L17PageRank.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">PageRank</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L18Orthogonality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analytic Geometry in <span class="math inline">\(\mathbb{R}^n\)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L19OrthogonalSets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cosine Similarity and Orthogonal Sets</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L20Projection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Orthogonal Projection</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L21LeastSquares.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Least Squares</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L22LinearModels.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Models</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L23SymmetricMatrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Symmetric Matrices</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L24ConstrainedOptimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Constrained Optimization</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L25SVD.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Singular Value Decomposition</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L26ApplicationsOfSVD.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Using the SVD</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./postscript.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Postscript</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#linear-transformations" id="toc-linear-transformations" class="nav-link active" data-scroll-target="#linear-transformations">Linear Transformations</a></li>
+  <li><a href="#transformations" id="toc-transformations" class="nav-link" data-scroll-target="#transformations">Transformations</a></li>
+  <li><a href="#linear-transformations-1" id="toc-linear-transformations-1" class="nav-link" data-scroll-target="#linear-transformations-1">Linear Transformations</a></li>
+  <li><a href="#properties-of-linear-transformations" id="toc-properties-of-linear-transformations" class="nav-link" data-scroll-target="#properties-of-linear-transformations">Properties of Linear Transformations</a></li>
+  <li><a href="#the-matrix-of-a-linear-transformation" id="toc-the-matrix-of-a-linear-transformation" class="nav-link" data-scroll-target="#the-matrix-of-a-linear-transformation">The Matrix of a Linear Transformation</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<!--
+This comment somehow suppresses the title page
+-->
+<section id="linear-transformations" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="linear-transformations">Linear Transformations</h2>
+
+<div class="no-row-height column-margin column-container"><div class="">
+<p>Many parts of this page are based on <em>Linear Algebra and its Applications,</em> by David C. Lay</p>
+</div></div><p>So far we’ve been treating the matrix equation</p>
+<p><span class="math display">\[ A{\bf x} = {\bf b}\]</span></p>
+<p>as simply another way of writing the vector equation</p>
+<p><span class="math display">\[ x_1{\bf a_1} + \dots + x_n{\bf a_n} = {\bf b}.\]</span></p>
+<div class="fragment">
+<p>However, we’ll now think of the matrix equation in a new way:</p>
+<p>We will think of <span class="math inline">\(A\)</span> as <font color="blue">“acting on” the vector <span class="math inline">\({\bf x}\)</span></font> to create a <font color="blue">new vector <span class="math inline">\({\bf b}\)</span>.</font></p>
+</div>
+<div class="fragment">
+<p>For example, let’s let <span class="math inline">\(A = \left[\begin{array}{rrr}2&amp;1&amp;1\\3&amp;1&amp;-1\end{array}\right].\)</span> Then we find:</p>
+<p><span class="math display">\[ A \left[\begin{array}{r}1\\-4\\-3\end{array}\right] = \left[\begin{array}{r}-5\\2\end{array}\right] \]</span></p>
+</div>
+<div class="fragment">
+<p>In other words, if <span class="math inline">\({\bf x} = \left[\begin{array}{r}1\\-4\\-3\end{array}\right]\)</span> and <span class="math inline">\({\bf b} = \left[\begin{array}{r}-5\\2\end{array}\right]\)</span>, then <span class="math inline">\(A\)</span> <em>transforms</em> <span class="math inline">\({\bf x}\)</span> into <span class="math inline">\({\bf b}\)</span>.</p>
+</div>
+<div class="fragment">
+<p><img src="images/L6 F1.jpg" class="img-fluid" alt="A figure showing a linear transformation" width="650"></p>
+</div>
+<div class="fragment">
+<p>Notice what <span class="math inline">\(A\)</span> has done: it took a vector in <span class="math inline">\(\mathbb{R}^3\)</span> and transformed it into a vector in <span class="math inline">\(\mathbb{R}^2\)</span>.</p>
+</div>
+<div class="fragment">
+<p>How does this fact relate to the shape of <span class="math inline">\(A\)</span>?</p>
+<p><span class="math inline">\(A\)</span> is <span class="math inline">\(2 \times 3\)</span> — that is, <span class="math inline">\(A \in \mathbb{R}^{2\times 3}\)</span>.</p>
+</div>
+<div class="fragment">
+<p>This gives a <strong>new</strong> way of thinking about solving <span class="math inline">\(A{\bf x} = {\bf b}\)</span>.</p>
+<p>To solve <span class="math inline">\(A{\bf x} = {\bf b}\)</span>, we must “search for” the vector(s) <span class="math inline">\({\bf x}\)</span> in <span class="math inline">\(\mathbb{R}^3\)</span> that are transformed into <span class="math inline">\({\bf b}\)</span> in <span class="math inline">\(\mathbb{R}^2\)</span> under the “action” of <span class="math inline">\(A\)</span>.</p>
+</div>
+<div class="fragment">
+<p>For a different <span class="math inline">\(A\)</span>, the mapping might be from <span class="math inline">\(\mathbb{R}^1\)</span> to <span class="math inline">\(\mathbb{R}^3\)</span>:</p>
+</div>
+<div class="fragment">
+<p><img src="images/L6 F2.jpg" class="img-fluid" alt="A figure showing a linear transformation" width="650"></p>
+</div>
+<div class="fragment">
+<p>What would the shape of <span class="math inline">\(A\)</span> be in the above case?</p>
+</div>
+<div class="fragment">
+<p>Since <span class="math inline">\(A\)</span> maps from <span class="math inline">\(\mathbb{R}^1\)</span> to <span class="math inline">\(\mathbb{R}^3\)</span>, <span class="math inline">\(A \in \mathbb{R}^{3\times 1}\)</span>.</p>
+<p>That is, <span class="math inline">\(A\)</span> has 3 rows and 1 column.</p>
+</div>
+<div class="fragment">
+<p>In another case, <span class="math inline">\(A\)</span> could be a square <span class="math inline">\(2\times 2\)</span> matrix.</p>
+<p>Then, it would map from <span class="math inline">\(\mathbb{R}^2\)</span> to <span class="math inline">\(\mathbb{R}^2\)</span>:</p>
+</div>
+<div class="fragment">
+<p><img src="images/L6 F3.jpg" class="img-fluid" alt="A figure showing a linear transformation" width="650"></p>
+</div>
+<div class="fragment">
+<p>We have moved out of the familiar world of functions of one variable: we are now thinking about <font color="blue">functions that transform a vector into a vector.</font></p>
+<p>Or, put another way, functions that transform multiple variables into multiple variables.</p>
+</div>
+</section>
+<section id="transformations" class="level2">
+<h2 class="anchored" data-anchor-id="transformations">Transformations</h2>
+<div class="fragment">
+<p>Some terminology:</p>
+<p>A <strong>transformation</strong> (or <strong>function</strong> or <strong>mapping</strong>) <span class="math inline">\(T\)</span> from <span class="math inline">\(\mathbb{R}^n\)</span> to <span class="math inline">\(\mathbb{R}^m\)</span> is a rule that assigns to each vector <span class="math inline">\({\bf x}\)</span> in <span class="math inline">\(\mathbb{R}^n\)</span> a vector <span class="math inline">\(T({\bf x})\)</span> in <span class="math inline">\(\mathbb{R}^m\)</span>.</p>
+</div>
+<div class="fragment">
+<p>The set <span class="math inline">\(\mathbb{R}^n\)</span> is called the <strong>domain</strong> of <span class="math inline">\(T\)</span>, and <span class="math inline">\(\mathbb{R}^m\)</span> is called the <strong>codomain</strong> of <span class="math inline">\(T\)</span>.</p>
+<p>The notation:</p>
+<p><span class="math display">\[ T: \mathbb{R}^n \rightarrow \mathbb{R}^m\]</span></p>
+<p>indicates that the domain of <span class="math inline">\(T\)</span> is <span class="math inline">\(\mathbb{R}^n\)</span> and the codomain is <span class="math inline">\(\mathbb{R}^m\)</span>.</p>
+</div>
+<div class="fragment">
+<p>For <span class="math inline">\(\bf x\)</span> in <span class="math inline">\(\mathbb{R}^n,\)</span> the vector <span class="math inline">\(T({\bf x})\)</span> is called the <strong>image</strong> of <span class="math inline">\(\bf x\)</span> (under <span class="math inline">\(T\)</span>).</p>
+<p>The set of all images <span class="math inline">\(T({\bf x})\)</span> is called the <strong>range</strong> of <span class="math inline">\(T\)</span>.</p>
+</div>
+<div class="fragment">
+<p><img src="images/L6 F4.jpg" class="img-fluid" alt="A figure showing a linear transformation" width="650"></p>
+<p>Here, the green plane is the set of all points that are possible outputs of <span class="math inline">\(T\)</span> for some input <span class="math inline">\(\mathbf{x}\)</span>.</p>
+<p>So in this example:</p>
+<ul>
+<li>The <strong>domain</strong> of <span class="math inline">\(T\)</span> is <span class="math inline">\(\mathbb{R}^2\)</span></li>
+<li>The <strong>codomain</strong> of <span class="math inline">\(T\)</span> is <span class="math inline">\(\mathbb{R}^3\)</span></li>
+<li>The <strong>range</strong> of <span class="math inline">\(T\)</span> is the green plane.</li>
+</ul>
+</div>
+<p>Let’s do an example. Let’s say I have these points in <span class="math inline">\(\mathbb{R}^2\)</span>:</p>
+<p><span class="math display">\[ \left[\begin{array}{r}0\\1\end{array}\right],\left[\begin{array}{r}1\\1\end{array}\right],\left[\begin{array}{r}1\\0\end{array}\right],\left[\begin{array}{r}0\\0\end{array}\right]\]</span></p>
+<p>Where are these points located?</p>
+<div class="fragment">
+<div id="799bc6ae" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-stdout">
+<pre><code>[[0 1 1 0]
+ [1 1 0 0]]</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="L06LinearTransformations_files/figure-html/cell-3-output-2.png" width="477" height="476" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>Now let’s transform each of these points according to the following rule. Let</p>
+<p><span class="math display">\[ A = \left[\begin{array}{rr}1&amp;1.5\\0&amp;1\end{array}\right]. \]</span></p>
+<p>We define <span class="math inline">\(T({\bf x}) = A{\bf x}\)</span>. Then we have</p>
+<p><span class="math display">\[ T: \mathbb{R}^2 \rightarrow \mathbb{R}^2.\]</span></p>
+</div>
+<div class="fragment">
+<p>What is the image of each of these points under <span class="math inline">\(T\)</span>?</p>
+<p><span class="math display">\[ A\left[\begin{array}{r}0\\1\end{array}\right] = \left[\begin{array}{r}1.5\\1\end{array}\right]\]</span></p>
+<p><span class="math display">\[ A\left[\begin{array}{r}1\\1\end{array}\right] = \left[\begin{array}{r}2.5\\1\end{array}\right]\]</span></p>
+<p><span class="math display">\[ A\left[\begin{array}{r}1\\0\end{array}\right] = \left[\begin{array}{r}1\\0\end{array}\right]\]</span></p>
+<p><span class="math display">\[ A\left[\begin{array}{r}0\\0\end{array}\right] = \left[\begin{array}{r}0\\0\end{array}\right]\]</span></p>
+</div>
+<div class="fragment">
+<div id="b3da3aee" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-stdout">
+<pre><code>square = 
+[[0 1 1 0]
+ [1 1 0 0]]
+A matrix = 
+[[1.  1.5]
+ [0.  1. ]]
+transformed square = 
+[[1.5 2.5 1.  0. ]
+ [1.  1.  0.  0. ]]</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="L06LinearTransformations_files/figure-html/cell-4-output-2.png" width="477" height="476" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>This sort of transformation, where points are successively slid sideways, is called a <strong>shear</strong> transformation.</p>
+</div>
+</section>
+<section id="linear-transformations-1" class="level2">
+<h2 class="anchored" data-anchor-id="linear-transformations-1">Linear Transformations</h2>
+<p>By the properties of matrix-vector multiplication, we know that the transformation <span class="math inline">\({\bf x} \mapsto A{\bf x}\)</span> has the properties that</p>
+<p><span class="math display">\[ A({\bf u} + {\bf v}) = A{\bf u} + A{\bf v} \;\;\;\text{and}\;\;\; A(c{\bf u}) = cA{\bf u}\]</span></p>
+<p>for all <span class="math inline">\(\bf u, v\)</span> in <span class="math inline">\(\mathbb{R}^n\)</span> and all scalars <span class="math inline">\(c\)</span>.</p>
+<div class="fragment">
+<p>We are now ready to define one of the most fundamental concepts in the course: the concept of a <font color="blue"><strong>linear transformation.</strong></font></p>
+<p>(You are now finding out why the subject is called linear algebra!)</p>
+</div>
+<p><strong>Definition.</strong> A transformation <span class="math inline">\(T\)</span> is <strong>linear</strong> if:</p>
+<ul>
+<li><span class="math inline">\(T({\bf u} + {\bf v}) = T({\bf u}) + T({\bf v}) \;\;\;\)</span> for all <span class="math inline">\(\bf u, v\)</span> in the domain of <span class="math inline">\(T\)</span>; and</li>
+<li><span class="math inline">\(T(c{\bf u}) = cT({\bf u}) \;\;\;\)</span> for all scalars <span class="math inline">\(c\)</span> and all <span class="math inline">\(\bf u\)</span> in the domain of <span class="math inline">\(T\)</span>.</li>
+</ul>
+<div class="fragment">
+<p>To fully grasp the significance of what a linear transformation is, don’t think of just matrix-vector multiplication. Think of <span class="math inline">\(T\)</span> as a function in more general terms.</p>
+</div>
+<div class="fragment">
+<p>The definition above captures a <em>lot</em> of transformations that are not matrix-vector multiplication. For example, think of:</p>
+<p><span class="math display">\[ T(f) = \int_0^1 f(t) \,dt \]</span></p>
+<p>Is <span class="math inline">\(T\)</span> a linear transformation?</p>
+</div>
+<div class="fragment">
+<p>Checking the conditions of our definition:</p>
+<p><span class="math display">\[ T(f + g) = T(f) + T(g) \]</span></p>
+<p>in other words:</p>
+<p><span class="math display">\[  \int_0^1 f(t) + g(t) \,dt = \int_0^1 f(t) \,dt + \int_0^1 g(t) \,dt\]</span></p>
+</div>
+<div class="fragment">
+<p>and also:</p>
+<p><span class="math display">\[ T(c \cdot f) = c \cdot T(f) \]</span></p>
+<p>(check that yourself)</p>
+</div>
+<div class="fragment">
+<p>What about:</p>
+<p><span class="math display">\[ T(f) = \frac{d f(t)}{dt} \]</span></p>
+<p>Is <span class="math inline">\(T\)</span> a linear transformation?</p>
+</div>
+<div class="fragment">
+<p>What about:</p>
+<p><span class="math display">\[ T(x) = e^x \]</span></p>
+<p>Is <span class="math inline">\(T\)</span> a linear transformation?</p>
+</div>
+</section>
+<section id="properties-of-linear-transformations" class="level2">
+<h2 class="anchored" data-anchor-id="properties-of-linear-transformations">Properties of Linear Transformations</h2>
+<p>A key aspect of a linear transformation is that it <strong>preserves the operations of vector addition and scalar multiplication.</strong></p>
+<div class="fragment">
+<p>For example: for vectors <span class="math inline">\(\mathbf{u}\)</span> and <span class="math inline">\(\mathbf{v}\)</span>, one can either:</p>
+<ul>
+<li>Transform them both according to <span class="math inline">\(T()\)</span>, then add them, or:</li>
+<li>Add them, and then transform the result according to <span class="math inline">\(T()\)</span>.</li>
+</ul>
+<p>One gets the same result either way. The transformation does not affect the addition.</p>
+</div>
+<div class="fragment">
+<p>This leads to two important facts.</p>
+<p>If <span class="math inline">\(T\)</span> is a linear transformation, then</p>
+<p><span class="math display">\[ T({\mathbf 0}) = {\mathbf 0} \]</span></p>
+<p>and</p>
+<p><span class="math display">\[ T(c\mathbf{u} + d\mathbf{v}) = cT(\mathbf{u}) + dT(\mathbf{v}) \]</span></p>
+</div>
+<div class="fragment">
+<p>In fact, if a transformation satisfies the second equation for all <span class="math inline">\(\mathbf{u}, \mathbf{v}\)</span> and <span class="math inline">\(c, d,\)</span> then it must be a linear transformation.</p>
+<p>Both of the rules defining a linear transformation derive from this single equation.</p>
+</div>
+<p><strong>Example.</strong></p>
+<p>Given a scalar <span class="math inline">\(r\)</span>, define <span class="math inline">\(T: \mathbb{R}^2 \rightarrow \mathbb{R}^2\)</span> by <span class="math inline">\(T(\mathbf{x}) = r\mathbf{x}\)</span>.</p>
+<p>(<span class="math inline">\(T\)</span> is called a <strong>contraction</strong> when <span class="math inline">\(0\leq r \leq 1\)</span> and a <strong>dilation</strong> when <span class="math inline">\(r &gt; 1\)</span>.)</p>
+<p>Let <span class="math inline">\(r = 3\)</span>, and show that <span class="math inline">\(T\)</span> is a linear transformation.</p>
+<div class="fragment">
+<p><strong>Solution.</strong></p>
+<p>Let <span class="math inline">\(\mathbf{u}, \mathbf{v}\)</span> be in <span class="math inline">\(\mathbb{R}^2\)</span> and let <span class="math inline">\(c, d\)</span> be scalars. Then</p>
+<p><span class="math display">\[
+T(c\mathbf{u} + d\mathbf{v}) = 3(c\mathbf{u} + d\mathbf{v})
+\]</span></p>
+</div>
+<div class="fragment">
+<p><span class="math display">\[ = 3c\mathbf{u} + 3d\mathbf{v} \]</span></p>
+</div>
+<div class="fragment">
+<p><span class="math display">\[ = c(3\mathbf{u}) + d(3\mathbf{v}) \]</span></p>
+</div>
+<div class="fragment">
+<p><span class="math display">\[ = cT(\mathbf{u}) + dT(\mathbf{v}) \]</span></p>
+</div>
+<div class="fragment">
+<p>Thus <span class="math inline">\(T\)</span> is a linear transformation because it satisfies the rule <span class="math inline">\(T(c\mathbf{u} + d\mathbf{v}) = cT(\mathbf{u}) + dT(\mathbf{v})\)</span>.</p>
+</div>
+<p><strong>Example.</strong></p>
+<div class="fragment">
+<p>Let <span class="math inline">\(T(\mathbf{x}) = \mathbf{x} + \mathbf{b}\)</span> for some <span class="math inline">\(\mathbf{b} \neq 0\)</span>.</p>
+<p>What sort of operation does <span class="math inline">\(T\)</span> implement?</p>
+</div>
+<div class="fragment">
+<p>Answer: <strong>translation.</strong></p>
+<p>Is <span class="math inline">\(T\)</span> a linear transformation?</p>
+</div>
+<div class="fragment">
+<p><strong>Solution.</strong></p>
+<p>We only need to compare</p>
+<p><span class="math display">\[T(\mathbf{u} + \mathbf{v})\]</span></p>
+<p>to</p>
+<p><span class="math display">\[T(\mathbf{u}) + T(\mathbf{v}).\]</span></p>
+</div>
+<div class="fragment">
+<p>So:</p>
+<p><span class="math display">\[T(\mathbf{u} + \mathbf{v}) = \mathbf{u} + \mathbf{v} + \mathbf{b}\]</span></p>
+<p>and</p>
+<p><span class="math display">\[T(\mathbf{u}) + T(\mathbf{v}) = (\mathbf{u} + \mathbf{b}) + (\mathbf{v} + \mathbf{b})\]</span></p>
+</div>
+<div class="fragment">
+<p>If <span class="math inline">\(\mathbf{b} \neq 0\)</span>, then the above two expressions are not equal.</p>
+<p>So <span class="math inline">\(T\)</span> is <strong>not</strong> a linear transformation.</p>
+</div>
+</section>
+<section id="the-matrix-of-a-linear-transformation" class="level2">
+<h2 class="anchored" data-anchor-id="the-matrix-of-a-linear-transformation">The Matrix of a Linear Transformation</h2>
+<p>We have introduced the idea of a <strong>linear transformation</strong>:</p>
+<p><img src="images/L6 F4.jpg" class="img-fluid" width="650"></p>
+<div class="fragment">
+<p>We have seen that every matrix multiplication is a linear transformation from vectors to vectors.</p>
+</div>
+<div class="fragment">
+<p>But, are there any other possible linear transformations from vectors to vectors?</p>
+</div>
+<div class="fragment">
+<p>No.&nbsp;</p>
+<p>In other words, the reverse statement is also true:</p>
+<blockquote class="blockquote">
+<p><font color="blue"> every linear transformation from vectors to vectors is a matrix multiplication. </font></p>
+</blockquote>
+</div>
+<p>We’ll now prove this fact.</p>
+<p>We’ll do it <strong>constructively</strong>, meaning we’ll actually show how to find the matrix corresponding to any given linear transformation <span class="math inline">\(T\)</span>.</p>
+<div class="fragment">
+<p><strong>Theorem.</strong> Let <span class="math inline">\(T: \mathbb{R}^n \rightarrow \mathbb{R}^m\)</span> be a linear transformation. Then there is (always) a unique matrix <span class="math inline">\(A\)</span> such that:</p>
+<p><span class="math display">\[ T({\bf x}) = A{\bf x} \;\;\; \text{for all}\; {\bf x} \in \mathbb{R}^n.\]</span></p>
+</div>
+<div class="fragment">
+<p>In fact, <span class="math inline">\(A\)</span> is the <span class="math inline">\(m \times n\)</span> matrix whose <span class="math inline">\(j\)</span>th column is the vector <span class="math inline">\(T({\bf e_j})\)</span>, where <span class="math inline">\({\bf e_j}\)</span> is the <span class="math inline">\(j\)</span>th column of the identity matrix in <span class="math inline">\(\mathbb{R}^n\)</span>:</p>
+<p><span class="math display">\[A = \left[T({\bf e_1}) \dots T({\bf e_n})\right].\]</span></p>
+<p><span class="math inline">\(A\)</span> is called the <em>standard matrix</em> of <span class="math inline">\(T\)</span>.</p>
+</div>
+<div class="fragment">
+<p><strong>Proof.</strong> Write</p>
+<p><span class="math display">\[{\bf x} = I{\bf x} = \left[{\bf e_1} \dots {\bf e_n}\right]\bf x\]</span></p>
+</div>
+<div class="fragment">
+<p><span class="math display">\[ = x_1{\bf e_1} + \dots + x_n{\bf e_n}.\]</span></p>
+</div>
+<div class="fragment">
+<p>In other words, for any <span class="math inline">\(\mathbf{x}\)</span>, we can always expand it as:</p>
+<p><span class="math display">\[ \mathbf{x}
+\;= \;\;\;\;\;
+\begin{bmatrix}
+1 &amp; 0 &amp; \dots &amp; 0 \\
+0 &amp; 1 &amp; \dots &amp; 0\\
+\vdots &amp; \vdots &amp; \ddots &amp; \vdots\\
+0 &amp; 0 &amp; \dots &amp; 1
+\end{bmatrix} \; \begin{bmatrix}x_1\\x_2\\ \vdots \\ x_n\end{bmatrix}
+\;\;\;\;\;= \;\;\;\;\;
+\begin{bmatrix} x_1 \\ 0 \\ \vdots \\ 0 \end{bmatrix} +
+\begin{bmatrix} 0 \\ x_2 \\ \vdots \\ 0 \end{bmatrix} +
+\dots +
+\begin{bmatrix} 0 \\ 0 \\ \vdots \\ x_n \end{bmatrix} \]</span></p>
+</div>
+<div class="fragment">
+<p>Because <span class="math inline">\(T\)</span> is linear, we have:</p>
+<p><span class="math display">\[ T({\bf x}) = T(x_1{\bf e_1} + \dots + x_n{\bf e_n})\]</span></p>
+</div>
+<div class="fragment">
+<p><span class="math display">\[ = x_1T({\bf e_1}) + \dots + x_nT({\bf e_n})\]</span></p>
+</div>
+<div class="fragment">
+<p><span class="math display">\[ = \left[T({\bf e_1}) \dots T({\bf e_n})\right] \, \left[\begin{array}{r}x_1\\\vdots\\x_n\end{array}\right] = A{\bf x}.\]</span></p>
+</div>
+<div class="fragment">
+<p>So … we see that the ideas of <strong>matrix multiplication</strong> and <strong>linear transformation</strong> are essentially equivalent when applied to vectors.</p>
+<p>Every matrix multiplication is a linear transformation, and every linear transformation from vectors to vectors is a matrix multiplication.</p>
+<p><strong>However</strong>, term <em>linear transformation</em> focuses on a <strong>property</strong> of the mapping, while the term <em>matrix multiplication</em> focuses on how such a mapping is <strong>implemented.</strong></p>
+</div>
+<p>This proof shows us an important idea:</p>
+<p><font color="blue"> To find the standard matrix of a linear transformation, ask what the transformation does to the columns of <span class="math inline">\(I\)</span>.</font></p>
+<p>In other words, if <span class="math inline">\(T(\mathbf{x}) = A\mathbf{x}\)</span>, then:</p>
+<p><span class="math display">\[A = \left[T({\bf e_1}) \dots T({\bf e_n})\right].\]</span></p>
+<p>This gives us a way to compute the standard matrix of a transformation.</p>
+<p>Now, in <span class="math inline">\(\mathbb{R}^2\)</span>, <span class="math inline">\(I = \left[\begin{array}{cc}1&amp;0\\0&amp;1\end{array}\right]\)</span>. So:</p>
+<p><span class="math display">\[\mathbf{e_1} = \left[\begin{array}{c}1\\0\end{array}\right]\;\;\text{and}\;\;\mathbf{e_2} = \left[\begin{array}{c}0\\1\end{array}\right].\]</span></p>
+<p>So to find the matrix of any given linear transformation of vectors in <span class="math inline">\(\mathbb{R}^2\)</span>, we only have to know what that transformation does to these two points:</p>
+<div id="7f387686" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="L06LinearTransformations_files/figure-html/cell-5-output-1.png" width="477" height="476" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>This is a <strong>hugely</strong> powerful tool.</p>
+<p>Let’s say we start from some given linear transformation; we can use this idea to find the matrix that implements that linear transformation.</p>
+<div class="fragment">
+<p>For example, let’s consider rotation about the origin as a kind of transformation.</p>
+<div id="01a3ddc6" class="cell" data-execution_count="6">
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="L06LinearTransformations_files/figure-html/cell-6-output-1.png" width="477" height="476" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>First things first: Is rotation a <strong>linear</strong> transformation?</p>
+</div>
+<div class="fragment">
+<p>Recall that a for a transformation to be linear, it must be true that <span class="math inline">\(T(\mathbf{u} + \mathbf{v}) = T(\mathbf{u}) + T(\mathbf{v}).\)</span></p>
+</div>
+<div class="fragment">
+<p>I’m going to show you a “geometric proof.”</p>
+<p>This figure shows that “the rotation of <span class="math inline">\(\mathbf{u+v}\)</span> is the sum of the rotation of <span class="math inline">\(\mathbf{u}\)</span> and the rotation of <span class="math inline">\(\mathbf{v}\)</span>”.</p>
+<div id="46492d51" class="cell" data-execution_count="7">
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="L06LinearTransformations_files/figure-html/cell-7-output-1.png" width="477" height="476" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<p>OK, so rotation is a linear transformation.</p>
+<p>Let’s see how to <strong>compute</strong> the linear transformation that is a rotation.</p>
+<div class="fragment">
+<p><strong>Specifically:</strong> Let <span class="math inline">\(T: \mathbb{R}^2 \rightarrow \mathbb{R}^2\)</span> be the transformation that rotates each point in <span class="math inline">\(\mathbb{R}^2\)</span> about the origin through an angle <span class="math inline">\(\theta\)</span>, with counterclockwise rotation for a positive angle.</p>
+<p>Let’s find the standard matrix <span class="math inline">\(A\)</span> of this transformation.</p>
+</div>
+<div class="fragment">
+<p><strong>Solution.</strong> The columns of <span class="math inline">\(I\)</span> are <span class="math inline">\({\bf e_1} = \left[\begin{array}{r}1\\0\end{array}\right]\)</span> and <span class="math inline">\({\bf e_2} = \left[\begin{array}{r}0\\1\end{array}\right].\)</span></p>
+</div>
+<div class="fragment">
+<p>Referring to the diagram below, we can see that <span class="math inline">\(\left[\begin{array}{r}1\\0\end{array}\right]\)</span> rotates into <span class="math inline">\(\left[\begin{array}{r}\cos\theta\\\sin\theta\end{array}\right],\)</span> and <span class="math inline">\(\left[\begin{array}{r}0\\1\end{array}\right]\)</span> rotates into <span class="math inline">\(\left[\begin{array}{r}-\sin\theta\\\cos\theta\end{array}\right].\)</span></p>
+<div id="45ef76c0" class="cell" data-execution_count="8">
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="L06LinearTransformations_files/figure-html/cell-8-output-1.png" width="659" height="340" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>So by the Theorem above,</p>
+<p><span class="math display">\[ A = \left[\begin{array}{rr}\cos\theta&amp;-\sin\theta\\\sin\theta&amp;\cos\theta\end{array}\right].\]</span></p>
+</div>
+<p>To demonstrate the use of a rotation matrix, let’s rotate the following shape:</p>
+<div id="4d69bcc0" class="cell" data-execution_count="9">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>dm.plotSetup()</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>note <span class="op">=</span> dm.mnote()</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>dm.plotShape(note)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="L06LinearTransformations_files/figure-html/cell-9-output-1.png" width="477" height="476" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>The variable <code>note</code> is a array of 26 vectors in <span class="math inline">\(\mathbb{R}^2\)</span> that define its shape.</p>
+<p>In other words, it is a 2 <span class="math inline">\(\times\)</span> 26 matrix.</p>
+</div>
+<div class="fragment">
+<p>To rotate <code>note</code> we need to multiply each column of <code>note</code> by the rotation matrix <span class="math inline">\(A\)</span>.</p>
+<p>In Python this can be performed using the <code>@</code> operator.</p>
+<p>That is, if <code>A</code> and <code>B</code> are matrices,</p>
+<p><code>A @ B</code></p>
+<p>will multiply <code>A</code> by every column of <code>B,</code> and the resulting vectors will be formed into a matrix.</p>
+<div id="e1313df7" class="cell" data-execution_count="10">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>dm.plotSetup()</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>angle <span class="op">=</span> <span class="dv">90</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>theta <span class="op">=</span> (angle<span class="op">/</span><span class="dv">180</span>) <span class="op">*</span> np.pi</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>A <span class="op">=</span> np.array(</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    [[np.cos(theta), <span class="op">-</span>np.sin(theta)],</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>     [np.sin(theta), np.cos(theta)]])</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>rnote <span class="op">=</span> A <span class="op">@</span> note</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>dm.plotShape(rnote)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="L06LinearTransformations_files/figure-html/cell-10-output-1.png" width="477" height="476" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

@@ -1,0 +1,364 @@
+---
+jupyter: python3
+---
+```{python}
+#| echo: false
+qr_setting = None
+#
+import numpy as np
+import matplotlib as mp
+import pandas as pd
+import matplotlib.pyplot as plt
+import laUtilities as ut
+import slideUtilities as sl
+import demoUtilities as dm
+import pandas as pd
+from matplotlib import animation
+from IPython.display import HTML
+from IPython.display import Latex
+
+```
+<!--
+This comment somehow suppresses the title page
+-->
+## Points, Directions, and Points at Infinity
+
+::: {.callout-note appearance="simple"}
+This page is __not required material.__  It explores an idea that grows out of the homogeneous coordinates introduced in [Computer Graphics](L11ComputerGraphics.qmd#translation).
+:::
+
+In studying computer graphics, we introduced __homogeneous coordinates:__ we represented the point $(x, y, z)$ in $\mathbb{R}^3$ using a vector in $\mathbb{R}^4$,
+
+$$\left[\begin{array}{r}x\\y\\z\\1\end{array}\right].$$
+
+::: {.fragment}
+We did this for a practical reason: the extra component allowed us to perform __translation__ using a matrix multiplication.
+:::
+
+::: {.fragment}
+Later, when computing perspective, we allowed the fourth component to take on values other than 1.  We agreed that the vector
+
+$$\left[\begin{array}{r}x\\y\\z\\h\end{array}\right]\;\;\text{represents the point}\;\;\left(\frac{x}{h}, \frac{y}{h}, \frac{z}{h}\right).$$
+:::
+
+::: {.fragment}
+But that leaves a question unanswered.   We can't divide by zero.   So what, if anything, is represented by a vector whose fourth component is __zero?__
+
+$$\left[\begin{array}{r}x\\y\\z\\0\end{array}\right]$$
+:::
+
+::: {.fragment}
+The answer turns out to be both useful and beautiful.   It leads to a subject called __projective geometry.__
+:::
+
+## Points versus Directions
+
+To get started, let's notice that we use a list of three numbers like $(1, 2, 0)$ to mean two quite different things.
+
+::: {.fragment}
+Sometimes we mean a __point:__ a _location_ in space.
+
+For example: "the corner of the box is at $(1, 2, 0)$."
+:::
+
+::: {.fragment}
+And sometimes we mean a __direction:__ a _displacement,_ telling us which way to go and how far.
+
+For example: "the box is moving in the direction $(1, 2, 0)$."
+:::
+
+::: {.fragment}
+These really are different kinds of things.   A point is _somewhere._   But a direction is not located anywhere; "northeast" is the same direction no matter where you are standing.
+:::
+
+::: {.fragment}
+One way to see the difference is to ask what should happen to each one under a __translation.__
+
+Suppose we pick up an entire scene and move it 10 units to the right.
+
+* Every __point__ in the scene should move 10 units to the right.
+* But every __direction__ in the scene should stay exactly the same.  A box that was moving "up" is still moving "up."
+:::
+
+::: {.fragment}
+So if we want to compute with both points and directions, we need a way to tell them apart, and translation needs to treat them differently.
+
+Homogeneous coordinates do this for us.   The rule is simply:
+
+$$\text{a point is}\;\;\left[\begin{array}{r}x\\y\\z\\1\end{array}\right]\;\;\;\;\;\;\;\;\text{and a direction is}\;\;\left[\begin{array}{r}x\\y\\z\\0\end{array}\right].$$
+:::
+
+::: {.fragment}
+Let's check that this does what we want.   Recall the matrix that translates by $(h, k, m)$.
+
+Applied to a point, it moves the point, as we saw in the lecture:
+
+$$\left[\begin{array}{cccc}1&0&0&h\\0&1&0&k\\0&0&1&m\\0&0&0&1\end{array}\right]\left[\begin{array}{r}x\\y\\z\\1\end{array}\right] = \left[\begin{array}{c}x+h\\y+k\\z+m\\1\end{array}\right].$$
+:::
+
+::: {.fragment}
+But applied to a direction, it does nothing at all:
+
+$$\left[\begin{array}{cccc}1&0&0&h\\0&1&0&k\\0&0&1&m\\0&0&0&1\end{array}\right]\left[\begin{array}{r}x\\y\\z\\0\end{array}\right] = \left[\begin{array}{c}x\\y\\z\\0\end{array}\right].$$
+
+The zero in the fourth component "switches off" the translation.
+:::
+
+::: {.fragment}
+On the other hand, transformations like rotation and scaling should affect directions as well as points, and they do.
+
+For example, if we rotate a scene, then the direction "up" should rotate along with everything else.   And since the matrix for a rotation $A$ in homogeneous coordinates is $\begin{bmatrix}A&\mathbf{0}\\\mathbf{0}^T&1\end{bmatrix}$, it acts on the first three components of a point and of a direction in exactly the same way.
+:::
+
+## A Direction is a Difference of Points
+
+Where do directions come from?   Most often, we get a direction by asking how to get from one point to another.
+
+::: {.fragment}
+For example, let's say we have two points $\mathbf{p}$ and $\mathbf{q}$, and we want the direction that leads from $\mathbf{p}$ to $\mathbf{q}$.   We __subtract:__
+
+$$\mathbf{q} - \mathbf{p} = \left[\begin{array}{c}q_1\\q_2\\q_3\\1\end{array}\right] - \left[\begin{array}{c}p_1\\p_2\\p_3\\1\end{array}\right] = \left[\begin{array}{c}q_1 - p_1\\q_2-p_2\\q_3-p_3\\0\end{array}\right].$$
+:::
+
+::: {.fragment}
+Look at the fourth component:  $1 - 1 = 0.$
+
+__The difference of two points is automatically a direction.__   We did not have to do anything special; the arithmetic of homogeneous coordinates took care of it.
+:::
+
+::: {.fragment}
+Here is an example in the plane (where points have the form $(x, y, 1)$ and directions have the form $(x, y, 0)$).
+
+Let $\mathbf{p} = \left[\begin{array}{r}1\\1\\1\end{array}\right]$ and $\mathbf{q} = \left[\begin{array}{r}4\\3\\1\end{array}\right].$  Then the direction from $\mathbf{p}$ to $\mathbf{q}$ is
+
+$$\mathbf{q} - \mathbf{p} = \left[\begin{array}{r}3\\2\\0\end{array}\right].$$
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+p = np.array([1, 1])
+q = np.array([4, 3])
+ax = ut.plotSetup(-6, 6, -1, 5, size = (7, 3.5))
+ut.centerAxes(ax)
+ax.set_aspect('equal')
+# the direction q - p does not have a location; show it in several places
+for start in [np.array([-5, 0.5]), np.array([-2.5, 2.5]), np.array([1.5, -0.5])]:
+    ax.arrow(*start, *(q - p), head_width = 0.2, head_length = 0.2,
+             length_includes_head = True, color = 'lightgray')
+ax.arrow(*p, *(q - p), head_width = 0.2, head_length = 0.2,
+         length_includes_head = True, color = 'b')
+ut.plotPoint(ax, *p)
+ut.plotPoint(ax, *q)
+ax.text(p[0] + 0.1, p[1] - 0.5, r'$\mathbf{p}$', size = 14)
+ax.text(q[0] + 0.2, q[1], r'$\mathbf{q}$', size = 14)
+ax.text(2.6, 1.5, r'$\mathbf{q} - \mathbf{p}$', size = 14, color = 'b');
+```
+:::
+
+::: {.fragment}
+The points $\mathbf{p}$ and $\mathbf{q}$ are shown in red.    The direction $\mathbf{q} - \mathbf{p}$ is shown as a blue arrow from $\mathbf{p}$ to $\mathbf{q}$.
+
+But remember that a direction has no location.   The gray arrows are all the __same__ direction, $(3, 2, 0)$.
+:::
+
+::: {.fragment}
+We can also confirm that this direction does not change under translation.   If $T$ is any translation matrix, then because matrix multiplication distributes over addition,
+
+$$T\mathbf{q} - T\mathbf{p} = T(\mathbf{q} - \mathbf{p}) = \mathbf{q} - \mathbf{p}.$$
+
+The last step holds because $\mathbf{q} - \mathbf{p}$ is a direction, and we saw that translation leaves directions unchanged.
+
+This makes sense:  if we move both points by the same amount, the direction from one to the other is the same as before.
+:::
+
+::: {.fragment}
+In fact the fourth component keeps track of what kind of object we have, for other operations as well:
+
+| Operation | Fourth component | Result |
+|:---|:---:|:---|
+| point $-$ point | $1 - 1 = 0$ | a direction |
+| point $+$ direction | $1 + 0 = 1$ | a point |
+| direction $+$ direction | $0 + 0 = 0$ | a direction |
+| scalar $\cdot$ direction | $c \cdot 0 = 0$ | a direction |
+
+Each of these agrees with our intuition.   For example, starting at a point and moving in some direction brings us to another point.
+:::
+
+::: {.fragment}
+What about point $+$ point?    The fourth component is $1 + 1 = 2$.  That is neither a point (in the form we have been using) nor a direction.
+
+This also agrees with our intuition: it isn't clear what it should mean to "add" two locations.
+
+But recall our convention for the case when the fourth component is not 1: we divide by it.   So $\mathbf{p} + \mathbf{q}$ represents the point $\frac{1}{2}(\mathbf{p} + \mathbf{q})$, which is the point halfway between $\mathbf{p}$ and $\mathbf{q}$!
+:::
+
+## Points at Infinity
+
+So far, we have simply _declared_ that a vector with fourth component zero is a direction.
+
+But there is another, quite remarkable, way to think about such a vector.
+
+::: {.fragment}
+Let's go back to the convention that $\left[\begin{array}{r}x\\y\\z\\h\end{array}\right]$ represents the point $\left(\frac{x}{h}, \frac{y}{h}, \frac{z}{h}\right)$, and ask what happens as $h$ gets __close__ to zero.
+:::
+
+::: {.fragment}
+Again, let's work in the plane to make things easy to draw.   We'll fix $x = 3$ and $y = 2$, and look at the points represented by
+
+$$\left[\begin{array}{r}3\\2\\h\end{array}\right]$$
+
+for smaller and smaller values of $h$.
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+v = np.array([3, 2])
+ax = ut.plotSetup(-1, 26, -1, 18, size = (7, 4.5))
+ut.centerAxes(ax)
+ax.set_aspect('equal')
+ax.plot([0, 26 * v[0]], [0, 26 * v[1]], 'b--', linewidth = 0.8)
+for h, label in [(1, '1'), (1/2, '1/2'), (1/4, '1/4'), (1/8, '1/8')]:
+    pt = v / h
+    ut.plotPoint(ax, *pt)
+    ax.text(pt[0] + 0.6, pt[1] - 1.2, f'$h = {label}$', size = 12)
+```
+:::
+
+::: {.fragment}
+When $h = 1$ we have the point $(3, 2)$.   When $h = 1/2$ we have the point $(6, 4)$.   When $h = 1/4$ we have the point $(12, 8)$.
+
+As $h$ shrinks toward zero, the point moves farther and farther away from the origin.   But it always moves along the same line, in the direction $(3, 2)$.
+:::
+
+::: {.fragment}
+So it is natural to say that, when $h$ reaches zero, the vector
+
+$$\left[\begin{array}{r}3\\2\\0\end{array}\right]$$
+
+represents a point that is __infinitely far away__ in the direction $(3, 2)$.
+
+We call this a __point at infinity.__
+:::
+
+::: {.fragment}
+So we now have two ways of thinking about a vector whose last component is zero:
+
+* it is a __direction,__ and
+* it is a __point at infinity.__
+
+These are really the same idea.   A direction is "where you are headed," and a point at infinity is the place you would reach if you kept heading that way forever.
+:::
+
+::: {.fragment}
+This is the starting point of __projective geometry.__
+
+In projective geometry, we extend ordinary space by adding to it all of the points at infinity -- one for each direction.   Homogeneous coordinates are exactly the right tool for this, because they represent ordinary points and points at infinity in a uniform way.  Nothing special has to be done for the points at infinity; they are just vectors, and we can multiply them by matrices like any other vectors.
+:::
+
+## Where Parallel Lines Meet
+
+Here is one consequence that shows why this idea is so useful in computer graphics.
+
+::: {.fragment}
+Consider a line that starts at a point $\mathbf{p}$ and heads off in the direction $\mathbf{v}$.   The points on the line are
+
+$$\mathbf{p} + t\mathbf{v}$$
+
+for $t \geq 0$.   (As we saw above, a point plus a direction is a point.)
+:::
+
+::: {.fragment}
+As $t$ grows, where is this line headed?    To find out, we can divide all of the components by $t$, which does not change the point that is represented:
+
+$$\mathbf{p} + t\mathbf{v} = \left[\begin{array}{c}p_1 + tv_1\\p_2 + tv_2\\p_3+tv_3\\1\end{array}\right]\;\;\text{represents the same point as}\;\;\left[\begin{array}{c}p_1/t + v_1\\p_2/t + v_2\\p_3/t+v_3\\1/t\end{array}\right].$$
+:::
+
+::: {.fragment}
+As $t$ gets large, this approaches
+
+$$\left[\begin{array}{c}v_1\\v_2\\v_3\\0\end{array}\right].$$
+
+So the line is headed for the point at infinity $\mathbf{v}$.    That is not too surprising.
+:::
+
+::: {.fragment}
+But notice that $\mathbf{p}$ has disappeared!   The point at infinity depends only on the direction of the line, and not on where the line started.
+
+This means that __every line with direction $\mathbf{v}$ is headed for the same point at infinity.__
+
+In other words: in projective geometry, __parallel lines meet__ -- at a point at infinity.
+:::
+
+::: {.fragment}
+Now, this may sound like a mathematical fiction.   But you have seen it with your own eyes.   When you look down a long straight road or a railroad track, the parallel edges appear to meet at a point in the distance, called the _vanishing point._
+:::
+
+::: {.fragment}
+We can compute the vanishing point.   Recall the perspective projection matrix from the lecture, for a viewer located at $(0, 0, d)$:
+
+$$P = \begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&0&0\\0&0&-1/d&1\end{bmatrix}.$$
+
+To find out where a set of parallel lines with direction $\mathbf{v}$ will appear to meet on the screen, we simply apply $P$ to the point at infinity $\mathbf{v}$:
+
+$$\begin{bmatrix}1&0&0&0\\0&1&0&0\\0&0&0&0\\0&0&-1/d&1\end{bmatrix}\left[\begin{array}{c}v_1\\v_2\\v_3\\0\end{array}\right] = \left[\begin{array}{c}v_1\\v_2\\0\\-v_3/d\end{array}\right].$$
+:::
+
+::: {.fragment}
+The result has a fourth component that is __not zero__ (as long as $v_3 \neq 0$).   So it represents an ordinary point on the screen, namely
+
+$$\left(\frac{-d\,v_1}{v_3},\;\frac{-d\,v_2}{v_3}\right).$$
+
+The perspective projection has taken a point that is infinitely far away, and mapped it to an ordinary point that we can plot.   That point is the vanishing point.
+:::
+
+::: {.fragment}
+Let's try it.   Here is a set of "railroad tracks": three parallel rails, lying on the ground, all with direction $\mathbf{v} = (1, 0, -2)$, along with some ties connecting them.    The viewer is at distance $d = 4$.
+
+Each point of the tracks has been projected using $P$.   The red star is the single point that we get by applying $P$ to the direction $\mathbf{v}$ itself, which is $\left(\frac{-4 \cdot 1}{-2}, \frac{-4 \cdot 0}{-2}\right) = (2, 0).$
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+d = 4
+P = np.array(
+    [[1, 0, 0,      0],
+     [0, 1, 0,      0],
+     [0, 0, 0,      0],
+     [0, 0, -1 / d, 1]])
+
+def project(pts):
+    # apply the perspective projection P to the homogeneous points in the
+    # columns of pts, and return the x and y coordinates to plot
+    proj = P @ pts
+    return proj[:2] / proj[3]
+
+# the direction of the rails
+v = np.array([1, 0, -2, 0])
+t = np.linspace(0, 200, 2000)
+ax = ut.plotSetup(-2.5, 3.5, -1.4, 0.8, size = (7, 3.5))
+ax.set_aspect('equal')
+ax.axis('off')
+# the horizon
+ax.plot([-2.5, 3.5], [0, 0], '-', color = 'lightgray', linewidth = 0.8)
+# three parallel rails lying on the ground (the plane y = -1)
+rail_starts = [np.array([x0, -1, 0, 1]) for x0 in [-1.5, 0, 1.5]]
+for start in rail_starts:
+    rail = start[:, None] + np.outer(v, t)
+    ax.plot(*project(rail), 'b-')
+# ties connecting the outer rails
+for tt in np.arange(0, 12, 0.5):
+    tie = np.array([rail_starts[0] + tt * v, rail_starts[2] + tt * v]).T
+    ax.plot(*project(tie), '-', color = 'gray', linewidth = 0.8)
+# the vanishing point: the projection of the point at infinity v
+ax.plot(*project(v[:, None]), 'r*', markersize = 14);
+```
+:::
+
+::: {.fragment}
+The three rails are parallel in three dimensions, so they never meet.   But their images on the screen do appear to meet, and they meet exactly at the image of their shared point at infinity.
+
+This is how perspective drawing works, and it is why the mathematics of computer graphics, computer vision, and photography is built on projective geometry.
+:::

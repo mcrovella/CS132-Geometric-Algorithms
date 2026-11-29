@@ -1,0 +1,820 @@
+---
+jupyter: python3
+---
+```{python}
+#| echo: false
+qr_setting = None
+#
+import numpy as np
+import matplotlib as mp
+import pandas as pd
+import matplotlib.pyplot as plt
+import laUtilities as ut
+import slideUtilities as sl
+import demoUtilities as dm
+import pandas as pd
+from datetime import datetime
+from matplotlib import animation
+from IPython.display import HTML
+from IPython.display import Latex
+
+# used to rotate the 3D figures in this lecture
+def anim(frame):
+    fig.ax.view_init(azim = frame, elev = 22)
+
+```
+<!--
+This comment somehow suppresses the title page
+-->
+## Constrained Optimization
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+Many parts of this page are based on _Linear Algebra and its
+Applications,_ by David C. Lay
+:::
+::::
+
+In the last lecture we studied __quadratic forms:__ functions of the form $Q(\mathbf{x}) = \mathbf{x}^TA\mathbf{x}$, where $A$ is a symmetric matrix.
+
+We saw that the eigenvalues of $A$ tell us what kind of quadratic form we have (positive definite, indefinite, and so on), and that this matters when we want to find the maximum or minimum of $Q(\mathbf{x})$.
+
+::: {.fragment}
+Today we take up the optimization of quadratic forms in earnest.   
+
+We will find that eigenvalues and eigenvectors give a complete answer to an important optimization problem.   And at the end of the lecture, we will use that answer to begin our study of the most useful matrix decomposition in applied linear algebra.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+We start by noticing that some optimization problems have no answer.
+
+::: {.fragment}
+For example, consider the positive definite quadratic form $Q(\mathbf{x}) = 3x_1^2 + 7x_2^2$, and ask: what is its __maximum__ value?
+
+There isn't one.   We can make $Q(\mathbf{x})$ as large as we like, simply by choosing $\mathbf{x}$ to be large.
+:::
+
+::: {.fragment}
+In fact for any quadratic form, if we scale $\mathbf{x}$ by a factor of $c$, we scale $Q(\mathbf{x})$ by a factor of $c^2$:
+
+$$Q(c\mathbf{x}) = (c\mathbf{x})^TA(c\mathbf{x}) = c^2\,\mathbf{x}^TA\mathbf{x} = c^2\,Q(\mathbf{x}).$$
+
+So the size of $Q(\mathbf{x})$ is partly just a reflection of the size of $\mathbf{x}$.
+:::
+
+::: {.fragment}
+This suggests a more interesting question.   Suppose we "factor out" the size of $\mathbf{x}$, by only allowing vectors of a fixed length.   Then we are asking:
+
+::: {.ctrd}
+In which __direction__ is $Q(\mathbf{x})$ largest?   In which direction is it smallest?
+:::
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+To make this precise, we introduce some terminology.
+
+::: {.fragment}
+A common kind of optimization is to find the maximum or the minimum value of a quadratic form $Q(\mathbf{x})$ for $\mathbf{x}$ in __some specified set.__
+
+This is called __constrained optimization.__   The specified set is called the __constraint.__
+
+A very common constraint is to limit $\mathbf{x}$ to just the set of unit vectors.
+
+While constrained optimization can be a difficult problem in general, for quadratic forms with this constraint it has a particularly elegant solution.
+:::
+
+::: {.fragment}
+The requirement that a vector $\mathbf{x}$ in $\mathbb{R}^n$ be a unit vector can be stated in several equivalent ways:
+
+$$\Vert\mathbf{x}\Vert = 1,\;\;\;\;\Vert\mathbf{x}\Vert^2=1,\;\;\;\;\mathbf{x}^T\mathbf{x} = 1.$$
+:::
+
+::: {.fragment}
+Here is an example problem:
+
+$$\text{minimize } 3x_1^2 + 7x_2^2 \text{ subject to } \Vert\mathbf{x}\Vert = 1 $$
+:::
+
+::: {.fragment}
+Let's visualize this problem.
+
+Here is the quadratic form $z = 3x_1^2 + 7x_2^2$:
+
+::: {.ctrd}
+```{python}
+#| echo: false
+fig = ut.three_d_figure((24, 7), 'z = 3 x1^2 + 7 x2 ^2', 
+                        -2, 2, -2, 2, 0, 8, 
+                        equalAxes = False,
+                        figsize = (5, 5), qr = qr_setting)
+qf = np.array([[3., 0.],[0., 7.]])
+fig.plotQF(qf, alpha=0.6)
+fig.ax.set_zlabel('z')
+fig.desc['zlabel'] = 'z'
+fig.set_title(r'$z = 3x_1^2 + 7x_2^2$', 'z = 3x_1^2 + 7x_2^2', size = 18)
+fig.save();
+```
+:::
+:::
+
+::: {.fragment}
+Now the set of all vectors $\Vert\mathbf{x}\Vert = 1$ is a circle. 
+
+We plot this circle in the $(x_1, x_2)$ plane in green,
+
+and we plot the value that $z$ takes on for those points in blue.
+
+::: {.ctrd}
+
+Intersection of quadratic form $z = 3 x_1^2 + 7 x_2^2$ and $\Vert \mathbf{x}\Vert = 1$
+
+```{python}
+#| echo: false
+fig = ut.three_d_figure((24, 8), 
+                        'Intersection of the positive definite quadratic form z = 3 x1^2 + 7 x2 ^2 with the constraint ||x|| = 1', 
+                        -2, 2, -2, 2, 0, 8, 
+                        equalAxes = False,
+                        figsize = (5, 5), qr = qr_setting)
+plt.close()
+qf = np.array([[3., 0.],[0., 7.]])
+for angle in np.linspace(0, 2*np.pi, 200):
+    x = np.array([np.cos(angle), np.sin(angle)])
+    z = x.T @ qf @ x
+    fig.plotPoint(x[0], x[1], z, 'b', 1.0, '{}.')
+    fig.plotPoint(x[0], x[1], 0, 'g', 1.0, '{}.')
+fig.plotQF(qf, alpha=0.5)
+fig.ax.set_zlabel('z')
+fig.desc['zlabel'] = 'z'
+#fig.set_title(r'Intersection of quadratic form $z = 3 x_1^2 + 7 x_2^2$ and $\Vert \mathbf{x}\Vert = 1$',
+#                'Intersection of quadratic form z = 3 x_1^2 + 7 x_2^2 and ||x|| = 1',
+#                size = 18)
+fig.save()
+# create and display the animation 
+HTML(animation.FuncAnimation(fig.fig, anim,
+                       frames = 8 * np.arange(45),
+                       fargs = None,
+                       interval = 100).to_jshtml(default_mode = 'loop'))
+```
+:::
+:::
+
+::: {.fragment}
+The set of blue points is the set $z = 3x_1^2 + 7x_2^2$ such that $\Vert \mathbf{x}\Vert = 1$.
+:::
+
+::: {.fragment}
+Now, we can see the geometric sense of a constrained optimization problem.
+
+In particular, we can visualize the solutions to two constrained optimizations:
+    
+$$ \min 3x_1^2 + 7x_2^2 \text{ such that } \Vert\mathbf{x}\Vert = 1 $$
+
+and
+
+$$ \max 3x_1^2 + 7x_2^2 \text{ such that } \Vert\mathbf{x}\Vert = 1 $$
+:::
+
+::: {.fragment}
+::: {.ctrd}
+```{python}
+#| echo: false
+fig = ut.three_d_figure((24, 9), 
+                        'Maximum and minimum of the positive definite quadratic form z = 3 x1^2 + 7 x2 ^2 subject to ||x|| = 1', 
+                        -2, 2, -2, 2, 0, 8,
+                        equalAxes = False,
+                        figsize = (5, 5), qr = qr_setting)
+plt.close()
+qf = np.array([[3., 0.],[0., 7.]])
+for angle in np.linspace(0, 2*np.pi, 200):
+    x = np.array([np.cos(angle), np.sin(angle)])
+    z = x.T @ qf @ x
+    fig.plotPoint(x[0], x[1], z, 'b', 1.0, '{}.')
+#
+max_pt = np.array([0., 1.])
+max_pt_z = max_pt.T @ qf @ max_pt
+fig.plotPoint(max_pt[0], max_pt[1], max_pt_z, 'r')
+fig.text(max_pt[0]+.2, max_pt[1]+.2, max_pt_z+.2, '(0, 1, 7)', '(0, 1, 7)', 14)
+min_pt = np.array([1., 0.])
+#
+min_pt_z = min_pt.T @ qf @ min_pt
+fig.plotPoint(min_pt[0], min_pt[1], min_pt_z, 'r')
+fig.text(min_pt[0]+.2, min_pt[1]+.2, min_pt_z-.8, '(1, 0, 3)', '(1, 0, 3)', 14)
+#
+fig.ax.set_zlabel('z')
+fig.desc['zlabel'] = 'z'
+#
+fig.set_title(r'Max and Min of $z = 3 x_1^2 + 7 x_2^2$ s.t. $\Vert x\Vert = 1$',
+                'Max and Min of z = 3 x_1^2 + 7 x_2^2 s.t. ||x|| = 1',
+                size = 18)
+fig.save()
+# create and display the animation 
+HTML(animation.FuncAnimation(fig.fig, anim,
+                       frames = 8 * np.arange(45),
+                       fargs = None,
+                       interval = 100).to_jshtml(default_mode = 'loop'))
+```
+:::
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Here is another way to look at the same problem.   
+
+Every unit vector in $\mathbb{R}^2$ can be written as $\mathbf{x} = \begin{bmatrix}\cos\theta\\\sin\theta\end{bmatrix}$ for some angle $\theta$.   So we can simply "walk around the circle" and plot the value of the quadratic form as we go.
+
+::: {.fragment}
+```{python}
+#| echo: false
+def plot_qf_on_circle(qf, title):
+    # plot the value of the quadratic form x^T qf x as x goes around the unit circle
+    theta = np.linspace(0, 2 * np.pi, 400)
+    x = np.array([np.cos(theta), np.sin(theta)])
+    z = np.sum(x * (qf @ x), axis = 0)
+    plt.figure(figsize = (7, 3))
+    plt.plot(np.degrees(theta), z, 'b-')
+    for val in [z.max(), z.min()]:
+        plt.axhline(val, color = 'r', linestyle = ':', linewidth = 1)
+    plt.xticks(np.arange(0, 361, 45))
+    plt.xlim(0, 360)
+    plt.ylim(0, 8)
+    plt.xlabel(r'$\theta$ (degrees)', size = 12)
+    plt.ylabel(r'$Q(\mathbf{x})$', size = 12)
+    plt.title(title, size = 14)
+
+plot_qf_on_circle(np.array([[3., 0.], [0., 7.]]), 
+                  r'$3x_1^2 + 7x_2^2$ for $\mathbf{x} = (\cos\theta, \sin\theta)$')
+```
+:::
+
+::: {.fragment}
+This is the height of the blue curve in the previous figure, "unrolled."
+
+The minimum value is 3, which occurs at $\theta = 0^\circ$ and $180^\circ$, that is, at $\mathbf{x} = \pm\begin{bmatrix}1\\0\end{bmatrix}$.
+
+The maximum value is 7, which occurs at $\theta = 90^\circ$ and $270^\circ$, that is, at $\mathbf{x} = \pm\begin{bmatrix}0\\1\end{bmatrix}$.
+:::
+
+::: {.fragment}
+Notice that each of these occurs twice.   That will always be the case, because $Q(-\mathbf{x}) = Q(\mathbf{x})$.
+:::
+
+## Solving Constrained Optimization Over Quadratic Forms
+
+::: {.fragment}
+When a quadratic form has no cross-product terms, it is easy to find the maximum and minimum of $Q(\mathbf{x})$ for $\mathbf{x}^T\mathbf{x} = 1.$
+:::
+
+::: {.fragment}
+__Example.__  Find the maximum and minimum values of $Q(\mathbf{x}) = 9x_1^2 + 4x_2^2 + 3x_3^2$ subject to the constraint $\mathbf{x}^T\mathbf{x} = 1.$
+:::
+
+::: {.fragment}
+Since $x_2^2$ and $x_3^2$ are nonnegative, we know that 
+
+$$4x_2^2 \leq 9x_2^2\;\;\;\;\text{and}\;\;\;\;3x_3^2\leq 9x_3^2.$$
+:::
+
+::: {.fragment}
+So
+
+$$Q(\mathbf{x}) = 9x_1^2 + 4x_2^2 + 3x_3^2$$
+:::
+
+::: {.fragment}
+$$\leq 9x_1^2 + 9x_2^2 + 9x_3^2$$
+:::
+
+::: {.fragment}
+$$=9(x_1^2 + x_2^2 + x_3^2)$$
+:::
+
+::: {.fragment}
+$$=9$$
+
+Whenever $x_1^2 + x_2^2 + x_3^2 = 1.$  So the maximum value of $Q(\mathbf{x})$ cannot exceed 9 when $\mathbf{x}$ is a unit vector.
+:::
+
+::: {.fragment}
+Furthermore, $Q(\mathbf{x}) = 9$ when $\mathbf{x}=(1,0,0).$  
+
+Thus 9 is the maximum value of $Q(\mathbf{x})$ for $\mathbf{x}^T\mathbf{x} = 1$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+A similar argument finds the minimum value.
+
+::: {.fragment}
+This time we use the fact that $9x_1^2 \geq 3x_1^2$ and $4x_2^2\geq 3x_2^2$.   So 
+
+$$Q(\mathbf{x}) = 9x_1^2 + 4x_2^2 + 3x_3^2 \;\geq\; 3x_1^2 + 3x_2^2 + 3x_3^2 = 3(x_1^2 + x_2^2 + x_3^2) = 3$$
+
+whenever $\mathbf{x}$ is a unit vector.
+:::
+
+::: {.fragment}
+And $Q(\mathbf{x}) = 3$ when $\mathbf{x}=(0,0,1).$  
+
+Thus 3 is the minimum value of $Q(\mathbf{x})$ for $\mathbf{x}^T\mathbf{x} = 1$.
+:::
+
+::: {.fragment}
+So when there are no cross-product terms, the answer can be read directly from the quadratic form:
+
+* the maximum is the __largest coefficient,__ and it occurs when $\mathbf{x}$ points along the corresponding axis;
+* the minimum is the __smallest coefficient,__ and it occurs when $\mathbf{x}$ points along the corresponding axis.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Eigenvalues Solve Constrained Optimization
+
+::: {.fragment}
+__Observation.__ 
+
+Note that the matrix of the quadratic form in the example is 
+
+$$A = \begin{bmatrix}9&0&0\\0&4&0\\0&0&3\end{bmatrix}$$
+:::
+
+::: {.fragment}
+So the eigenvalues of $A$ are $9, 4,$ and $3$.
+
+We note that the greatest and least eigenvalues equal, respectively, the (constrained) maximum and minimum of $Q(\mathbf{x})$.
+:::
+
+::: {.fragment}
+In fact, this is true for any quadratic form.
+:::
+
+::: {.fragment}
+__Theorem.__ Let $A$ be an $n\times n$ symmetric matrix, and let 
+
+$$M = \max_{\mathbf{x}^T\mathbf{x} = 1} \mathbf{x}^TA\mathbf{x}.$$
+
+Then $M = \lambda_1$, the greatest eigenvalue of $A$.
+:::
+
+::: {.fragment}
+The value of $Q(\mathbf{x})$ is $\lambda_1$ when $\mathbf{x}$ is the unit eigenvector corresponding to $\lambda_1$.
+:::
+
+::: {.fragment}
+Likewise, let 
+
+$$m = \min_{\mathbf{x}^T\mathbf{x} = 1} \mathbf{x}^TA\mathbf{x}.$$
+
+Then $m = \lambda_n$, the least eigenvalue of $A$.
+
+The value of $Q(\mathbf{x})$ is $\lambda_n$ when $\mathbf{x}$ is the unit eigenvector corresponding to $\lambda_n$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Why Eigenvalues Solve the Problem
+
+We already know how to solve the problem when there are no cross-product terms -- that is, when the matrix of the quadratic form is __diagonal.__
+
+So the idea is to turn every problem into one with a diagonal matrix.   And we have exactly the right tool for that: __orthogonal diagonalization.__
+
+::: {.fragment}
+Since $A$ is symmetric, the Spectral Theorem tells us that it can be orthogonally diagonalized: 
+
+$$A = PDP^T$$
+
+where the columns of $P$ are orthonormal eigenvectors $\mathbf{u}_1, \dots, \mathbf{u}_n$ of $A$, and $D$ is diagonal with the corresponding eigenvalues $\lambda_1 \geq \lambda_2 \geq \dots \geq \lambda_n$ on its diagonal.
+:::
+
+::: {.fragment}
+Now substitute this into the quadratic form:
+
+$$\mathbf{x}^TA\mathbf{x} = \mathbf{x}^TPDP^T\mathbf{x} = (P^T\mathbf{x})^TD(P^T\mathbf{x}).$$
+:::
+
+::: {.fragment}
+So let's define a new variable $\mathbf{y} = P^T\mathbf{x}$.  Then 
+
+$$\mathbf{x}^TA\mathbf{x} = \mathbf{y}^TD\mathbf{y} = \lambda_1y_1^2 + \lambda_2y_2^2 + \dots + \lambda_ny_n^2.$$
+
+In terms of $\mathbf{y}$, there are __no cross-product terms.__
+:::
+
+::: {.fragment}
+What about the constraint?   
+
+Recall that multiplying by an orthogonal matrix does not change the length of a vector.   Since $P^T$ is orthogonal, $\Vert\mathbf{y}\Vert = \Vert P^T\mathbf{x}\Vert = \Vert\mathbf{x}\Vert$.
+
+So $\mathbf{x}$ is a unit vector exactly when $\mathbf{y}$ is a unit vector.
+:::
+
+::: {.fragment}
+This means that our problem is the same as the problem 
+
+$$\max_{\mathbf{y}^T\mathbf{y} = 1}\; \lambda_1y_1^2 + \lambda_2y_2^2 + \dots + \lambda_ny_n^2$$
+
+and that is the kind of problem that we have already solved.   The maximum is the largest coefficient, $\lambda_1$, and it occurs when $\mathbf{y} = \mathbf{e}_1 = (1, 0, \dots, 0)$.
+:::
+
+::: {.fragment}
+Finally, which $\mathbf{x}$ corresponds to $\mathbf{y} = \mathbf{e}_1$?  Since $\mathbf{y} = P^T\mathbf{x}$, we have $\mathbf{x} = P\mathbf{y}$, so 
+
+$$\mathbf{x} = P\mathbf{e}_1 = \mathbf{u}_1,$$
+
+the first column of $P$.    That is the unit eigenvector corresponding to $\lambda_1$.
+:::
+
+::: {.fragment}
+The same argument, using the smallest coefficient, shows that the minimum is $\lambda_n$ and that it occurs at $\mathbf{x} = \mathbf{u}_n$.
+:::
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+Geometrically, the change of variable $\mathbf{y} = P^T\mathbf{x}$ is a rotation (or reflection) of the coordinate system so that the new axes line up with the eigenvectors of $A$.   In the new coordinate system the quadratic form has no cross-product terms.
+:::
+::::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### An Example with Cross-Product Terms
+
+Let's use the theorem.  In the last lecture we looked at the quadratic form 
+
+$$Q(\mathbf{x}) = \mathbf{x}^TB\mathbf{x} = 3x_1^2 + 4x_1x_2 + 3x_2^2, \;\;\text{ where } B = \begin{bmatrix}3&2\\2&3\end{bmatrix}.$$
+
+What are the maximum and minimum values of $Q(\mathbf{x})$ subject to the constraint $\Vert\mathbf{x}\Vert = 1$?
+
+::: {.fragment}
+Because of the cross-product term $4x_1x_2$, we can't just read off the answer.   Instead, we find the eigenvalues of $B$.   The characteristic equation is
+
+$$\det(B - \lambda I) = (3-\lambda)^2 - 4 = \lambda^2 - 6\lambda + 5 = (\lambda - 5)(\lambda - 1) = 0.$$
+
+So the eigenvalues are $\lambda_1 = 5$ and $\lambda_2 = 1$.
+:::
+
+::: {.fragment}
+By the theorem, the __maximum__ value of $Q(\mathbf{x})$ over unit vectors is $5$, and the __minimum__ value is $1$.
+:::
+
+::: {.fragment}
+Where do they occur?   We find the unit eigenvectors:
+
+$$\mathbf{u}_1 = \begin{bmatrix}1/\sqrt{2}\\1/\sqrt{2}\end{bmatrix}\;(\lambda_1 = 5),\;\;\;\;\;\;\;\;\mathbf{u}_2 = \begin{bmatrix}1/\sqrt{2}\\-1/\sqrt{2}\end{bmatrix}\;(\lambda_2 = 1).$$
+:::
+
+::: {.fragment}
+Let's check:
+
+$$Q(\mathbf{u}_1) = 3\left(\tfrac{1}{2}\right) + 4\left(\tfrac{1}{2}\right) + 3\left(\tfrac{1}{2}\right) = 5$$
+
+$$Q(\mathbf{u}_2) = 3\left(\tfrac{1}{2}\right) + 4\left(-\tfrac{1}{2}\right) + 3\left(\tfrac{1}{2}\right) = 1$$
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Here is the picture.   On the left are the level curves of $Q(\mathbf{x})$ -- the curves along which $Q$ takes on a constant value -- together with the unit circle (in green) and the two eigenvectors.   On the right is $Q(\mathbf{x})$ as we walk around the circle.
+
+::: {.fragment}
+```{python}
+#| echo: false
+#| layout-ncol: 2
+B = np.array([[3., 2.], [2., 3.]])
+g = np.linspace(-1.6, 1.6, 200)
+X1, X2 = np.meshgrid(g, g)
+Z = B[0, 0] * X1**2 + 2 * B[0, 1] * X1 * X2 + B[1, 1] * X2**2
+plt.figure(figsize = (4.5, 4.5))
+cs = plt.contour(X1, X2, Z, levels = [0.5, 1, 2, 3, 5, 8], colors = 'gray', linewidths = 0.8)
+plt.clabel(cs, fmt = '%g', fontsize = 9)
+theta = np.linspace(0, 2 * np.pi, 200)
+plt.plot(np.cos(theta), np.sin(theta), 'g-', linewidth = 2)
+u1 = np.array([1, 1]) / np.sqrt(2)
+u2 = np.array([1, -1]) / np.sqrt(2)
+for u, name, offset in [(u1, r'$\mathbf{u}_1$', (0.08, 0.05)), (u2, r'$\mathbf{u}_2$', (0.08, -0.15))]:
+    plt.arrow(0, 0, u[0], u[1], head_width = 0.07, head_length = 0.08, 
+              length_includes_head = True, color = 'r')
+    plt.plot([u[0], -u[0]], [u[1], -u[1]], 'ro')
+    plt.text(u[0] + offset[0], u[1] + offset[1], name, size = 14)
+plt.gca().set_aspect('equal')
+plt.xlabel('$x_1$', size = 12)
+plt.ylabel('$x_2$', size = 12)
+plt.title(r'Level curves of $3x_1^2 + 4x_1x_2 + 3x_2^2$', size = 12)
+plot_qf_on_circle(B, r'$3x_1^2 + 4x_1x_2 + 3x_2^2$ for $\mathbf{x} = (\cos\theta, \sin\theta)$')
+```
+:::
+
+::: {.fragment}
+The maximum value, 5, occurs at $\theta = 45^\circ$ and $225^\circ$, which is $\pm\mathbf{u}_1$.   The minimum value, 1, occurs at $\theta = 135^\circ$ and $315^\circ$, which is $\pm\mathbf{u}_2$.
+:::
+
+::: {.fragment}
+Compare this to our first example.   The picture is the same, except that it has been __rotated by 45 degrees.__   
+
+The directions of maximum and minimum are no longer the coordinate axes.  They are the eigenvectors of $B$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### An Example in Higher Dimension
+
+The real power of the theorem is that it works in any dimension, including cases that we cannot visualize.
+
+::: {.fragment}
+__Example.__  Find the maximum value of 
+
+$$Q(\mathbf{x}) = 3x_1^2 + 3x_2^2 + 4x_3^2 + 4x_1x_2 + 2x_1x_3 + 2x_2x_3$$ 
+
+subject to $\mathbf{x}^T\mathbf{x} = 1$, and find a unit vector at which the maximum occurs.
+:::
+
+::: {.fragment}
+__Solution.__  The matrix of the quadratic form is 
+
+$$A = \begin{bmatrix}3&2&1\\2&3&1\\1&1&4\end{bmatrix}.$$
+
+We can compute its eigenvalues and eigenvectors:
+
+```{python}
+A = np.array([[3., 2., 1.],
+              [2., 3., 1.],
+              [1., 1., 4.]])
+eigenvalues, eigenvectors = np.linalg.eigh(A)
+print(eigenvalues)
+```
+:::
+
+::: {.fragment}
+So the maximum value of $Q(\mathbf{x})$ over all unit vectors is $6$.   (And the minimum value is $1$.)
+:::
+
+::: {.fragment}
+The maximum occurs at the unit eigenvector corresponding to the eigenvalue 6:
+
+```{python}
+u1 = eigenvectors[:, 2]
+print(u1)
+```
+
+This is the vector $\begin{bmatrix}1/\sqrt{3}\\1/\sqrt{3}\\1/\sqrt{3}\end{bmatrix}$.
+:::
+
+::: {.fragment}
+Let's check that $Q(\mathbf{u}_1) = \mathbf{u}_1^TA\mathbf{u}_1$ really is 6:
+
+```{python}
+print(np.round(u1.T @ A @ u1, 6))
+```
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Summary
+
+To find the maximum or minimum of a quadratic form $Q(\mathbf{x}) = \mathbf{x}^TA\mathbf{x}$ over all unit vectors $\mathbf{x}$:
+
+::: {.incremental}
+1. Find the eigenvalues of the symmetric matrix $A$.
+2. The __maximum__ of $Q(\mathbf{x})$ is the __largest eigenvalue__ of $A$.  It occurs when $\mathbf{x}$ is a corresponding unit eigenvector.
+3. The __minimum__ of $Q(\mathbf{x})$ is the __smallest eigenvalue__ of $A$.  It occurs when $\mathbf{x}$ is a corresponding unit eigenvector.
+:::
+
+::: {.fragment}
+We will put this fact to use right away.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+::::: {.fragment .fade-down .r-fit-text}
+Question Time!   Q24.3
+:::::
+:::
+
+## Maximizing $\Vert A\mathbf{x}\Vert$
+
+::: {.fragment}
+The singular value decomposition (let's just call it SVD) is based on a very simple question:
+:::
+
+::: {.fragment}
+Let's say you are given an arbitrary matrix $A$, which does not need to be square.
+:::
+
+::: {.fragment}
+Here is the question:
+
+Among all unit vectors, what is the vector $\mathbf{x}$ that maximizes $\Vert A\mathbf{x}\Vert$?
+:::
+
+::: {.fragment}
+In other words, in which direction does $A$ create the largest output vector from a unit input?
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+To set the stage to answer this question, let's review a few facts.
+
+You recall that the eigenvalues of a __square__ matrix $A$ measure the amount that $A$ "stretches or shrinks" certain special vectors (the eigenvectors).
+
+::: {.fragment}
+For example, for a square $A$, if $A\mathbf{x} = \lambda\mathbf{x}$ and $\Vert \mathbf{x}\Vert = 1,$ then
+
+$$\Vert A\mathbf{x}\Vert = \Vert\lambda\mathbf{x}\Vert = |\lambda|\,\Vert\mathbf{x}\Vert = |\lambda|.$$
+:::
+
+::: {.fragment}
+::: {.ctrd}
+```{python}
+#| echo: false
+V = np.array([[2,1],[.1,1]])
+L = np.array([[1.2,0],
+              [0,0.7]])
+A = V @ L @ np.linalg.inv(V)
+#
+ax = dm.plotSetup(-1.5,1.5,-1.5, 1.5, size=(9,6))
+ut.centerAxes(ax)
+theta = [2 * np.pi * f for f in np.array(range(360))/360.0]
+x = [np.array([np.sin(t), np.cos(t)]) for t in theta]
+Ax = [A.dot(xv) for xv in x]
+ax.plot([xv[0] for xv in x],[xv[1] for xv in x],'-b')
+ax.plot([Axv[0] for Axv in Ax],[Axv[1] for Axv in Ax],'--r')
+theta_step = np.linspace(0, 2*np.pi, 24)
+for th in theta_step:
+    x = np.array([np.sin(th), np.cos(th)])
+    ut.plotArrowVec(ax, A @ x, x, head_width=.04, head_length=.04, length_includes_head = True, color='g')
+u, s, v = np.linalg.svd(A)
+ut.plotArrowVec(ax, [0.3* V[0][0], 0.3*V[1][0]], head_width=.04, head_length=.04, length_includes_head = True, color='Black')
+ut.plotArrowVec(ax, [0.3* V[0][1], 0.3*V[1][1]], head_width=.04, head_length=.04, length_includes_head = True, color='Black')
+ax.set_title(r'Eigenvectors of $A$ and the image of the unit circle under $A$');
+```
+:::
+
+The __largest__ value of $\Vert A\mathbf{x}\Vert$ is the long axis of the ellipse.  Clearly there is some $\mathbf{x}$ that is mapped to that point by $A$.   That $\mathbf{x}$ is what we want to find.
+:::
+
+::: {.fragment}
+And let's make clear that we can apply this idea to __arbitrary__ (non-square) matrices.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+Image credit: _Linear Algebra and its
+Applications,_ by David C. Lay
+:::
+::::
+
+Here is an example that shows that we can still ask the question of what unit $\mathbf{x}$ maximizes $\Vert A\mathbf{x}\Vert$ even when $A$ is not square.
+
+For example:
+
+If $A = \begin{bmatrix}4&11&14\\8&7&-2\end{bmatrix},$ 
+
+then the linear transformation $\mathbf{x} \mapsto A\mathbf{x}$ maps the unit sphere $\{\mathbf{x} : \Vert \mathbf{x} \Vert = 1\}$ in $\mathbb{R}^3$ onto an ellipse in $\mathbb{R}^2$, as shown here:
+
+![](images/Lay-fig-7-4-1.jpg){width=650 fig-alt="Multiplication by A"}
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### $\Vert A\mathbf{x}\Vert^2$ is a Quadratic Form
+
+::: {.fragment}
+Now, here is a way to answer our question:
+
+__Problem.__ Find the unit vector $\mathbf{x}$ at which the length $\Vert A\mathbf{x}\Vert$ is maximized, and compute this maximum length.
+:::
+
+::: {.fragment}
+__Solution.__
+
+The quantity $\Vert A\mathbf{x}\Vert^2$ is maximized at the same $\mathbf{x}$ that maximizes $\Vert A\mathbf{x}\Vert$, and $\Vert A\mathbf{x}\Vert^2$ is easier to study.
+
+So let's ask to find the unit vector $\mathbf{x}$ at which $\Vert A\mathbf{x}\Vert^2$ is maximized.
+:::
+
+::: {.fragment}
+Observe that
+
+$$ \Vert A\mathbf{x}\Vert^2 = (A\mathbf{x})^T(A\mathbf{x}) $$
+:::
+
+::: {.fragment}
+$$ = \mathbf{x}^TA^TA\mathbf{x} $$
+:::
+
+::: {.fragment}
+$$ = \mathbf{x}^T(A^TA)\mathbf{x} $$
+:::
+
+::: {.fragment}
+Now, $A^TA$ is a symmetric matrix.  
+
+So we see that $\Vert A\mathbf{x}\Vert^2 = \mathbf{x}^TA^TA\mathbf{x}$ is a quadratic form!
+
+... and we are seeking to maximize it subject to the constraint $\Vert \mathbf{x}\Vert = 1$.
+:::
+
+::: {.fragment}
+As we learned earlier in this lecture, the maximum value of a quadratic form, subject to the constraint that $\Vert\mathbf{x}\Vert = 1$, is the largest eigenvalue of the symmetric matrix.
+
+So the maximum value of $\Vert A\mathbf{x}\Vert^2$ subject to $\Vert\mathbf{x}\Vert = 1$ is $\lambda_1$, the largest eigenvalue of $A^TA$.
+
+Also, the maximum is attained at a unit eigenvector of $A^TA$ corresponding to $\lambda_1$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+For the matrix $A$ in the 2 $\times$ 3 example,
+
+$$A^TA = \begin{bmatrix}4&8\\11&7\\14&-2\end{bmatrix} \,\begin{bmatrix}4&11&14\\8&7&-2\end{bmatrix} = \begin{bmatrix}80&100&40\\100&170&140\\40&140&200\end{bmatrix}.$$
+
+::: {.fragment}
+The eigenvalues of $A^TA$ are $\lambda_1 = 360, \lambda_2 = 90,$ and $\lambda_3 = 0.$   
+
+The corresponding unit eigenvectors are, respectively, 
+
+$$\mathbf{v}_1 = \begin{bmatrix}1/3\\2/3\\2/3\end{bmatrix}, \mathbf{v}_2 = \begin{bmatrix}-2/3\\-1/3\\2/3\end{bmatrix}, \mathbf{v}_3 = \begin{bmatrix}2/3\\-2/3\\1/3\end{bmatrix}.  $$
+:::
+
+::: {.fragment}
+For $\Vert\mathbf{x}\Vert = 1$, the maximum value of $\Vert A\mathbf{x}\Vert$ is $\Vert A\mathbf{v}_1\Vert = \sqrt{360}.$
+:::
+
+::: {.fragment}
+This example shows that the key to understanding the effect of $A$ on the unit sphere in $\mathbb{R}^3$ is to examime the quadratic form $\mathbf{x}^T(A^TA)\mathbf{x}.$  
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+We can also go back to our 2 $\times$ 2 example.
+
+Let's plot the eigenvectors of $A^TA$.  
+
+::: {.fragment}
+::: {.ctrd}
+```{python}
+#| echo: false
+ax = dm.plotSetup(-1.5,1.5,-1.5, 1.5, size=(9,6))
+ut.centerAxes(ax)
+theta = [2 * np.pi * f for f in np.array(range(360))/360.0]
+x = [np.array([np.sin(t), np.cos(t)]) for t in theta]
+Ax = [A.dot(xv) for xv in x]
+ax.plot([xv[0] for xv in x],[xv[1] for xv in x],'-b')
+ax.plot([Axv[0] for Axv in Ax],[Axv[1] for Axv in Ax],'--r')
+theta_step = np.linspace(0, 2*np.pi, 24)
+#for th in theta_step:
+#    x = np.array([np.sin(th), np.cos(th)])
+#    ut.plotArrowVec(ax, A @ x, x, head_width=.04, head_length=.04, length_includes_head = True, color='g')
+u, s, v = np.linalg.svd(A)
+ut.plotArrowVec(ax, [v[0][0], v[1][0]], head_width=.04, head_length=.04, length_includes_head = True, color='Black')
+ut.plotArrowVec(ax, [v[0][1], v[1][1]], head_width=.04, head_length=.04, length_includes_head = True, color='Black')
+ut.plotArrowVec(ax, [s[0]*u[0][0], s[0]*u[1][0]], [v[0][0], v[1][0]], head_width=.04, head_length=.04, length_includes_head = True, color='g')
+ut.plotArrowVec(ax, [s[1]*u[0][1], s[1]*u[1][1]], [v[0][1], v[1][1]], head_width=.04, head_length=.04, length_includes_head = True, color='g')
+ax.set_title(r'Eigenvectors of $A^TA$ and their images under $A$');
+```
+:::
+:::
+
+::: {.fragment}
+We see that the eigenvector corresponding to the largest eigenvalue of $A^TA$ indeed shows us where $\Vert A\mathbf{x}\Vert$ is maximized -- where the ellipse is longest.
+
+Also, the other eigenvector of $A^TA$ shows us where the ellipse is narrowest.
+:::
+
+::: {.fragment}
+In fact, the entire geometric behavior of the transformation $\mathbf{x}\mapsto A\mathbf{x}$ is captured by the quadratic form $\mathbf{x}^TA^TA\mathbf{x}$.
+:::
+
+::: {.fragment}
+In the next lecture, we will see that these ideas lead directly to the singular value decomposition.
+:::

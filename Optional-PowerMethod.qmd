@@ -1,0 +1,206 @@
+---
+jupyter: python3
+---
+```{python}
+#| echo: false
+import numpy as np
+```
+<!--
+This comment somehow suppresses the title page
+-->
+## Computing PageRank: the Power Method
+
+::: {.callout-note appearance="simple"}
+This page is __not required material.__  It continues the discussion in [PageRank](L17PageRank.qmd), where we found that the PageRank of a set of web pages is the steady-state vector of a Markov chain: that is, the eigenvector of the chain's transition matrix corresponding to the eigenvalue 1.
+:::
+
+From a mathematical standpoint, we are done!  
+
+::: {.fragment}
+However, from a Computer Science standpoint, there are still some issues.
+:::
+
+::: {.fragment}
+The most significant issue is simply this: PageRank results must be provided __very quickly.__   Search engines are in competition and speed is a competitive advantage.
+:::
+
+::: {.fragment}
+Here is an example Google search:
+
+::: {.ctrd}
+![](images/sample-google-search.jpg){width=550}
+:::
+:::
+
+::: {.fragment}
+Notice that the search returned about 400,000 results!
+:::
+
+::: {.fragment}
+Recall that using Gaussian elimination to solve $A\mathbf{x} = \mathbf{b}$ takes $\sim \frac{2}{3}n^3$ operations.
+:::
+
+::: {.fragment}
+In this case, apparently $n = 400,000.$  
+
+So computing the PageRank in the straightforward way we've described would take about 42,667,000,000,000,000 operations.  
+
+Assuming a 2GHz CPU, that's on the order of __eight months.__
+:::
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+```{python}
+((2./3)*(400000**3))/((2*10**9)*(3600*24*30))
+```
+:::
+::::
+
+::: {.fragment}
+We need a faster way to compute the PageRank!
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Here is an important insight: we only need the __principal__ eigenvector. (The one corresponding to $\lambda = 1$).
+
+::: {.fragment}
+Let's review how a Markov chain gets to steady state.  As we discussed at the end of the lecture on the characteristic equation, the state of the chain at any step $k$ is given by
+
+$${\bf x_k} = c_1{\bf v_1}\lambda_1^k + c_2{\bf v_2}\lambda_2^k + \dots + c_n{\bf v_n}\lambda_n^k.$$
+:::
+
+::: {.fragment}
+Let's assume that $\lambda_1$ is the eigenvalue 1.  If the chain converges to steady sate, then we know that all eigenvalues other than $\lambda_1$ are less than 1 in magnitude.
+
+Of course, if $|\lambda_i| < 1,$ 
+
+$$\lim_{k\rightarrow\infty} \lambda_i^k = 0.$$
+:::
+
+::: {.fragment}
+So:
+
+$$\lim_{k\rightarrow\infty}{\bf x_k} = c_1{\bf v_1}.$$
+
+Note that $c_1$ is just a constant that doesn't affect the relative sizes of the components of ${\mathbf{x}_k}$ in the limit of large $k.$
+:::
+
+::: {.fragment}
+This is another way of stating that the Markov chain goes to steady state __no matter what the starting state is.__
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+This observation suggests another way to compute the steady state of the chain:
+    
+1. Start from a __random__ state $\mathbf{x}_0$.
+2. Compute $\mathbf{x}_{k+1} = A\mathbf{x}_k$ for $k = 0,1,2,3,\dots$
+
+
+::: {.fragment}
+How do we know when to stop in Step 2?  
+
+Since we are looking for steady-state, we can stop when the difference between $\mathbf{x}_{k+1}$ and $\mathbf{x}_k$ is small.
+:::
+
+::: {.fragment}
+This is called the __power method.__
+:::
+
+::: {.fragment}
+Why is this a better method?
+:::
+
+::: {.fragment}
+Keep in mind that the number of flops in matrix-vector multiplication is $\sim 2n^2$.  
+
+This is compared to $\sim \frac{2}{3}n^3$ for solving the system (finding the eigenvector directly).
+:::
+
+::: {.fragment}
+Let's say that after computing
+
+$$\mathbf{x}_1 = A \mathbf{x}_0$$
+
+$$\mathbf{x}_2 = A \mathbf{x}_1$$
+
+$$\mathbf{x}_3 = A \mathbf{x}_2$$
+
+$$\mathbf{x}_4 = A \mathbf{x}_3$$
+
+$$\mathbf{x}_5 = A \mathbf{x}_4$$
+
+$$\mathbf{x}_6 = A \mathbf{x}_5$$
+
+$$\mathbf{x}_7 = A \mathbf{x}_6$$
+
+$$\mathbf{x}_8 = A \mathbf{x}_7$$
+
+$$\mathbf{x}_9 = A \mathbf{x}_8$$
+
+$$\mathbf{x}_{10} = A \mathbf{x}_9$$
+
+we find that $\mathbf{x}_{10}$ is sufficiently close to $\mathbf{x}_9.$ 
+:::
+
+::: {.fragment}
+How much work did we do?
+
+We did 10 matrix-vector multiplications, or $20n^2$ flops.
+:::
+
+::: {.fragment}
+So the power method is 
+
+$$\frac{\frac{2}{3}n^3}{20n^2} = \frac{n}{30}$$ 
+
+times faster than the direct method.
+:::
+
+::: {.fragment}
+For our example, $n/30 = 13,333$.  So this trick reduces the running time from __8 months__ down to __27 minutes.__
+:::
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+```{python}
+20*400000.**2/((2*10**9)*(60))
+```
+:::
+::::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+This is an example of an __iterative__ method.  Iterative methods are often the preferred approach for solving linear algebra problems in the real world. 
+
+::: {.fragment}
+One final thing: how exactly do we decide when to stop iterating in the power method?
+:::
+
+::: {.fragment}
+One simple way is to add up the differences of the components of $\mathbf{x}_{k+1}-\mathbf{x}_k$:
+
+$$ s = \sum_{i=1}^n |\mathbf{x}_{k+1,i} - \mathbf{x}_{k,i}| $$
+:::
+
+::: {.fragment}
+and compare it to the sum of the components of $\mathbf{x}_k$:
+
+$$ d = \sum_{i=1}^n |\mathbf{x}_{k,i}| $$
+:::
+
+::: {.fragment}
+If $s/d$ is small (say, less than 0.001) then we can conclude that $\mathbf{x}_{k+1}$ is close enough to $\mathbf{x}_k$ for us to stop iterating.
+:::
+
+::: {.fragment}
+So the power method is fast, making it the algorithm of choice for a company like Google.  It is also easy to implement, and easy to parallelize across multiple machines.
+:::
+

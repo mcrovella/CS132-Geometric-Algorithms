@@ -1,0 +1,796 @@
+---
+jupyter: python3
+---
+```{python}
+#| echo: false
+qr_setting = None
+#
+import numpy as np
+import matplotlib as mp
+import pandas as pd
+import matplotlib.pyplot as plt
+import laUtilities as ut
+import slideUtilities as sl
+import demoUtilities as dm
+import pandas as pd
+from datetime import datetime
+from matplotlib import animation
+from IPython.display import HTML
+from IPython.display import Latex
+
+```
+<!--
+This comment somehow suppresses the title page
+-->
+## Cosine Similarity and Orthogonal Sets
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+Many parts of this page are based on _Linear Algebra and its
+Applications,_ by David C. Lay
+:::
+::::
+
+In the last lecture we extended the basic notions of geometry -- length, distance, orthogonality, and angle -- to vectors in $\mathbb{R}^n$.
+
+Today we will do two things.   
+
+::: {.fragment}
+First, we'll look at an important application of what we've learned:  using the __angle__ between two vectors to measure how similar they are.
+:::
+
+::: {.fragment}
+Then, we'll take the next step in our study of geometry, by looking at the properties of __sets__ of orthogonal vectors.
+:::
+
+## Cosine Similarity
+
+The idea of the angle between two vectors is one of the most widely used tools in data science.
+
+Here is a typical problem.  Let's say we are given two documents $d_1$ and $d_2$.  Each is a collection of "words."
+
+For a goal such as information retrieval (that is, search), we'd like to know whether the two documents are "similar".
+
+::: {.fragment}
+One common way to formalize similarity is to say that documents are similar if the sets of words they contain are similar.
+:::
+
+::: {.fragment}
+We can measure this as follows: Construct a vector $\mathbf{x}_1$ that counts the frequency of occurrence of certain words in $d_1$:
+
+$$ \begin{bmatrix}
+dog\\ car \\ house \\ \dots \\ door
+\end{bmatrix} \;\; \rightarrow \;\;
+\begin{bmatrix}
+3\\ 7 \\ 4 \\ \dots \\ 20
+\end{bmatrix} $$
+
+Do the same thing for $d_2$, yielding $\mathbf{x_2}$.
+:::
+
+::: {.fragment}
+What we have done is taken individual documents and represented them as vectors $\mathbf{x}_1$ and $\mathbf{x}_2$ in a very high dimensional space, $\mathbb{R}^n$.
+
+Here $n$ could be 10,000 or more.
+:::
+
+::: {.fragment}
+Now, to ask whether the two documents are similar, we simply ask "do their vectors point in the same general direction?"
+:::
+
+::: {.fragment}
+And, despite the fact that we are in a very high dimensional space which we cannot visualize, we can nonetheless answer the question easily.
+
+The cosine of the angle between the two document-vectors is simply:
+
+$$\cos\theta_{1,2} = \frac{\mathbf{x_1}^T}{\Vert\mathbf{x_1}\Vert}\frac{\mathbf{x_2}}{\Vert\mathbf{x_2}\Vert}$$
+
+This quantity is called the __cosine similarity__ of the two documents.
+:::
+
+::: {.fragment}
+If the cosine similarity is close to 1, the vectors point in nearly the same direction, and the documents use the same words in the same proportions.   
+
+If it is close to 0, the vectors are nearly orthogonal, and the documents have very few words in common.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### A Small Example
+
+Let's work an example by hand.   To keep things small, we will only count five words:
+
+$$\begin{bmatrix}\text{goal}\\ \text{game} \\ \text{ice} \\ \text{orbit} \\ \text{launch}\end{bmatrix}$$
+
+::: {.fragment}
+And we will consider three documents: 
+
+* $d_1$ is a short article about hockey, 
+* $d_2$ is a long article about hockey, and
+* $d_3$ is a short article about spaceflight.
+
+Their word-count vectors are:
+
+$$\mathbf{x}_1 = \begin{bmatrix}2\\1\\1\\0\\0\end{bmatrix},\;\;\;\;\;\mathbf{x}_2 = \begin{bmatrix}6\\3\\3\\0\\0\end{bmatrix},\;\;\;\;\;\mathbf{x}_3 = \begin{bmatrix}0\\1\\0\\2\\2\end{bmatrix}.$$
+:::
+
+::: {.fragment}
+First let's compare the two hockey articles.   We need the two norms:
+
+$$\Vert\mathbf{x}_1\Vert = \sqrt{2^2 + 1^2 + 1^2} = \sqrt{6},\;\;\;\;\;\;\Vert\mathbf{x}_2\Vert = \sqrt{6^2 + 3^2 + 3^2} = \sqrt{54} = 3\sqrt{6}.$$
+:::
+
+::: {.fragment}
+So the cosine similarity of $d_1$ and $d_2$ is
+
+$$\frac{\mathbf{x}_1^T\mathbf{x}_2}{\Vert\mathbf{x}_1\Vert\Vert\mathbf{x}_2\Vert} = \frac{(2)(6) + (1)(3) + (1)(3)}{\sqrt{6}\cdot 3\sqrt{6}} = \frac{18}{18} = 1.$$
+
+The angle between the two vectors is $0^\circ$.   According to cosine similarity, these two documents are as similar as they could possibly be.
+:::
+
+::: {.fragment}
+Now let's compare the short hockey article to the spaceflight article.   Here $\Vert\mathbf{x}_3\Vert = \sqrt{1^2 + 2^2 + 2^2} = 3$, and 
+
+$$\frac{\mathbf{x}_1^T\mathbf{x}_3}{\Vert\mathbf{x}_1\Vert\Vert\mathbf{x}_3\Vert} = \frac{(1)(1)}{\sqrt{6}\cdot 3} \approx 0.14.$$
+
+The angle between these vectors is $\cos^{-1}(0.14) \approx 82^\circ$.   The two vectors are nearly orthogonal: these documents have very little in common.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Why Use the Angle, and Not the Distance?
+
+You may be wondering why we went to this trouble.   Earlier in this lecture we defined the __distance__ between two vectors.   Why not just say that two documents are similar if their vectors are close together?
+
+::: {.fragment}
+Let's compute the distances in our example:
+
+$$\Vert\mathbf{x}_1 - \mathbf{x}_2\Vert = \left\Vert\begin{bmatrix}-4\\-2\\-2\\0\\0\end{bmatrix}\right\Vert = \sqrt{24} \approx 4.9$$
+
+$$\Vert\mathbf{x}_1 - \mathbf{x}_3\Vert = \left\Vert\begin{bmatrix}2\\0\\1\\-2\\-2\end{bmatrix}\right\Vert = \sqrt{13} \approx 3.6$$
+:::
+
+::: {.fragment}
+According to distance, the short hockey article is __closer__ to the spaceflight article than it is to the other hockey article!
+
+That is clearly not what we want.
+:::
+
+::: {.fragment}
+The problem is that $d_2$ is a long document, so all of its word counts are large.   That places $\mathbf{x}_2$ far from the origin, and so far away from any short document, no matter what the short document is about.
+:::
+
+::: {.fragment}
+In other words:
+
+* the __length__ of a document vector mainly tells us how long the document is, while
+* the __direction__ of a document vector tells us what the document is about.
+
+The angle between two vectors depends only on their directions.   That is why it is the right tool for this job.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Cosine Similarity on Real Documents
+
+Now let's see how well this idea works on real data.
+
+We will use a collection of messages that were posted to online discussion groups.   We'll take all the messages from three groups, which discussed hockey, medicine, and space.
+
+```{python}
+#| echo: false
+import re
+from sklearn.datasets import fetch_20newsgroups
+from sklearn.feature_extraction.text import CountVectorizer
+
+categories = ['rec.sport.hockey', 'sci.med', 'sci.space']
+topic_names = np.array(['hockey', 'medicine', 'space'])
+# the text of each post, without headers or quoted material
+posts = fetch_20newsgroups(subset = 'train', categories = categories, 
+                           remove = ('headers', 'footers', 'quotes'))
+# the same posts, with their headers, so that we can get the subject lines
+posts_with_headers = fetch_20newsgroups(subset = 'train', categories = categories)
+
+def subject_line(text):
+    m = re.search(r'^Subject: (.*)$', text, re.M)
+    return re.sub(r'^(Re: )+', '', m.group(1)).strip() if m else ''
+
+# count the words in each post (ignoring very common words like "the")
+vectorizer = CountVectorizer(stop_words = 'english')
+all_counts = vectorizer.fit_transform(posts.data).toarray().astype(float)
+# drop the few posts that are empty
+nonempty = all_counts.sum(axis = 1) > 0
+X = all_counts[nonempty]
+topics = topic_names[posts.target[nonempty]]
+subjects = np.array([subject_line(t) for t in posts_with_headers.data])[nonempty]
+```
+
+::: {.fragment}
+For each message, we count the number of times each word appears.   (We ignore very common words like "the" and "of".)
+
+We store the result in a matrix $X$ in which each __row__ is the word-count vector for one message.
+
+```{python}
+X.shape
+```
+:::
+
+::: {.fragment}
+So we have 1,739 messages, and each one is represented as a vector in $\mathbb{R}^{26442}$.
+:::
+
+::: {.fragment}
+To prepare for computing cosine similarities, we normalize every row of $X$ to have unit length:
+
+```{python}
+norms = np.linalg.norm(X, axis = 1)
+U = X / norms[:, np.newaxis]
+```
+
+Now the cosine similarity of any two messages is just the inner product of the corresponding two rows of $U$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__Using Cosine Similarity for Search.__
+
+Let's build a tiny search engine.   Given a query, we will treat the query as a (very short) document, and look for the messages that are most similar to it.
+
+::: {.fragment}
+```{python}
+query = 'astronauts launch the shuttle into orbit'
+q = vectorizer.transform([query]).toarray()[0]
+q = q / np.linalg.norm(q)
+```
+:::
+
+::: {.fragment}
+Now we can compute the cosine similarity of the query with __every__ message, using a single matrix-vector multiplication:
+
+```{python}
+similarities = U @ q
+```
+:::
+
+::: {.fragment}
+Here are the five messages with the largest cosine similarity to the query:
+
+```{python}
+#| echo: false
+best = np.argsort(similarities)[::-1][:5]
+pd.DataFrame({'Cosine Similarity': np.round(similarities[best], 2),
+              'Topic': topics[best],
+              'Subject Line of Message': subjects[best]}).style.hide(axis = 'index').format({'Cosine Similarity': '{:.2f}'})
+```
+:::
+
+::: {.fragment}
+All five are about space, and are plausible answers to the query.
+
+Notice what we did __not__ do.   We did not tell the computer anything about hockey, medicine, or space, or about what any of the words mean.   We simply measured angles between vectors in $\mathbb{R}^{26442}$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__Angle versus Distance, Again.__
+
+We can use this data to test the claim we made above, that angle is a better measure of similarity than distance.
+
+::: {.fragment}
+Here is an experiment.   For each message, we find the __one other message__ that is most similar to it.   Then we check whether the two messages are about the same topic.
+
+We'll do this twice: 
+
+* once defining "most similar" as __largest cosine similarity__ (that is, smallest angle), and 
+* once defining "most similar" as __smallest distance.__
+:::
+
+```{python}
+#| echo: false
+# cosine similarity of every pair of messages
+C = U @ U.T
+np.fill_diagonal(C, -np.inf)
+nearest_by_angle = C.argmax(axis = 1)
+# squared distance between every pair of messages, using
+# ||a - b||^2 = ||a||^2 + ||b||^2 - 2 a^T b
+D = norms[:, np.newaxis]**2 + norms[np.newaxis, :]**2 - 2 * (X @ X.T)
+np.fill_diagonal(D, np.inf)
+nearest_by_distance = D.argmin(axis = 1)
+angle_success = np.mean(topics[nearest_by_angle] == topics)
+distance_success = np.mean(topics[nearest_by_distance] == topics)
+```
+
+::: {.fragment}
+```{python}
+#| echo: false
+plt.figure(figsize = (6, 3.5))
+bars = plt.bar(['Smallest Angle\n(Cosine Similarity)', 'Smallest Distance'], 
+               [100 * angle_success, 100 * distance_success], 
+               color = ['tab:blue', 'tab:gray'], width = 0.5)
+for bar, val in zip(bars, [angle_success, distance_success]):
+    plt.text(bar.get_x() + bar.get_width() / 2, 100 * val + 2, f'{100 * val:.0f}%', 
+             ha = 'center', size = 14)
+plt.axhline(100 / 3, color = 'k', linestyle = ':', linewidth = 1)
+plt.text(1.3, 100 / 3 + 2, 'random guessing', ha = 'right', size = 10)
+plt.ylim(0, 100)
+plt.ylabel('Percent', size = 12)
+plt.title('How often is the most similar message\nabout the same topic?', size = 14);
+```
+:::
+
+::: {.fragment}
+Using cosine similarity, the most similar message is about the same topic 87% of the time.  
+
+Using distance, this is true only 59% of the time.
+:::
+
+::: {.fragment}
+So the principle we saw in the small example holds up on real data:  to compare documents, compare the __directions__ of their vectors.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__Cosine Similarity Today.__
+
+The method we have used here, counting words, is the simplest way to turn a document into a vector.    
+
+::: {.fragment}
+Modern systems, including search engines and AI systems such as large language models, use more sophisticated vectors called _embeddings._   An embedding is a vector that is computed from a piece of text (or an image, or a song) in a way that is designed to capture its meaning.
+:::
+
+::: {.fragment}
+But once the vectors have been computed, the next step is very often exactly the one we have studied here:  
+
+to decide whether two things are similar, __compute the cosine of the angle between their vectors.__
+:::
+
+## Orthogonal Sets
+
+Now let's return to developing our geometric tools.
+
+So far we have focused on points, lines, and angles.   Next we take on more challenging geometric notions that bring in __sets of vectors__ and __subspaces__.
+
+We start by studying the properties of __sets__ of orthogonal vectors.   These can be very useful.
+
+::: {.fragment}
+A set of vectors $\{\mathbf{u}_1,\dots,\mathbf{u}_p\}$ in $\mathbb{R}^n$ is said to be an __orthogonal set__ if each pair of distinct vectors from the set is orthogonal, i.e.,
+
+$$\mathbf{u}_i^T\mathbf{u}_j = 0\;\;\text{whenever}\;i\neq j.$$
+:::
+
+::: {.fragment}
+__Example.__  Show that $\{\mathbf{u}_1,\mathbf{u}_2,\mathbf{u}_3\}$ is an orthogonal set, where
+
+$$ \mathbf{u}_1 = \begin{bmatrix}3\\1\\1\end{bmatrix},\;\;\mathbf{u}_2=\begin{bmatrix}-1\\2\\1\end{bmatrix},\;\;\mathbf{u}_3=\begin{bmatrix}-1/2\\-2\\7/2\end{bmatrix}.$$
+:::
+
+::: {.fragment}
+__Solution.__ Consider the three possible pairs of distinct vectors, namely, $\{\mathbf{u}_1,\mathbf{u}_2\}, \{\mathbf{u}_1,\mathbf{u}_3\},$ and $\{\mathbf{u}_2,\mathbf{u}_3\}.$
+:::
+
+::: {.fragment}
+$$ \mathbf{u}_1^T\mathbf{u}_2 = 3(-1) + 1(2) + 1(1) = 0$$
+
+$$ \mathbf{u}_1^T\mathbf{u}_3 = 3(-1/2) + 1(-2) + 1(7/2) = 0$$
+
+$$ \mathbf{u}_2^T\mathbf{u}_3 = -1(-1/2) + 2(-2) + 1(7/2) = 0$$
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Each pair of distinct vectors is orthogonal, and so $\{\mathbf{u}_1,\mathbf{u}_2, \mathbf{u}_3\}$ is an orthogonal set.  
+
+In three-space they describe three lines that we say are __mutually perpendicular.__
+
+```{python}
+#| echo: false
+fig = ut.three_d_figure((19, 1), fig_desc = 'An orthogonal set of vectors',
+                        xmin = -3, xmax = 3, ymin = -3, ymax = 3, zmin = -3, zmax = 3, 
+                        figsize = (6, 4), qr = qr_setting)
+plt.close()
+u1 = np.array([3, 1, 1])
+u2 = np.array([-1, 2, 1])
+u3 = np.array([-1/2, -2, 7/2])
+origin = np.array([0, 0, 0])
+fig.plotLine([origin, u1], 'r', '--')
+fig.plotPoint(u1[0], u1[1], u1[2], 'r')
+fig.text(u1[0]+.1, u1[1]+.1, u1[2]+.1, r'$\bf u_1$', 'u1', size=16, color='k')
+fig.plotLine([origin, u2], 'r', '--')
+fig.plotPoint(u2[0], u2[1], u2[2], 'r')
+fig.text(u2[0]+.1, u2[1]+.1, u2[2]+.1, r'$\bf u_2$', 'u2', size=16, color='k')
+fig.plotLine([origin, u3], 'r', '--')
+fig.plotPoint(u3[0], u3[1], u3[2], 'r')
+fig.text(u3[0]+.1, u3[1]+.1, u3[2]+.1, r'$\bf u_3$', 'u3', size=16, color = 'k')
+fig.text(origin[0]-.45, origin[1]-.45, origin[2]-.45, r'$\bf 0$', 0, size = 16)
+fig.plotPerpSym(origin, u1, u2, 0.5)
+fig.plotPerpSym(origin, u3, u2, 0.5)
+fig.plotPerpSym(origin, u3, u1, 0.5)
+fig.set_title(r'An orthogonal set of vectors in $\mathbb{R}^3$', 'An orthogonal set of vectors in R3', size = 16)
+fig.save()
+#
+def anim(frame):
+    fig.ax.view_init(azim = frame, elev = 22)
+    # fig.canvas.draw()
+#
+# create and display the animation 
+HTML(animation.FuncAnimation(fig.fig, anim,
+                       frames = 5 * np.arange(72),
+                       fargs = None,
+                       interval = 100).to_jshtml(default_mode = 'loop'))
+```
+
+::: {.content-visible when-profile="slides"}
+##
+::::: {.fragment .fade-down .r-fit-text}
+Question Time!   Q21.1
+:::::
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Orthogonal Sets Must be Independent
+
+Orthogonal sets are very nice to work with.   
+
+First of all, we will show that any orthogonal set must be linearly independent.
+
+::: {.fragment}
+__Theorem.__  If $S = \{\mathbf{u}_1,\dots,\mathbf{u}_p\}$ is an orthogonal set of nonzero vectors in $\mathbb{R}^n,$ then $S$ is linearly independent.
+:::
+
+::: {.fragment}
+__Proof.__  We will prove that there is no linear combination of the vectors in $S$ with nonzero coefficients that yields the zero vector.
+:::
+
+::: {.fragment}
+Our proof strategy will be: 
+
+we will show that for any linear combination of the vectors in $S$:
+
+* if the combination is the zero vector, 
+* then all coefficients of the combination must be zero.
+:::
+
+::: {.fragment}
+Specifically:
+
+Assume ${\bf 0} = c_1\mathbf{u}_1 + \dots + c_p\mathbf{u}_p$ for some scalars $c_1,\dots,c_p$.  Then:
+
+$${\bf 0} = c_1\mathbf{u}_1 + c_2\mathbf{u}_2 + \dots + c_p\mathbf{u}_p$$
+:::
+
+::: {.fragment}
+$${\bf 0}^T\mathbf{u}_1 = (c_1\mathbf{u}_1 + c_2\mathbf{u}_2 + \dots + c_p\mathbf{u}_p)^T\mathbf{u}_1$$
+:::
+
+::: {.fragment}
+$$0 = (c_1\mathbf{u}_1 + c_2\mathbf{u}_2 + \dots + c_p\mathbf{u}_p)^T\mathbf{u}_1$$
+:::
+
+::: {.fragment}
+$$ 0 = (c_1\mathbf{u}_1)^T\mathbf{u}_1 + (c_2\mathbf{u}_2)^T\mathbf{u}_1 \dots + (c_p\mathbf{u}_p)^T\mathbf{u}_1$$
+:::
+
+::: {.fragment}
+$$ 0 = c_1(\mathbf{u}_1^T\mathbf{u}_1) + c_2(\mathbf{u}_2^T\mathbf{u}_1) + \dots + c_p(\mathbf{u}_p^T\mathbf{u}_1)$$
+:::
+
+::: {.fragment}
+Because $\mathbf{u}_1$ is orthogonal to $\mathbf{u}_2,\dots,\mathbf{u}_p$:
+
+$$ 0 = c_1(\mathbf{u}_1^T\mathbf{u}_1) $$
+:::
+
+::: {.fragment}
+Since $\mathbf{u}_1$ is nonzero, $\mathbf{u}_1^T\mathbf{u}_1$ is not zero and so $c_1 = 0$.  
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+We can use the same kind of reasoning to show that, $c_2,\dots,c_p$ must be zero.
+
+In other words, there is no nonzero combination of $\mathbf{u}_i$'s that yields the zero vector ...
+
+... so $S$ is __linearly independent.__
+
+::: {.fragment}
+Notice that since $S$ is a linearly independent set, it is a basis for the subspace spanned by $S$.
+
+This leads us to a new kind of basis.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Orthogonal Basis
+
+::: {.fragment}
+__Definition.__ An __orthogonal basis__ for a subspace $W$ of $\mathbb{R}^n$ is a basis for $W$ that is also an orthogonal set.
+:::
+
+::: {.fragment}
+For example, consider
+
+$$\mathbf{u} = \begin{bmatrix} -1/2\\ 2\\ 1 \end{bmatrix}, 
+\mathbf{v} = \begin{bmatrix} 8/3\\ 1/3\\ 2/3 \end{bmatrix}.$$
+
+Note that $\mathbf{u}^T\mathbf{v} = 0.$   Hence they form an orthogonal basis for their span.
+:::
+
+::: {.fragment}
+Here is the subspace $W = \text{Span}\{\mathbf{u},\mathbf{v}\}$:
+
+::: {.ctrd}
+```{python}
+#| echo: false
+fig = ut.three_d_figure((19, 2), fig_desc = 'Orthogonal Basis on the subspace W', figsize = (6, 4),
+                        xmin = -2, xmax = 10, ymin = -1, ymax = 10, zmin = -1, zmax = 10, qr = qr_setting)
+plt.close()
+
+v = 1/2 * np.array([-1, 4, 2])
+u = 1/3 * np.array([8, 1, 2])
+vpos = v + 0.4 * v - 0.5 * u
+upos = u - 0.5 * v + 0.15 * u
+fig.text(vpos[0], vpos[1], vpos[2], r'$\bf v$', 'v', size=16)
+fig.text(upos[0], upos[1], upos[2], r'$\bf u$', 'u', size=16)
+# fig.text(3*u[0]+2*v[0], 3*u[1]+2*v[1], 3*u[2]+2*v[2]+1, r'$\bf 2v_1+3v_2$', '2 v1 + 3 v2', size=16)
+# plotting the span of v
+fig.plotSpan(u, v, 'Green')
+# blue grid lines
+fig.plotPoint(0, 0, 0, 'y')
+fig.plotPoint(u[0], u[1], u[2], 'b')
+fig.plotPoint(2*u[0], 2*u[1], 2*u[2],'b')
+fig.plotPoint(3*u[0], 3*u[1], 3*u[2], 'b')
+fig.plotLine([[0, 0, 0], 4*u], color='b')
+fig.plotLine([v, v+4*u], color='b')
+fig.plotLine([2*v, 2*v+3*u], color='b')
+fig.plotLine([3*v, 3*v+2.5*u], color='b')
+# red grid lines
+fig.plotPoint(v[0], v[1], v[2], 'r')
+fig.plotPoint(2*v[0], 2*v[1], 2*v[2], 'r')
+fig.plotPoint(3*v[0], 3*v[1], 3*v[2], 'r')
+fig.plotLine([[0, 0, 0], 3.5*v], color='r')
+fig.plotLine([u, u+3.5*v], color='r')
+fig.plotLine([2*u, 2*u+3.5*v], color='r')
+fig.plotLine([3*u, 3*u+2*v], color='r')
+#
+# fig.plotPoint(3*u[0]+2*v[0], 3*u[1]+2*v[1], 3*u[2]+2*v[2], color='m')
+# plotting the axes
+#fig.plotIntersection([0,0,1,0], [0,1,0,0], color='Black')
+#fig.plotIntersection([0,0,1,0], [1,0,0,0], color='Black')
+#fig.plotIntersection([0,1,0,0], [1,0,0,0], color='Black')
+#
+fig.plotPerpSym(np.array([0, 0, 0]), v, u, 1)
+fig.plotPerpSym(u, v+u, u+u, 1)
+fig.plotPerpSym(2*u, v+2*u, 3*u, 1)
+#
+fig.plotPerpSym(np.array([0, 0, 0])+v, 2*v, v+u, 1)
+fig.plotPerpSym(u+v, 2*v+u, v+2*u, 1)
+#
+fig.set_title(r'Orthogonal Basis on the subspace $W$', 'Orthogonal Basis on the subspace W', size=16)
+fig.save()
+#
+# create and display the animation 
+HTML(animation.FuncAnimation(fig.fig, anim,
+                       frames = 5 * np.arange(72),
+                       fargs = None,
+                       interval = 100).to_jshtml(default_mode = 'loop'))
+```
+:::
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Finding Coordinates in an Orthogonal Basis
+
+::: {.fragment}
+We have seen that for any subspace $W$, there may be many different sets of vectors that can serve as a basis for $W$.
+
+For example, let's say we have a basis $\mathcal{B} = \{\mathbf{u}_1, \mathbf{u}_2, \mathbf{u}_3\}.$
+
+We know that to compute the coordinates of $\mathbf{y}$ in this basis, we need to solve the linear system:
+​
+$$c_1 \mathbf{u}_1 + c_2\mathbf{u}_2 + c_3\mathbf{u}_3 = \mathbf{y}$$
+​
+or
+​
+$$U\mathbf{c} = \mathbf{y}.$$
+:::
+
+::: {.fragment}
+In general, we'd need to perform Gaussian Elimination, or matrix inversion, or some other complex method to do this.
+:::
+
+::: {.fragment}
+However, an orthogonal basis is a particularly nice basis, because the weights (coordinates) of any point can be computed easily and simply.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Let's see how:
+
+::: {.fragment}
+__Theorem.__ Let $\{\mathbf{u}_1,\dots,\mathbf{u}_p\}$ be an orthogonal basis for a subspace $W$ of $\mathbb{R}^n$.  For each $\mathbf{y}$ in $W,$ the weights of the linear combination
+
+$$c_1\mathbf{u}_1 + \dots + c_p\mathbf{u}_p = \mathbf{y}$$
+
+are given by 
+
+$$c_j = \frac{\mathbf{y}^T\mathbf{u}_j}{\mathbf{u}_j^T\mathbf{u}_j}\;\;\;j = 1,\dots,p$$
+:::
+
+::: {.fragment}
+__Proof.__  
+
+Let's consider the inner product of $\mathbf{y}$ and one of the $\mathbf{u}$ vectors --- say, $\mathbf{u}_1$.
+
+As we saw in the last proof, the orthogonality of $\{\mathbf{u}_1,\dots,\mathbf{u}_p\}$ means that
+
+$$\mathbf{y}^T\mathbf{u}_1 = (c_1\mathbf{u}_1 + c_2\mathbf{u}_2 + \dots + c_p\mathbf{u}_p)^T\mathbf{u}_1$$
+
+$$=c_1(\mathbf{u}_1^T\mathbf{u}_1)$$
+:::
+
+::: {.fragment}
+Since $\mathbf{u}_1^T\mathbf{u}_1$ is not zero (why?), the equation above can be solved for $c_1.$   
+
+Thus:
+
+$$c_1 = \frac{\mathbf{y}^T\mathbf{u}_1}{\mathbf{u}_1^T\mathbf{u}_1}$$
+
+To find any other $c_j,$ compute $\mathbf{y}^T\mathbf{u}_j$ and solve for $c_j$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__Example.__  The set $S$ which we saw earlier, ie,
+
+$$ \mathbf{u}_1 = \begin{bmatrix}3\\1\\1\end{bmatrix},\;\;\mathbf{u}_2=\begin{bmatrix}-1\\2\\1\end{bmatrix},\;\;\mathbf{u}_3=\begin{bmatrix}-1/2\\-2\\7/2\end{bmatrix},$$
+
+is an orthogonal basis for $\mathbb{R}^3.$
+
+::: {.ctrd}
+::: {.fragment}
+```{python}
+#| echo: false
+fig = ut.three_d_figure((19, 3), fig_desc = 'An orthogonal set of vectors',
+                        xmin = -3, xmax = 7, ymin = -5, ymax = 5, zmin = -8, zmax = 4, 
+                        figsize = (6, 4), qr = qr_setting, equalAxes = False)
+plt.close()
+u1 = np.array([3, 1, 1])
+u2 = np.array([-1, 2, 1])
+u3 = np.array([-1/2, -2, 7/2])
+origin = np.array([0, 0, 0])
+fig.plotLine([origin, u1], 'r', '--')
+fig.plotPoint(u1[0], u1[1], u1[2], 'r')
+fig.text(u1[0]+.1, u1[1]+.1, u1[2]+.1, r'$\bf u_1$', 'u1', size=16, color='k')
+fig.plotLine([origin, u2], 'r', '--')
+fig.plotPoint(u2[0], u2[1], u2[2], 'r')
+fig.text(u2[0]+.1, u2[1]+.1, u2[2]+.1, r'$\bf u_2$', 'u2', size=16, color='k')
+fig.plotLine([origin, u3], 'r', '--')
+fig.plotPoint(u3[0], u3[1], u3[2], 'r')
+fig.text(u3[0]+.1, u3[1]+.1, u3[2]+.1, r'$\bf u_3$', 'u3', size=16, color = 'k')
+fig.text(origin[0]-.45, origin[1]-.45, origin[2]-.45, r'$\bf 0$', 0, size = 16)
+fig.plotPerpSym(origin, u1, u2, 0.5)
+fig.plotPerpSym(origin, u3, u2, 0.5)
+fig.plotPerpSym(origin, u3, u1, 0.5)
+y = u1 - 2 * u2 - 2 * u3
+fig.plotPoint(y[0], y[1], y[2], 'b')
+fig.text(y[0]-2, y[1]+.1, y[2]+.1, r'$\bf y$ = (6, 1, -8)', 'y = (6, 1, -8)', size=16, color = 'b')
+fig.set_title(r'An orthogonal set of vectors in $\mathbb{R}^3$', 'An orthogonal set of vectors in R3', size = 16)
+fig.save()
+#
+# create and display the animation 
+HTML(animation.FuncAnimation(fig.fig, anim,
+                       frames = 5 * np.arange(72),
+                       fargs = None,
+                       interval = 100).to_jshtml(default_mode = 'loop'))
+```
+:::
+:::
+
+::: {.fragment}
+Now, let us express the vector $\mathbf{y} = \begin{bmatrix}6\\1\\-8\end{bmatrix}$ as a linear combination of the vectors in $S$. 
+
+That is, find $\mathbf{y}$'s coordinates in the basis $S$ --- i.e., in the coordinate system $S$.
+:::
+
+::: {.fragment}
+__Solution.__  Compute
+
+$$\mathbf{y}^T\mathbf{u}_1 = 11,\;\;\;\mathbf{y}^T\mathbf{u}_2 = -12,\;\;\;\mathbf{y}^T\mathbf{u}_3 = -33,$$
+
+$$\mathbf{u}_1^T\mathbf{u}_1 = 11,\;\;\;\mathbf{u}_2^T\mathbf{u}_2 = 6,\;\;\;\mathbf{u}_3^T\mathbf{u}_3 = 33/2$$
+:::
+
+::: {.fragment}
+So 
+
+$$\mathbf{y} = \frac{\mathbf{y}^T\mathbf{u}_1}{\mathbf{u}_1^T\mathbf{u}_1}\mathbf{u}_1 + \frac{\mathbf{y}^T\mathbf{u}_2}{\mathbf{u}_2^T\mathbf{u}_2}\mathbf{u}_2 + \frac{\mathbf{y}^T\mathbf{u}_3}{\mathbf{u}_3^T\mathbf{u}_3}\mathbf{u}_3$$
+:::
+
+::: {.fragment}
+$$ = \frac{11}{11}\mathbf{u}_1 + \frac{-12}{6}\mathbf{u}_2 + \frac{-33}{33/2}\mathbf{u}_3$$
+:::
+
+::: {.ctrd}
+::: {.fragment}
+$$ = \mathbf{u}_1 - 2\mathbf{u}_2 - 2 \mathbf{u}_3.$$
+
+```{python}
+#| echo: false
+fig = ut.three_d_figure((19, 4), fig_desc = 'y in an orthogonal basis',
+                        xmin = -3, xmax = 7, ymin = -5, ymax = 5, zmin = -8, zmax = 4, 
+                        figsize = (6, 4), qr = qr_setting, equalAxes = False)
+plt.close()
+u1 = np.array([3, 1, 1])
+u2 = np.array([-1, 2, 1])
+u3 = np.array([-1/2, -2, 7/2])
+origin = np.array([0, 0, 0])
+#
+fig.plotLine([origin, u1], 'r', '--')
+fig.plotPoint(u1[0], u1[1], u1[2], 'r')
+fig.text(u1[0]+.1, u1[1]+.1, u1[2]+.1, r'$\bf u_1$', 'u1', size=16, color='k')
+#
+fig.plotLine([origin, u2], 'r', '--')
+fig.plotPoint(u2[0], u2[1], u2[2], 'r')
+fig.text(u2[0]+.1, u2[1]+.1, u2[2]+.1, r'$\bf u_2$', 'u2', size=16, color='k')
+#
+fig.plotLine([origin, u3], 'r', '--')
+fig.plotPoint(u3[0], u3[1], u3[2], 'r')
+fig.text(u3[0]+.1, u3[1]+.1, u3[2]+.1, r'$\bf u_3$', 'u3', size=16, color = 'k')
+#
+fig.text(origin[0]-.45, origin[1]-.45, origin[2]-.45, r'$\bf 0$', 0, size = 16)
+#
+fig.plotPerpSym(origin, u1, u2, 0.5)
+fig.plotPerpSym(origin, u3, u2, 0.5)
+fig.plotPerpSym(origin, u3, u1, 0.5)
+#
+y = u1 - 2 * u2 - 2 * u3
+# print(y)
+fig.plotPoint(y[0], y[1], y[2], 'b')
+fig.text(y[0]-2, y[1]+.1, y[2]+.1, r'$\bf y$ = (6, 1, -8)', 'y = (6, 1, -8)', size=16, color = 'b')
+fig.text(y[0]-2, y[1]+.1, y[2]-2.5, r'${\bf y} = 1{\bf u}_1 -2 {\bf u}_2 -2 {\bf u}_3$', 'y = (6, 1, -8)', size=16, color = 'b')
+#
+fig.set_title(r'${\bf y}$ in an Orthogonal Basis', 'y in an Orthogonal Basis', size = 16)
+fig.save()
+#
+# create and display the animation 
+HTML(animation.FuncAnimation(fig.fig, anim,
+                       frames = 5 * np.arange(72),
+                       fargs = None,
+                       interval = 100).to_jshtml(default_mode = 'loop'))
+```
+:::
+:::
+
+::: {.fragment}
+Note how much simpler it is finding the coordinates of $\mathbf{y}$ in the orthogonal basis,
+
+because __each coefficient $c_1$ can be found separately__ without matrix operations.
+:::

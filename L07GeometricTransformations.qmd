@@ -1,0 +1,835 @@
+---
+jupyter: python3
+---
+```{python}
+#| echo: false
+qr_setting = None
+#
+import numpy as np
+import matplotlib as mp
+import pandas as pd
+import matplotlib.pyplot as plt
+import laUtilities as ut
+import slideUtilities as sl
+import demoUtilities as dm
+import pandas as pd
+from matplotlib import animation
+from IPython.display import HTML
+from IPython.display import Latex
+
+import array_to_latex as a2l
+
+def ltx_array_fmt(x, fmt):
+    '''converts a numpy array to a latex array'''
+    return a2l.to_ltx(x, frmt = fmt, row = False, print_out = False)
+
+def int_fmt(x):
+    return ltx_array_fmt(x, '{:d}')
+
+def float_fmt(x):
+    return ltx_array_fmt(x, '{:f}')
+
+# the shape used in the examples in this lecture
+note = dm.mnote()
+```
+<!--
+This comment somehow suppresses the title page
+-->
+## Geometric Transformations and Determinants
+
+::: {.content-visible when-profile="slides"}
+![](images/Dos-Equis-Linear-Transform.jpg){width=350}
+:::
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+Many parts of this page are based on _Linear Algebra and its
+Applications,_ by David C. Lay
+:::
+::::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+In the last lecture we saw that every linear transformation from vectors to vectors is a matrix multiplication, and we learned how to find the matrix that corresponds to a given linear transformation.
+
+Today we'll use those ideas to study some important linear transformations geometrically.
+
+## Geometric Linear Transformations of $\mathbb{R}^2$
+
+Let's use our understanding of how to construct linear transformations to look at some specific linear transformations of $\mathbb{R}^2$ to $\mathbb{R}^2$.
+
+::: {.fragment}
+First, let's recall the linear transformation 
+
+$$T(\mathbf{x}) = r\mathbf{x}.$$
+
+With $r > 1$, this is a dilation.  It moves every vector further from the origin.  
+:::
+
+::: {.fragment}
+Let's say the dilation is by a factor of 2.5.
+
+To construct the matrix $A$ that implements this transformation, we ask: where do ${\bf e_1}$ and ${\bf e_2}$ go?
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+ax = dm.plotSetup()
+ax.plot([0],[1],'ro',markersize=8)
+ax.text(0.25,1,'(0,1)',size=20)
+ax.plot([1],[0],'ro',markersize=8)
+ax.text(1.25,0.25,'(1,0)',size=20);
+```
+:::
+
+::: {.fragment}
+Under the action of $A$, $\mathbf{e_1}$ goes to $\left[\begin{array}{c}2.5\\0\end{array}\right]$ and $\mathbf{e_2}$ goes to $\left[\begin{array}{c}0\\2.5\end{array}\right]$.
+:::
+
+::: {.fragment}
+So the matrix $A$ must be $\left[\begin{array}{cc}2.5&0\\0&2.5\end{array}\right]$.
+:::
+
+::: {.fragment}
+Let's test this out:
+```{python}
+#| echo: true
+square = np.array(
+    [[0,1,1,0],
+     [1,1,0,0]])
+A = np.array(
+    [[2.5, 0],
+     [0, 2.5]])
+display(Latex(rf"$A = {ltx_array_fmt(A, '{:1.1f}')}$"))
+dm.plotSetup()
+dm.plotSquare(square)
+dm.plotSquare(A @ square,'r')
+```
+:::
+
+::: {.fragment}
+```{python}
+#| echo: true
+dm.plotSetup(-7,7,-7, 7)
+dm.plotShape(note)
+dm.plotShape(A @ note,'r')
+```
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+::::: {.fragment .fade-down .r-fit-text}
+Question Time!   Q8.1
+:::::
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+::: {.fragment}
+OK, now let's reflect through the $x_1$ axis.   Where do ${\bf e_1}$ and ${\bf e_2}$ go?
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+ax = dm.plotSetup()
+ax.plot([0],[1],'ro',markersize=8)
+ax.text(0.25,1,'(0,1)',size=20)
+ax.plot([1],[0],'ro',markersize=8)
+ax.text(1.25,0.25,'(1,0)',size=20);
+```
+:::
+
+::: {.fragment}
+```{python}
+#| echo: true
+A = np.array(
+    [[1,  0],
+     [0, -1]])
+display(Latex(rf"$A = {ltx_array_fmt(A, '{:d}')}$"))
+dm.plotSetup()
+dm.plotSquare(square)
+dm.plotSquare(A @ square,'r')
+plt.title(r'Reflection through the $x_1$ axis', size = 20);
+```
+:::
+
+::: {.fragment}
+```{python}
+#| echo: true
+dm.plotSetup()
+dm.plotShape(note)
+dm.plotShape(A @ note,'r')
+```
+:::
+
+::: {.fragment}
+What about reflection through the $x_2$ axis?
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+A = np.array(
+    [[-1,0],
+     [0, 1]])
+display(Latex(rf"$A = {ltx_array_fmt(A, '{:2d}')}$"))
+dm.plotSetup()
+dm.plotSquare(square)
+dm.plotSquare(A @ square,'r')
+plt.title(r'Reflection through the $x_2$ axis', size = 20);
+```
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+dm.plotSetup()
+dm.plotShape(note)
+dm.plotShape(A @ note,'r')
+```
+:::
+
+::: {.fragment}
+What about reflection through the line $x_1 = x_2$?
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+A = np.array(
+    [[0,1],
+     [1,0]])
+display(Latex(rf"$A = {ltx_array_fmt(A, '{:d}')}$"))
+dm.plotSetup()
+dm.plotSquare(square)
+dm.plotSquare(A @ square,'r')
+plt.plot([-2,2],[-2,2],'b--')
+plt.title(r'Reflection through the line $x_1 = x_2$', size = 20);
+```
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+dm.plotSetup()
+dm.plotShape(note)
+dm.plotShape(A @ note,'r')
+```
+
+What about reflection through the line $x_1 = -x_2$?
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+A = np.array(
+    [[ 0,-1],
+     [-1, 0]])
+display(Latex(rf"$A = {ltx_array_fmt(A, '{:d}')}$"))
+dm.plotSetup()
+dm.plotSquare(square)
+dm.plotSquare(A @ square,'r')
+plt.plot([-2,2],[2,-2],'b--')
+plt.title(r'Reflection through the line $x_1 = -x_2$', size = 20);
+```
+
+```{python}
+#| echo: false
+dm.plotSetup()
+dm.plotShape(note)
+dm.plotShape(A @ note,'r')
+```
+:::
+
+::: {.fragment}
+What about reflection through the origin?
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+A = np.array(
+    [[-1, 0],
+     [ 0,-1]])
+display(Latex(rf"$A = {ltx_array_fmt(A, '{:d}')}$"))
+ax = dm.plotSetup()
+dm.plotSquare(square)
+dm.plotSquare(A @ square,'r')
+plt.title(r'Reflection through the origin', size = 20);
+```
+
+```{python}
+#| echo: false
+dm.plotSetup()
+dm.plotShape(note)
+dm.plotShape(A @ note,'r')
+```
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+A = np.array(
+    [[0.45, 0],
+     [0,    1]])
+display(Latex(rf"$A = {ltx_array_fmt(A, '{:0.2f}')}$"))
+ax = dm.plotSetup()
+dm.plotSquare(square)
+dm.plotSquare(A @ square,'r')
+ax.arrow(1.0,1.5,-1.0,0,head_width=0.15, head_length=0.1, length_includes_head=True)
+plt.title(r'Horizontal Contraction', size = 20);
+```
+
+```{python}
+#| echo: false
+dm.plotSetup()
+dm.plotShape(note)
+dm.plotShape(A @ note,'r')
+```
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+A = np.array(
+    [[   1, 0],
+     [-1.5, 1]])
+display(Latex(rf"$A = {ltx_array_fmt(A, '{:0.1f}')}$"))
+dm.plotSetup()
+dm.plotSquare(square)
+dm.plotSquare(A @ square,'r')
+plt.title(r'Vertical Shear', size = 20);
+```
+
+```{python}
+#| echo: false
+dm.plotSetup()
+dm.plotShape(note)
+dm.plotShape(A @ note,'r')
+```
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+::::: {.fragment .fade-down .r-fit-text}
+Question Time!   Q8.2
+:::::
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Now let's look at a particular kind of transformation called a __projection__.
+
+Imagine we took any given point and 'dropped' it onto the $x_1$-axis.
+
+::: {.fragment}
+```{python}
+#| echo: false
+A = np.array(
+    [[1,0],
+     [0,0]])
+display(Latex(rf"$A = {ltx_array_fmt(A, '{:d}')}$"))
+ax = dm.plotSetup()
+# dm.plotSquare(square)
+dm.plotSquare(A @ square,'r')
+ax.arrow(1.0,1.0,0,-0.9,head_width=0.15, head_length=0.1, length_includes_head=True)
+ax.arrow(0.0,1.0,0,-0.9,head_width=0.15, head_length=0.1, length_includes_head=True)
+plt.title(r'Projection onto the $x_1$ axis', size  = 20);
+```
+::: 
+
+::: {.fragment}
+What happens to the __shape__ of the point set?
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+dm.plotSetup()
+dm.plotShape(note)
+dm.plotShape(A @ note,'r')
+```
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+A = np.array(
+    [[0,0],
+     [0,1]])
+display(Latex(rf"$A = {ltx_array_fmt(A, '{:d}')}$"))
+ax = dm.plotSetup()
+# dm.plotSquare(square)
+dm.plotSquare(A @ square)
+ax.arrow(1.0,1.0,-0.9,0,head_width=0.15, head_length=0.1, length_includes_head=True)
+ax.arrow(1.0,0.0,-0.9,0,head_width=0.15, head_length=0.1, length_includes_head=True)
+plt.title(r'Projection onto the $x_2$ axis', size = 20);
+```
+::: 
+
+::: {.fragment}
+```{python}
+#| echo: false
+dm.plotSetup()
+dm.plotShape(note)
+dm.plotShape(A @ note,'r')
+```
+:::
+
+## Area is Scaled by the Determinant
+
+::: {.fragment}
+Notice that in some of the transformations above, the "size" of a shape grows or shrinks.
+
+Let's look at how area (or volume) of a shape is affected by a linear transformation.
+
+```{python}
+#| echo: false
+A = np.array(
+    [[0,0],
+     [0,1]])
+display(Latex(rf"$A = {ltx_array_fmt(A, '{:d}')}$"))
+ax = dm.plotSetup()
+# dm.plotSquare(square)
+dm.plotSquare(A @ square)
+ax.arrow(1.0,1.0,-0.9,0,head_width=0.15, head_length=0.1, length_includes_head=True)
+ax.arrow(1.0,0.0,-0.9,0,head_width=0.15, head_length=0.1, length_includes_head=True)
+plt.title(r'Projection onto the $x_2$ axis', size = 20);
+```
+:::
+
+::: {.fragment}
+In this transformation, each unit of area in the blue shape is transformed to a smaller region in the red shape.
+
+So to understand how area changes, it suffices to ask what happens to the unit square (or hypercube):
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+A = np.array([[2, 1],[0.75, 1.5]])
+ax = dm.plotSetup(-1, 4, -1, 4)
+dm.plotSquare(square, 'r')
+dm.plotSquare(A @ square);
+```
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Let's denote the matrix of our linear transformation as:
+
+$$ A = \begin{bmatrix} a & b \\ c & d \end{bmatrix} $$
+
+::: {.fragment}
+Then, here is what happens to the unit square:
+
+```{python}
+#| echo: false
+v1 = np.array([2, 0.75])
+v2 = np.array([1, 1.5])
+A = np.column_stack([v1, v2])
+ax = dm.plotSetup(-1, 4, -1, 4)
+dm.plotSquare(square, 'r')
+dm.plotSquare(A @ square)
+plt.text(1.1, 0.1, '(1, 0)', size = 12)
+plt.text(1.05, 1.05, '(1, 1)', size = 12)
+plt.text(-0.6, 1.2, '(0, 1)', size = 12)
+plt.text(v1[0]+0.2, v1[1]+0.1, '(a, c)', size = 12)
+plt.text((v1+v2)[0]+0.1, (v1+v2)[1]+0.1, '(a+b, c+d)', size = 12)
+plt.text(v2[0]-0.5, v2[1]+0.1, '(b, d)', size = 12);
+```
+:::
+
+::: {.fragment}
+Now, let's determine the area of the blue diamond in terms of $a, b, c$, and $d$.
+:::
+
+::: {.fragment}
+To do that, we'll use this diagram:
+
+```{python}
+#| echo: false
+a = 2
+b = 1
+c = 0.75
+d = 1.5
+v1 = np.array([a, c])
+v2 = np.array([b, d])
+A = np.column_stack([v1, v2])
+ax = dm.plotSetup(-1, 4, -1, 4)
+# red triangles
+dm.plotShape(np.array([[0, 0], [0, d], [b, d]]).T, 'r')
+plt.text(0.2, 1, r'$\frac{1}{2}bd$', size = 12)
+dm.plotShape(np.array([[a, c], [a+b, c+d], [a+b, c]]).T, 'r')
+plt.text(2.5, 1, r'$\frac{1}{2}bd$', size = 12)
+# gray triangles
+dm.plotShape(np.array([[b, d], [b, c+d], [a+b, c+d]]).T, 'k')
+plt.text(1.2, 1.9, r'$\frac{1}{2}ac$', size = 12)
+dm.plotShape(np.array([[0, 0], [a, c], [a, 0]]).T, 'k')
+plt.text(1.2, 0.15, r'$\frac{1}{2}ac$', size = 12)
+# green squares
+dm.plotShape(np.array([[a, 0], [a, c], [a+b, c], [a+b, 0]]).T, 'g')
+plt.text(0.2, 1.9, r'$bc$', size = 12)
+dm.plotShape(np.array([[0, d], [0, c+d], [b, c+d], [b, d]]).T, 'g')
+plt.text(2.5, 0.15, r'$bc$', size = 12)
+#
+dm.plotSquare(A @ square)
+plt.text(v1[0]-0.5, v1[1]+0.05, '(a, c)', size = 12)
+plt.text((v1+v2)[0]+0.1, (v1+v2)[1]+0.1, '(a+b, c+d)', size = 12)
+plt.text(v2[0]+0.1, v2[1]-0.15, '(b, d)', size = 12);
+```
+:::
+
+::: {.fragment}
+Each of the triangles and rectangles has an area we can determine in terms of $a, b, c$ and $d$.
+:::
+
+::: {.fragment}
+The large rectangle has sides $(a+b)$ and $(c+d)$, so its area is:
+
+$$ (a+b)(c+d) = ac + ad + bc + bd. $$
+:::
+
+::: {.fragment}
+From this large rectangle we need to subtract:
+
+* $bd$ (red triangles),
+* $ac$ (gray triangles), and
+* $2bc$ (green rectangles).
+:::
+
+::: {.fragment}
+So the area of the blue diamond is:
+
+$$ (ac + ad + bc + bd) - (bd + ac + 2bc) $$
+
+$$ = ad - bc $$
+:::
+
+::: {.fragment}
+So we conclude that when we use a linear transformation
+
+$$ A = \begin{bmatrix} a & b \\ c & d \end{bmatrix} $$
+
+the __area of a unit square__ (or any shape) __is scaled by a factor of $ad - bc$.__
+:::
+
+::: {.fragment}
+This quantity is a fundamental property of the matrix $A$.
+
+So, we give it a name: it is the __determinant__ of $A$.
+
+We denote it as 
+
+$$\det(A)$$
+:::
+
+::: {.fragment}
+So, for a $2\times 2$ matrix $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$, 
+
+$$\det(A) = ad-bc.$$
+:::
+
+::: {.fragment}
+However, the determinant can be defined for __any__ $n\times n$ (square) matrix.
+
+For a square matrix $A$ larger than $2\times 2$, the determinant tells us how the __volume__ of a unit (hyper)cube is scaled when it is linearly transformed by $A$.
+:::
+
+::: {.fragment}
+We will see how to compute determinants for larger matrices at the end of this lecture.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+There are important cases in which the determinant of a matrix is __zero.__
+
+::: {.fragment}
+When does it happen that $\det(A) = 0$?
+
+Consider when $A$ is the matrix of a projection:
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+A = np.array(
+    [[1,0],
+     [0,0]])
+display(Latex(rf'$A = {int_fmt(A)}$'))
+ax = dm.plotSetup()
+# dm.plotSquare(square)
+dm.plotSquare(A @ square,'r')
+ax.arrow(1.0,1.0,0,-0.9,head_width=0.15, head_length=0.1, length_includes_head=True)
+ax.arrow(0.0,1.0,0,-0.9,head_width=0.15, head_length=0.1, length_includes_head=True)
+plt.title(r'Projection onto the $x_1$ axis', size = 20);
+```
+:::
+
+::: {.fragment}
+The unit square has been collapsed onto the $x$-axis, resulting in a shape with area of zero.
+
+This is confirmed by the determinant, which is 
+
+$$ \det\left(\begin{bmatrix}1 & 0 \\ 0 & 0\end{bmatrix}\right) = (1 \cdot 0) - (0 \cdot 0) = 0.$$
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Determinants of Larger Matrices
+
+So far, we've defined the determinant for a $2\times 2$ matrix: it is the factor by which the matrix scales __area.__
+
+::: {.fragment}
+For a $3\times 3$ matrix $A$, the determinant is the factor by which $A$ scales __volume.__
+
+The unit cube is transformed by $A$ into a slanted box (a _parallelepiped_) whose edges are the columns of $A$.   The volume of that box is given by the determinant of $A$.
+
+In the figure below, $A = \begin{bmatrix}\mathbf{a}_1 & \mathbf{a}_2 & \mathbf{a}_3\end{bmatrix}$; that is, $\mathbf{a}_1$, $\mathbf{a}_2$, and $\mathbf{a}_3$ are the columns of $A$.
+:::
+
+::: {.fragment .ctrd}
+```{python}
+#| echo: false
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+def plot_parallelepiped(ax, A, color):
+    # draw the image of the unit cube under the 3x3 matrix A
+    # the six faces of the unit cube, each as an ordered list of four corners
+    faces = []
+    for axis in range(3):
+        for val in [0, 1]:
+            face = []
+            for s, t in [(0, 0), (1, 0), (1, 1), (0, 1)]:
+                corner = np.zeros(3)
+                corner[axis] = val
+                corner[(axis + 1) % 3] = s
+                corner[(axis + 2) % 3] = t
+                face.append(A @ corner)
+            faces.append(face)
+    ax.add_collection3d(Poly3DCollection(faces, facecolor = color, edgecolor = color,
+                                         alpha = 0.15, linewidth = 1.5))
+
+A = np.array([[1.5,  0.5,  0.25],
+              [0.25, 1.75, 0.5],
+              [0.25, 0.5,  2.0]])
+fig = plt.figure(figsize = (5, 5))
+ax = fig.add_subplot(111, projection = '3d')
+plt.close()
+# the unit cube, and its image under A
+plot_parallelepiped(ax, np.eye(3), 'r')
+plot_parallelepiped(ax, A, 'b')
+# the columns of A are the edges of the transformed cube
+for i in range(3):
+    ax.plot(*[[0, A[k, i]] for k in range(3)], 'b-', linewidth = 3)
+    ax.text(*(1.08 * A[:, i]), rf'$\mathbf{{a}}_{i+1}$', size = 14)
+ax.set_xlim([0, 3]); ax.set_ylim([0, 3]); ax.set_zlim([0, 3])
+ax.set_box_aspect((1, 1, 1))
+ax.set_xlabel('$x_1$', size = 15)
+ax.set_ylabel('$x_2$', size = 15)
+ax.set_zlabel('$x_3$', size = 15)
+ax.set_title(r'The unit cube (red) and its image under $A$ (blue)')
+ax.view_init(azim = 30, elev = 22)
+#
+def anim(frame):
+    ax.view_init(azim = frame, elev = 22)
+#
+# create and display the animation 
+HTML(animation.FuncAnimation(fig, anim,
+                       frames = 30 + 6 * np.arange(60),
+                       fargs = None,
+                       interval = 60,
+                       repeat = False).to_jshtml(default_mode = 'loop'))
+```
+:::
+
+::: {.fragment}
+The same idea holds for any $n \times n$ matrix:  the determinant is the factor by which the matrix scales the volume of the unit hypercube.
+
+Now, how do we actually __compute__ the determinant of a matrix larger than $2\times 2$?
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__Definition.__   Let $A$ be an $n\times n$ matrix, and let $U$ be any echelon form obtained from $A$ by row replacements and row interchanges (no row scalings), and let $r$ be the number of such row interchanges.
+
+::: {.fragment}
+Then the __determinant__ of $A$, written as $\det A$, is $(-1)^r$ times the product of the diagonal entries $u_{11},\dots,u_{nn}$ in $U$.
+:::
+
+::: {.fragment}
+If $A$ has $n$ pivots (a pivot in every row and column), then $u_{11},\dots,u_{nn}$ are all _pivots_.  
+:::
+
+::: {.fragment}
+If $A$ has fewer than $n$ pivots, then at least one diagonal entry is zero, and so the product $u_{11} \dots u_{nn}$ is zero.
+:::
+
+::: {.fragment}
+In other words:
+
+$$\det\ A = \left\{\begin{array}{ll}(-1)^r\cdot\left(\text{product of pivots in $U$}\right),&\text{when $A$ has $n$ pivots}\\
+0,&\text{otherwise}\end{array}\right.$$
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__Example.__  Compute $\det A$ for $A = \begin{bmatrix}1&5&0\\2&4&-1\\0&-2&0\end{bmatrix}.$
+
+::: {.fragment}
+__Solution.__  The following row reduction uses __one__ row interchange:
+
+$$A \sim \begin{bmatrix}1&5&0\\0&-6&-1\\0&-2&0\end{bmatrix} \sim \begin{bmatrix}1&5&0\\0&-2&0\\0&-6&-1\end{bmatrix} \sim \begin{bmatrix}1&5&0\\0&-2&0\\0&0&-1\end{bmatrix}.$$
+:::
+
+::: {.fragment}
+So $\det A$ equals $(-1)^1(1)(-2)(-1) = (-2).$  
+:::
+
+::: {.fragment}
+The remarkable thing is that __any other__ way of computing the echelon form gives the same determinant.  For example,  this row reduction does not use a row interchange:
+
+$$A \sim \begin{bmatrix}1&5&0\\0&-6&-1\\0&-2&0\end{bmatrix} \sim \begin{bmatrix}1&5&0\\0&-6&-1\\0&0&1/3\end{bmatrix}.$$
+:::
+
+::: {.fragment}
+Using this echelon form to compute the determinant yields $(-1)^0(1)(-6)(1/3) = -2,$ the same as before.
+:::
+
+::: {.fragment}
+Notice that this determinant is negative.  The transformation scales volume by a factor of 2; the negative sign tells us that it also "flips" space, the way a reflection does.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+::::: {.fragment .fade-down .r-fit-text}
+Question Time!   Q8.3
+:::::
+:::
+
+## Composing Linear Transformations
+
+Let's recall the linear transformation we called __reflection through the origin.__
+
+::: {.fragment}
+Here is a picture of what this transformation does to a shape:
+
+```{python}
+#| echo: false
+A = np.array(
+    [[-1, 0],
+     [ 0,-1]])
+dm.plotSetup()
+dm.plotShape(note)
+dm.plotShape(A @ note,'r')
+plt.annotate("",
+            xy=(-0.75, -0.75), xycoords='data',
+            xytext=(0.75, 0.75), textcoords='data',
+            size=20, va="center", ha="center",
+            arrowprops=dict(arrowstyle="simple",
+                            connectionstyle="arc3,rad=0.3"),
+            );
+```
+:::
+
+::: {.fragment}
+We determined that the matrix $C = \left[\begin{array}{rr}-1&0\\0&-1\end{array}\right]$ implements this linear transformation.  
+:::
+
+::: {.fragment}
+But notice that we could have accomplished this another way:
+
+* First reflect through the $x_1$ axis 
+* Then reflect through the $x_2$ axis
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+A = np.array(
+    [[ 1, 0],
+     [ 0,-1]])
+B = np.array(
+    [[-1, 0],
+     [ 0, 1]])
+dm.plotSetup()
+dm.plotShape(note)
+dm.plotShape(A @ note,'g')
+dm.plotShape(B @ (A @ note),'r')
+plt.annotate("",
+            xy=(0.75, -0.65), xycoords='data',
+            xytext=(0.75, 0.75), textcoords='data',
+            size=20, va="center", ha="center",
+            arrowprops=dict(arrowstyle="simple",
+                            connectionstyle="arc3,rad=0.3"),
+            );
+plt.annotate("",
+            xy=(-0.75, -0.75), xycoords='data',
+            xytext=(0.75, -0.85), textcoords='data',
+            size=20, va="center", ha="center",
+            arrowprops=dict(arrowstyle="simple",
+                            connectionstyle="arc3,rad=0.3"),
+            );
+```
+:::
+
+::: {.fragment}
+As we saw, to reflect a point through the $x_1$ axis, we multiply it by matrix $A = \left[\begin{array}{rr}1&0\\0&-1\end{array}\right]$.
+
+Likewise, to reflect a point through the $x_2$ axis, we multiply it by matrix $B = \left[\begin{array}{rr}-1&0\\0&1\end{array}\right]$.
+:::
+
+::: {.fragment}
+So, another way to reflect point ${\bf u}$ through the origin would be:
+
+* ${\bf v} = A{\bf u}$
+* Followed by ${\bf w} = B{\bf v}.$
+:::
+
+::: {.fragment}
+In other words, ${\bf w} = B(A{\bf u}).$
+:::
+
+::: {.fragment}
+What we are doing here is called __composing__ transformations.
+
+In a composition of transformations, we take the output of one transformation as input for another transformation.
+:::
+
+::: {.fragment}
+Now, here is the key point:
+
+<font color=blue>It is clear that $B(A{\bf x})$ and $C{\bf x}$ are the __same__ linear transformation.</font>  
+
+So, using $C$ we can go directly to the solution using one multiplication, rather than having to multiply twice (once for $A$ and once for $B$).
+:::
+
+::: {.fragment}
+This idea, that two linear transformations performed one after the other amount to a single linear transformation, turns out to be very important.   We will explore it in the next lecture.
+:::
+
+::: {.content-hidden when-profile="slides"}
+
+### Further Reading
+
+[Existence and Uniqueness: onto and one-to-one mappings.  This is optional material; not required.](Optional-OntoOneToOne.qmd)
+
+:::

@@ -1,0 +1,136 @@
+---
+jupyter: python3
+---
+```{python}
+#| echo: false
+import numpy as np
+```
+<!--
+This comment somehow suppresses the title page
+-->
+## Least Squares with a Redundant Model
+
+::: {.callout-note appearance="simple"}
+This page is __not required material.__  It is a further illustration of the [pseudoinverse](L26ApplicationsOfSVD.qmd#the-pseudoinverse), which was introduced in the lecture on using the SVD.
+:::
+
+In the lecture we saw that the pseudoinverse $A^+ = V\Sigma^{-1}U^T$ gives a least-squares solution of $A\mathbf{x} = \mathbf{b}$ even when the columns of $A$ are dependent, and that the solution it gives is the shortest of all the least-squares solutions.
+
+Here is a situation in which dependent columns arise quite naturally.
+
+::: {.fragment}
+Suppose we measure some quantity for six items, which come from two groups.   The measurements are:
+
+* Group 1: &nbsp; 1, 2, 3
+* Group 2: &nbsp; 6, 7, 8
+:::
+
+::: {.fragment}
+A natural way to model data like this is to say that each measurement is made up of an overall __baseline__ value, plus an __effect__ that depends on which group the item is in:
+
+$$\text{measurement} \approx x_0 + x_1\cdot[\text{item is in group 1}] + x_2\cdot[\text{item is in group 2}]$$
+:::
+
+::: {.fragment}
+Writing one equation for each measurement gives us the system $A\mathbf{x} = \mathbf{b}$:
+
+$$\begin{bmatrix}1&1&0\\1&1&0\\1&1&0\\1&0&1\\1&0&1\\1&0&1\end{bmatrix}\begin{bmatrix}x_0\\x_1\\x_2\end{bmatrix} = \begin{bmatrix}1\\2\\3\\6\\7\\8\end{bmatrix}$$
+:::
+
+::: {.fragment}
+This is a sensible model, but notice that the first column of $A$ is the sum of the other two.  
+
+So the columns of $A$ are dependent, and $A^TA$ is not invertible:
+
+```{python}
+A = np.array([[1, 1, 0],
+              [1, 1, 0],
+              [1, 1, 0],
+              [1, 0, 1],
+              [1, 0, 1],
+              [1, 0, 1]])
+b = np.array([1, 2, 3, 6, 7, 8])
+print(np.linalg.matrix_rank(A.T @ A))
+```
+:::
+
+::: {.fragment}
+$A^TA$ is $3\times 3$ but only has rank 2.   The normal equations do not have a unique solution.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+So let's use the pseudoinverse.  First we compute the SVD:
+
+```{python}
+U, sigma, VT = np.linalg.svd(A, full_matrices = False)
+print(np.round(sigma, 4))
+```
+
+::: {.fragment}
+There are only two nonzero singular values, confirming that $A$ has rank 2.   
+
+So the __reduced__ SVD uses just the first two columns of $U$, the first two singular values, and the first two rows of $V^T$.
+:::
+
+::: {.fragment}
+Now we construct the pseudoinverse $A^+ = V\Sigma^{-1}U^T$:
+
+```{python}
+r = 2
+A_plus = VT[:r].T @ np.diag(1 / sigma[:r]) @ U[:, :r].T
+```
+:::
+
+::: {.fragment}
+And we compute the least-squares solution $\mathbf{\hat{x}} = A^+\mathbf{b}$:
+
+```{python}
+x_hat = A_plus @ b
+print(np.round(x_hat, 4))
+```
+:::
+
+::: {.fragment}
+What does the model predict using this solution?
+
+```{python}
+print(np.round(A @ x_hat, 4))
+```
+
+It predicts 2 for every item in group 1, and 7 for every item in group 2.   Those are the averages of the two groups, which is exactly what we should expect from a least-squares fit.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+So the pseudoinverse has given us the solution: baseline $x_0 = 3$, with group effects $x_1 = -1$ and $x_2 = 4$.
+
+::: {.fragment}
+But it is important to understand that this is only one of infinitely many least-squares solutions.   
+
+The null space of $A$ consists of the multiples of $(1, -1, -1)$.  So, for example, these are also least-squares solutions:
+
+$$\begin{bmatrix}3\\-1\\4\end{bmatrix} - 3\begin{bmatrix}1\\-1\\-1\end{bmatrix} = \begin{bmatrix}0\\2\\7\end{bmatrix}\;\;\;\;\;\text{and}\;\;\;\;\;\begin{bmatrix}3\\-1\\4\end{bmatrix} - \begin{bmatrix}1\\-1\\-1\end{bmatrix} = \begin{bmatrix}2\\0\\5\end{bmatrix}.$$
+:::
+
+::: {.fragment}
+Each of these has a reasonable interpretation.   The first says "there is no baseline; group 1 is at 2 and group 2 is at 7."  The second says "the baseline is group 1's level, and group 2 is 5 higher."
+
+All of them make exactly the same predictions.   The data cannot tell them apart.
+:::
+
+::: {.fragment}
+Out of all of these, the pseudoinverse chooses the one with the smallest norm (this was Fact 3 in the lecture).
+:::
+
+::: {.fragment}
+In practice, we don't need to construct the pseudoinverse ourselves.  It is provided by `numpy`:
+
+```{python}
+print(np.round(np.linalg.pinv(A) @ b, 4))
+```
+:::

@@ -1,0 +1,978 @@
+---
+jupyter: python3
+---
+```{python}
+#| echo: false
+qr_setting = None
+#
+import numpy as np
+import matplotlib as mp
+import pandas as pd
+import matplotlib.pyplot as plt
+import laUtilities as ut
+import slideUtilities as sl
+import demoUtilities as dm
+import pandas as pd
+from matplotlib import animation
+from IPython.display import HTML
+from IPython.display import Latex
+
+# the shape used in the examples in this lecture
+note = dm.mnote()
+```
+<!--
+This comment somehow suppresses the title page
+-->
+## Matrix Algebra
+
+::: {.content-visible when-profile="slides"}
+![](images/Arthur_Cayley.jpg){width=250}
+:::
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+Many parts of this page are based on _Linear Algebra and its
+Applications,_ by David C. Lay
+:::
+::::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Today we will talk about multiplying matrices:
+
+* How do you multiply matrices?
+* What does the product of two matrices mean?
+* What algebraic rules apply to matrix multiplication?
+* What is the computational cost of matrix multiplication?
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+![](images/Arthur_Cayley.jpg){width=250}
+
+Early in his life, Arthur Cayley practiced law to support his passion for mathematics. During his time as a practicing lawyer, he published over 200 papers on mathematics. Finally at the age of 42 he got a position at Cambridge University and took a big pay cut so he could become a full-time mathematician. He said he never regretted the choice. Cayley often said, “I love my subject.”
+
+In 1855-1857 Cayley formed the theory of matrices, and came up with a way to multiply matrices. As we’ll see, it is not the most obvious thing to do, but it was quickly realized that it was the “right” way. Cayley came about this idea by first thinking about linear transformations, and how to compose linear transformations. So that’s where we’ll start.
+
+## Composing Linear Transformations
+
+In the last lecture we looked at the linear transformation called __reflection through the origin,__ which is implemented by the matrix $C = \left[\begin{array}{rr}-1&0\\0&-1\end{array}\right]$.
+
+::: {.fragment}
+We saw that we could accomplish the same thing in two steps:
+
+* first reflect through the $x_1$ axis, using $A = \left[\begin{array}{rr}1&0\\0&-1\end{array}\right]$,
+* then reflect through the $x_2$ axis, using $B = \left[\begin{array}{rr}-1&0\\0&1\end{array}\right]$.
+:::
+
+::: {.fragment}
+This is called __composing__ transformations:  we take the output of one transformation as the input for another.
+
+And we observed that $B(A{\bf x})$ and $C{\bf x}$ are the __same__ linear transformation.   So, using $C$, we can go directly to the result using one multiplication, rather than having to multiply twice.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+So a natural question is: given $A$ and $B$, could we find $C$ directly?
+
+In other words, for any $A$ and $B$, could we find $C$ such that:
+
+$$ A(B{\bf x}) = C{\bf x}? $$
+
+::: {.fragment}
+Let's determine how to find $C$ given $A$ and $B.$
+:::
+
+::: {.fragment}
+If $A$ is $m \times n$, $B$ is $n \times p$, and ${\bf x} \in \mathbb{R}^p,$ denote the columns of $B$ by ${\bf b_1},\dots,{\bf b_p},$ and the entries in ${\bf x}$ by $x_1, \dots, x_p.$
+:::
+
+::: {.fragment}
+Then:
+
+$$ B{\bf x} = x_1{\bf b_1} + \dots + x_p {\bf b_p}. $$
+:::
+
+::: {.fragment}
+and:
+
+$$A(B{\bf x}) = A(x_1{\bf b_1} + \dots + x_p {\bf b_p})$$
+:::
+
+::: {.fragment}
+Since matrix-vector multiplication is a linear transformation:
+
+$$ = x_1A{\bf b_1} + \dots + x_pA{\bf b_p}. $$
+:::
+
+::: {.fragment}
+So the vector $A(B{\bf x})$ is a linear combination of the vectors $A{\bf b_1}, \dots, A{\bf b_p},$ using the entries in ${\bf x}$ as weights.
+:::
+
+::: {.fragment}
+A linear combination of vectors is the same as a matrix-vector multiplication.   In matrix terms, this linear combination is written:
+
+$$ A(B{\bf x}) = [A{\bf b_1} \; \dots \; A{\bf b_p}] {\bf x}.$$
+:::
+
+::: {.fragment}
+So this matrix <font color=blue>$[A{\bf b_1} \; \dots \; A{\bf b_p}]$</font> is what we are looking for!
+:::
+
+## Matrix Multiplication
+
+::: {.fragment}
+__Definition.__  If $A$ is an $m \times n$ matrix and $B$ is $n \times p$ matrix with columns ${\bf b_1},\dots,{\bf b_p},$ then the product $AB$ is defined as the $m \times p$ matrix whose columns are $A{\bf b_1}, \dots, A{\bf b_p}.$  That is,
+
+$$ AB = A[{\bf b_1} \; \dots \; {\bf b_p}] = [A{\bf b_1} \; \dots \; A{\bf b_p}]. $$
+:::
+
+::: {.fragment}
+This definition means that for any $A$ and $B$ for which $AB$ is defined, then if $C$ = $AB$,
+
+$$ C{\bf x} = A(B{\bf x}). $$
+:::
+
+::: {.fragment}
+That is: <font color=blue>_multiplication of matrices_ </font> corresponds to <font color=blue>_composition of linear transformations._ </font>
+:::
+
+::: {.fragment}
+Note that when $C = AB$, $C{\bf x}$ is a vector _in the span of the columns of_ $A.$
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__Example.__  Compute $AB$ where $A = \left[\begin{array}{rr}2&3\\1&-5\end{array}\right]$ and $B = \left[\begin{array}{rrr}4&3&6\\1&-2&3\end{array}\right].$
+
+
+::: {.fragment}
+__Solution.__ Write $B = \left[{\bf b_1}\;{\bf b_2}\;{\bf b_3}\right],$ and compute:
+
+$$ A{\bf b_1} = \left[\begin{array}{rr}2&3\\1&-5\end{array}\right]\left[\begin{array}{r}4\\1\end{array}\right],\;\;\;
+A{\bf b_2} = \left[\begin{array}{rr}2&3\\1&-5\end{array}\right]\left[\begin{array}{r}3\\-2\end{array}\right],\;\;\;
+A{\bf b_3} = \left[\begin{array}{rr}2&3\\1&-5\end{array}\right]\left[\begin{array}{r}6\\3\end{array}\right],$$
+:::
+
+::: {.fragment}
+$$ = \left[\begin{array}{r}11\\-1\end{array}\right]\;\;\;\left[\begin{array}{r}0\\13\end{array}\right]\;\;\;\left[\begin{array}{r}21\\-9\end{array}\right].$$
+:::
+
+::: {.fragment}
+So:
+
+$$ AB = \left[A{\bf b_1}\;A{\bf b_2}\;A{\bf b_3}\right] = \left[\begin{array}{rrr}11&0&21\\-1&13&-9\end{array}\right].$$
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__Example.__ Verify that reflection through the $x_1$ axis followed by reflection through the $x_2$ axis is the same as reflection through the origin.
+
+::: {.fragment}
+$$\left[\begin{array}{rr}-1&0\\0&1\end{array}\right]\left[\begin{array}{rr}1&0\\0&-1\end{array}\right] = \left[\begin{array}{rr}~&~\\~&~\end{array}\right].$$
+:::
+
+::: {.fragment}
+$$\left[\begin{array}{rr}-1&0\\0&1\end{array}\right]\left[\begin{array}{rr}1&0\\0&-1\end{array}\right] = \left[\begin{array}{rr}-1&0\\0&-1\end{array}\right].$$
+:::
+
+::: {.fragment}
+Note that this is a valid proof because __every linear transformation of vectors is defined by its standard matrix.__
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__Example.__  If $A$ is a $3 \times 5$ matrix, and $B$ is a $5 \times 2$ matrix, what are the sizes of $AB$ and $BA$, if they are defined?
+
+::: {.fragment}
+$$\begin{array}{cccc}A&B&=&AB\\
+3\times 5&5 \times 2&& 3 \times 2\\
+\left[\begin{array}{rrrrr}*&*&*&*&*\\ *&*&*&*&*\\ *&*&*&*&*\end{array}\right] & 
+\left[\begin{array}{rr}*&*\\ *&*\\ *&*\\ *&*\\ *&*\end{array}\right] & 
+= &
+\left[\begin{array}{rr}*&*\\ *&*\\ *&*\end{array}\right]
+\end{array}$$
+:::
+
+::: {.fragment}
+What about $BA$?
+:::
+
+::: {.fragment}
+It is <font color=blue>not defined, </font> because the number of columns of $B$ does not match the number of rows of $A$.
+:::
+
+::: {.fragment}
+__Facts.__
+
+If $A$ is $m\times n$, and $B$ is $p \times q$, then $AB$ is defined if and only if $n = p$.   If $AB$ is defined, then it is $m \times q$.
+
+$$\begin{array}{cccc}A&B&=&AB\\
+3\times \fbox{5}&\fbox{5} \times 2&& 3 \times 2\\
+\end{array}$$
+:::
+
+## The Inner Product View of Matrix Multiplication
+
+Recall that the inner product of two vectors ${\bf u}$ and ${\bf v}$ is $\sum_k u_k v_k.$   
+
+Also recall that one way to define the matrix vector product is $(A{\bf x})_i =$ inner product of ${\bf x}$ and row $i$ of $A$.
+
+::: {.fragment}
+This immediately shows another way to think of matrix multiplication:
+
+$(AB)_{ij} =$ inner product of row $i$ of $A$ and column $j$ of $B$
+
+$(AB)_{ij} = \sum_k A_{ik}B_{kj}.$
+:::
+
+::: {.fragment}
+__Example.__ Start with the same matrices as the last example, $A = \left[\begin{array}{rr}2&3\\1&-5\end{array}\right]$ and $B = \left[\begin{array}{rrr}4&3&6\\1&-2&3\end{array}\right].$  Compute the entry in row 1 and column 3 of $C$.
+:::
+
+::: {.fragment}
+$$AB = \left[\begin{array}{rr}\fbox{2} & \fbox{3}\\1&-5\end{array}\right]
+\left[\begin{array}{rrr}4&3&\fbox{6}\\1&-2&\fbox{3}\end{array}\right] = 
+\left[\begin{array}{rrc}*&*&2(6)+3(3)\\ *&*&*\end{array}\right] = 
+\left[\begin{array}{rrr}*&*&21\\ *&*&*\end{array}\right].$$
+
+This agrees with the result of the last example, and we could reproduce the whole solution by repeating this for each element of the result matrix.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+::::: {.fragment .fade-down .r-fit-text}
+Question Time!   Q9.1
+:::::
+:::
+
+## Matrix Algebra
+
+We've defined multiplication of two matrices.   What about addition of two matrices?
+
+::: {.fragment}
+This is straightfoward: if $A$ and $B$ are the same shape, we get $A + B$ by adding the corresponding elements.  (Just like adding vectors.)
+
+That is, 
+
+$$(A + B)_{ij} = A_{ij} + B_{ij}.$$
+
+If $A$ and $B$ are not the same shape, $A + B$ is undefined.
+:::
+
+::: {.fragment}
+Furthermore, we define scalar-matrix multiplication just as for vectors:
+
+$$ (rA)_{ij} = r(A_{ij}).$$
+:::
+
+::: {.fragment}
+So, just as we did for vectors, we can show that the standard properties of addition apply, and that scalar multiplication distributes over addition:
+
+1. $A +  B = B + A$
+2. $(A + B) + C = A + (B + C)$
+3. $A + 0 = A$
+4. $r(A + B) = rA + rB$
+5. $(r + s)A = rA + sA$
+6. $r(sA) = (rs)A$
+:::
+
+::: {.fragment}
+Furthermore, we find that <font color=blue>__some__ </font> (but not all!) of the familiar properties of multiplication apply to matrix multiplication (assume that all sums and products are defined):
+
+1. $A(BC) = (AB)C$  
+    * multiplication of matrices is associative
+2. $A(B+C) = AB + AC$ 
+    * multiplication on the left distributes over addition
+3. $(B+C)A = BA + CA$ 
+    * multiplication on the right distributes over addition
+4. $r(AB) = (rA)B = A(rB)$ 
+    * for any scalar $r$
+5. $I A = A = AI$ 
+:::
+
+::: {.fragment}
+Note that property 1 means that we can write $ABC$ without bothering about parentheses. 
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__Now, here is where things get different!__
+
+::: {.fragment}
+* In general, $AB$ is __not__ equal to $BA$.  Multiplication is <font color="blue"><B>not commutative!</B></font>
+
+    * Consider $A = \left[\begin{array}{rr}1 & 1\\1&1\end{array}\right]$ and $B = \left[\begin{array}{rr}1 & 1\\1&2\end{array}\right].$
+    * We will look more closely at this fact in a moment.
+:::
+
+::: {.fragment}
+* In fact, even if $AB$ is defined, $BA$ may not be defined.  
+:::
+
+::: {.fragment}
+* On the other hand, sometimes $A$ and $B$ __do__ commute.
+    * Consider $A$ and $B$ as the reflections through the $x_1$ and $x_2$ axis. Then $AB$ and $BA$ both implement reflection through the origin (i.e., the same transformation.) So in this case $AB = BA$.
+:::
+
+::: {.fragment}
+* You cannot, in general, cancel out matrices in a multiplication.   That is, <font color=blue>if $AC = AB$, it does not follow that $C = B$.  </font>
+    * Consider the case where $A$ is the projection onto one of the axes.
+:::
+
+::: {.fragment}
+* If $AB$ is the zero matrix, you cannot in general conclude that either $A$ or $B$ must be a zero matrix.
+    * Consider $A = \left[\begin{array}{rr}1 & 0\\0&0\end{array}\right]$ and $B = \left[\begin{array}{rr}0 & 0\\0&1\end{array}\right].$
+:::
+
+::: {.fragment}
+__Study and remember these rules.  You will use them!__
+:::
+
+## Matrix Multiplication is Not Commutative
+
+Of all these rules, the one that is most unlike ordinary arithmetic is that, in general, $AB \neq BA$.
+
+Let's take some time to understand it.
+
+::: {.fragment}
+First, let's simply check the example above.  If $A = \left[\begin{array}{rr}1 & 1\\1&1\end{array}\right]$ and $B = \left[\begin{array}{rr}1 & 1\\1&2\end{array}\right]$, then
+
+$$AB = \left[\begin{array}{rr}2 & 3\\2&3\end{array}\right]\;\;\;\;\text{but}\;\;\;\;BA = \left[\begin{array}{rr}2 & 2\\3&3\end{array}\right].$$
+:::
+
+::: {.fragment}
+So the two products really are different.   But __why__ should this be?
+:::
+
+::: {.fragment}
+The answer comes from remembering what matrix multiplication __means.__
+
+We defined $AB$ as the matrix that implements the __composition__ of two linear transformations: 
+
+$$(AB)\mathbf{x} = A(B\mathbf{x}).$$
+:::
+
+::: {.fragment}
+So $AB$ means "first apply $B$, then apply $A$",
+
+while $BA$ means "first apply $A$, then apply $B$."
+:::
+
+::: {.fragment}
+And when we do two things one after the other, the order usually matters!
+
+Putting on your socks and then your shoes is not the same as putting on your shoes and then your socks.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Non-Commutativity in $\mathbb{R}^2$
+
+Let's see this geometrically.   Here are two linear transformations of $\mathbb{R}^2$:
+
+* $R = \left[\begin{array}{rr}0 & -1\\1&0\end{array}\right]$ __rotates__ counterclockwise by 90°, and
+* $S = \left[\begin{array}{rr}2 & 0\\0&1\end{array}\right]$ __stretches__ horizontally by a factor of 2.
+
+::: {.fragment}
+Let's apply both of them to our note shape, in each of the two possible orders.
+
+In each figure, we start with the blue shape, apply the first transformation to get the green shape, and then apply the second transformation to get the red shape.  The arrows show the order of the steps.
+:::
+
+::: {.fragment}
+```{python}
+#| echo: false
+#| layout-ncol: 2
+R = np.array(
+    [[0, -1],
+     [1,  0]])
+S = np.array(
+    [[2, 0],
+     [0, 1]])
+
+def step_arrow(start, end, rad):
+    # curved arrow showing one step (the application of one transformation)
+    plt.annotate("", xy = end, xycoords = 'data', xytext = start, textcoords = 'data',
+                 size = 20, va = "center", ha = "center",
+                 arrowprops = dict(arrowstyle = "simple", 
+                                   connectionstyle = f"arc3,rad={rad}"))
+
+# each figure: (first transformation, second transformation, title, 
+#               arrow for the first step, arrow for the second step)
+figs = [(S, R, r'Stretch, then rotate:  $RS$', 
+            [(0.9, 0.15), (2.5, 0.15), 0.5], [(2.7, 2.1), (-0.3, 3.1), 0.3]),
+        (R, S, r'Rotate, then stretch:  $SR$', 
+            [(1.0, 2.15), (-1.1, 1.85), 0.4], [(-1.2, 0.15), (-2.9, 0.15), -0.5])]
+for first, second, title, arrow1, arrow2 in figs:
+    ax = dm.plotSetup(-4.5, 4.5, -2, 4.5, size = (5, 4))
+    dm.plotShape(note)
+    dm.plotShape(first @ note, 'g')
+    dm.plotShape(second @ (first @ note), 'r')
+    step_arrow(*arrow1)
+    step_arrow(*arrow2)
+    plt.title(title, size = 16)
+```
+:::
+
+::: {.fragment}
+The two red shapes are different.
+
+On the left, the note was stretched while it was upright, so the stretch made it __fatter.__   On the right, the note had already been turned on its side when it was stretched, so the stretch made it __longer.__
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+The matrices tell the same story:
+
+$$RS = \left[\begin{array}{rr}0 & -1\\1&0\end{array}\right]\left[\begin{array}{rr}2 & 0\\0&1\end{array}\right] = \left[\begin{array}{rr}0 & -1\\2&0\end{array}\right]$$
+
+::: {.fragment}
+$$SR = \left[\begin{array}{rr}2 & 0\\0&1\end{array}\right]\left[\begin{array}{rr}0 & -1\\1&0\end{array}\right] = \left[\begin{array}{rr}0 & -2\\1&0\end{array}\right]$$
+:::
+
+::: {.fragment}
+So $RS \neq SR$.
+
+Notice the order in which we write things: "stretch, then rotate" is $RS$, because the transformation that is applied __first__ is written on the __right__ (next to $\mathbf{x}$).
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Non-Commutativity in $\mathbb{R}^3$
+
+Here is an experiment you can do right now with a book (or your phone).
+
+::: {.fragment}
+Hold the book flat in front of you, and rotate it twice, by 90° each time:
+
+* once around the $x_1$ axis, and
+* once around the $x_3$ axis.
+:::
+
+::: {.fragment}
+Now go back to the starting position, and do the same two rotations __in the opposite order.__
+
+Does the book end up in the same position?
+:::
+
+::: {.fragment .ctrd}
+```{python}
+#| echo: false
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+def rot(axis, theta):
+    # the matrix that rotates by angle theta around a coordinate axis (0, 1, or 2)
+    c, s = np.cos(theta), np.sin(theta)
+    i, j = (axis + 1) % 3, (axis + 2) % 3
+    M = np.eye(3)
+    M[i, i], M[i, j], M[j, i], M[j, j] = c, -s, s, c
+    return M
+
+# a box shaped like a book, centered on the origin; each face has its own color
+dims = np.array([1.0, 1.5, 0.3])
+face_colors = ['tab:red', 'tab:orange', 'tab:blue', 'tab:cyan', 'tab:green', 'gold']
+
+def book_faces(M):
+    # the six faces of the book after it has been transformed by the matrix M
+    faces = []
+    for axis in range(3):
+        for val in [-1, 1]:
+            face = []
+            for s, t in [(-1, -1), (1, -1), (1, 1), (-1, 1)]:
+                corner = np.zeros(3)
+                corner[axis] = val
+                corner[(axis + 1) % 3] = s
+                corner[(axis + 2) % 3] = t
+                face.append(M @ (corner * dims))
+            faces.append(face)
+    return faces
+
+fig = plt.figure(figsize = (9, 4.5))
+plt.close()
+# each panel: (axis of first rotation, axis of second rotation)
+orders = [(0, 2), (2, 0)]
+names = ['$x_1$', '$x_2$', '$x_3$']
+azim, elev = 25, 20
+# unit vector pointing from the scene toward the viewer
+view_dir = np.array([np.cos(np.radians(elev)) * np.cos(np.radians(azim)),
+                     np.cos(np.radians(elev)) * np.sin(np.radians(azim)),
+                     np.sin(np.radians(elev))])
+# sample points along each coordinate axis
+n_pts = 400
+axis_pts = []
+for a in range(3):
+    pts = np.zeros((n_pts, 3))
+    pts[:, a] = np.linspace(-2, 2, n_pts)
+    axis_pts.append(pts)
+
+def hidden_by_book(pts, M):
+    # True for each point that the viewer cannot see because the book 
+    # (transformed by M) is in the way.  A point is hidden if a ray from the 
+    # point toward the viewer passes through the book.
+    # Work in the book's own coordinates, where it is an axis-aligned box.
+    p = pts @ M
+    d = view_dir @ M
+    with np.errstate(divide = 'ignore', invalid = 'ignore'):
+        t1 = (-dims - p) / d
+        t2 = ( dims - p) / d
+    t_enter = np.nanmax(np.minimum(t1, t2), axis = 1)
+    t_exit = np.nanmin(np.maximum(t1, t2), axis = 1)
+    return (t_exit > 1e-9) & (t_enter <= t_exit)
+
+books = []
+axis_lines = []
+for k, (first, second) in enumerate(orders):
+    ax = fig.add_subplot(1, 2, k + 1, projection = '3d')
+    ax.set_proj_type('ortho')
+    # draw in the order we specify, so that the axes are drawn over the book
+    ax.computed_zorder = False
+    panel_lines = []
+    for a in range(3):
+        # each axis is drawn in two parts: the part that is in view (solid)
+        # and the part that is behind or inside the book (dotted)
+        seen, = ax.plot([], [], [], 'k-', linewidth = 1.2, zorder = 10)
+        unseen, = ax.plot([], [], [], ':', color = 'k', linewidth = 1.2, zorder = 10)
+        panel_lines.append((seen, unseen))
+        ax.text(*(1.15 * axis_pts[a][-1]), names[a], size = 12, zorder = 10)
+    axis_lines.append(panel_lines)
+    book = Poly3DCollection(book_faces(np.eye(3)), facecolors = face_colors,
+                            edgecolor = 'k', linewidth = 0.8, zorder = 1)
+    ax.add_collection3d(book)
+    books.append(book)
+    ax.set_xlim([-1.6, 1.6]); ax.set_ylim([-1.6, 1.6]); ax.set_zlim([-1.6, 1.6])
+    ax.set_box_aspect((1, 1, 1))
+    ax.set_axis_off()
+    ax.view_init(azim = azim, elev = elev)
+    ax.set_title(f'First rotate about {names[first]},\nthen about {names[second]}', size = 13)
+fig.subplots_adjust(left = 0, right = 1, bottom = 0, top = 0.85, wspace = 0)
+
+# number of frames to pause, and number of frames for each 90 degree turn
+n_hold, n_turn = 8, 18
+def anim(frame):
+    # fraction of the first and of the second rotation completed at this frame
+    t1 = np.clip((frame - n_hold) / n_turn, 0, 1)
+    t2 = np.clip((frame - 2 * n_hold - n_turn) / n_turn, 0, 1)
+    for book, panel_lines, (first, second) in zip(books, axis_lines, orders):
+        M = rot(second, t2 * np.pi / 2) @ rot(first, t1 * np.pi / 2)
+        book.set_verts(book_faces(M))
+        for pts, (seen, unseen) in zip(axis_pts, panel_lines):
+            hidden = hidden_by_book(pts, M)
+            seen_pts = np.where(hidden[:, None], np.nan, pts)
+            unseen_pts = np.where(hidden[:, None], pts, np.nan)
+            seen.set_data_3d(*seen_pts.T)
+            unseen.set_data_3d(*unseen_pts.T)
+anim(0)
+#
+# create and display the animation 
+HTML(animation.FuncAnimation(fig, anim,
+                       frames = np.arange(2 * n_turn + 4 * n_hold),
+                       fargs = None,
+                       interval = 80,
+                       repeat = False).to_jshtml(default_mode = 'loop'))
+```
+:::
+
+::: {.fragment}
+It does not!   The two books start in the same position, and each one is given the same two rotations, but they finish in different positions.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Once again, the matrices tell the same story.  
+
+The matrices that rotate by 90° around the $x_1$ axis and around the $x_3$ axis are:
+
+$$R_1 = \left[\begin{array}{rrr}1&0&0\\0&0&-1\\0&1&0\end{array}\right]\;\;\;\;\text{and}\;\;\;\;R_3 = \left[\begin{array}{rrr}0&-1&0\\1&0&0\\0&0&1\end{array}\right].$$
+
+::: {.fragment}
+Rotating first around $x_1$ and then around $x_3$ (the left-hand book) is
+
+$$R_3R_1 = \left[\begin{array}{rrr}0&0&1\\1&0&0\\0&1&0\end{array}\right]$$
+:::
+
+::: {.fragment}
+while rotating first around $x_3$ and then around $x_1$ (the right-hand book) is
+
+$$R_1R_3 = \left[\begin{array}{rrr}0&-1&0\\0&0&-1\\1&0&0\end{array}\right].$$
+:::
+
+::: {.fragment}
+So $R_3R_1 \neq R_1R_3$:  rotations in three dimensions do __not__ commute.
+
+This fact matters a great deal in practice, for example in computer graphics, robotics, and aircraft and spacecraft navigation, where the order in which rotations are applied must be carefully specified.
+:::
+
+::: {.fragment}
+The lesson:  __whenever you multiply matrices, pay attention to the order.__
+:::
+
+## Powers of a Matrix
+
+Equipped now with matrix-matrix multiplication, we can define the powers of a matrix in a straightforward way.  For an integer $k > 0$:
+
+$$ A^k = \overbrace{A\cdots A}^k.$$
+
+Obviously, $A$ must be a square matrix for $A^k$ to be defined.
+
+::: {.fragment}
+What should $A^0$ be?
+
+$A^0{\bf x}$ should be the result of multiplying ${\bf x}$ with $A$ zero times.   So we define $A^0 = I$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+::::: {.fragment .fade-down .r-fit-text}
+Question Time!   Q9.2
+:::::
+:::
+
+## The Transpose of a Matrix
+
+Given an $m \times n$ matrix $A,$ the _transpose_ of $A$ is the matrix we get by interchanging its rows and columns.
+
+It is denoted $A^T$.   Its shape is $n \times m$.
+
+::: {.fragment}
+For example, if:
+
+$$
+\begin{array}{ccc}
+A = \left[\begin{array}{rr}a&b\\c&d\end{array}\right],&
+B = \left[\begin{array}{rr}-5&2\\1&-3\\0&4\end{array}\right],&
+C = \left[\begin{array}{rrrr}1&1&1&1\\-3&5&-2&7\end{array}\right]
+\end{array}
+$$
+
+Then:
+
+$$
+\begin{array}{ccc}
+A^T = \left[\begin{array}{rr}a&c\\b&d\end{array}\right],&
+B^T = \left[\begin{array}{rrr}-5&1&0\\2&-3&4\end{array}\right],&
+C^T = \left[\begin{array}{rr}1&-3\\1&5\\1&-2\\1&7\end{array}\right]
+\end{array}
+$$
+:::
+
+::: {.fragment}
+The definition can be stated succinctly:
+
+$$A^T_{ij} = A_{ji}.$$
+:::
+
+::: {.fragment}
+__Rules for Transposes:__
+
+1. $(A^T)^T = A$
+2. $(A + B)^T = A^T + B^T$
+3. For any scalar $r$, $(rA)^T = r(A^T)$
+4. $(AB)^T = B^TA^T$
+
+The first three are pretty obvious.  
+
+The last one is a bit different. __Memorize it.__ You will use it: the transpose of a product is the product of the transposes __in reverse order__.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+::::: {.fragment .fade-down .r-fit-text}
+Question Time!   Q9.3
+:::::
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__Question:__ For a vector in ${\bf x} \in \mathbb{R}^n$, what is ${\bf x}^T$?   
+
+::: {.fragment}
+__Answer:__ For the purposes of the definition, we treat ${\bf x}$ as a $n \times 1$ matrix.  So its transpose is an $1\times n$ matrix, i.e., a matrix with a single row.
+:::
+
+::: {.fragment}
+__Question:__ For two vectors ${\bf x}$ and ${\bf y}$, what is ${\bf x}^T {\bf y}$?
+:::
+
+::: {.fragment}
+__Answer:__ By the definition of matrix-vector multiplication,  ${\bf x}^T {\bf y} = \sum_{i=1}^n x_i y_i.$
+
+That is, ${\bf x}^T {\bf y}$ is the __inner product__ of ${\bf x}$ and ${\bf y}$.  This simple construction is a very useful one to remember.
+:::
+
+## The Computational Viewpoint
+
+::: {.fragment}
+You recall that in an earlier lecture I said that in Python/numpy:
+
+    C = A @ B
+    
+was the same as:
+
+    for i in range(k):
+        C[:,k] = AxIP(A, B[:,k])
+        
+So now you know: `A @ B` is really _matrix multiplication_ of `A` and `B.` :)
+:::
+
+::: {.fragment}
+Matrix multiplication is a mainstay of computing.  Thousands of applications rely heavily on matrix multiplication.  
+
+Some examples include:
+
+* Computer graphics and animation
+* Google's algorithm for ranking search results
+* Modeling mechanical structures such as aircraft and buildings
+* Compressing and decompressing audio signals
+* Weather modeling and prediction
+* Modeling quantum computing
+
+So minimizing the time required to do matrix multiplication is immensely important.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Complexity
+
+What is the computational complexity of matrix multiplication?
+
+::: {.fragment}
+For two $n \times n$ matrices, consider the definition that uses inner product:
+
+$$ (AB)_{ij} = \sum_{k=1}^n A_{ik}B_{kj}.$$
+:::
+
+::: {.fragment}
+So each element of the product $AB$ requires $n$ multiplications and $n$ additions.
+
+There are $n^2$ elements of $AB$, so the overall computation requires 
+
+$$2n \cdot n^2 = 2n^3$$ 
+
+operations.
+:::
+
+::: {.fragment}
+That's not particularly good news; for two matrices of size 10,000 $\times$ 10,000 (which is not particularly large in practice), this is 2 trillion operations (2 teraflops).
+:::
+
+::: {.fragment}
+What is the computational complexity of matrix-vector multiplication?
+
+We know that matrix-vector multiplication requires $n$ inner products, each of size $n$.  
+
+So, matrix-vector multiplication requires 
+
+$$2n^2$$
+
+operations.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Order matters!
+
+When you look at a mathematical expression involving matrices, think __carefully__ about what it means and how you might efficiently compute it.
+
+::: {.fragment}
+__For example:__
+
+What is the most efficient way to compute $A^2{\bf x}$?
+
+Here are your choices:
+:::
+
+::::: {.columns}
+:::: {.column width="50%"}
+::: {.fragment}
+First compute $A^2$, then compute $(A^2){\bf x}$
+:::
+::::
+
+:::: {.column width="50%"}
+::: {.fragment}
+First compute $A{\bf x}$, then compute $A(A{\bf x})$
+:::
+::::
+:::::
+
+::::: {.columns}
+:::: {.column width="50%"}
+::: {.fragment}
+$$2n^3 + 2n^2$$
+:::
+::::
+
+:::: {.column width="50%"}
+::: {.fragment}
+$$2 \cdot 2n^2 = 4n^2$$
+:::
+::::
+:::::
+
+::: {.fragment}
+Again, if we are working with a square matrix with 10,000 rows, then
+:::
+
+::::: {.columns}
+:::: {.column width="50%"}
+::: {.fragment}
+$(A^2){\bf x}$ requires 2 Trillion flops
+:::
+::::
+
+:::: {.column width="50%"}
+::: {.fragment}
+ $A(A{\bf x})$ requires 400 Million flops
+:::
+::::
+:::::
+
+::: {.fragment .ctrd}
+Which would you choose? :)
+:::
+
+::::: {.columns}
+:::: {.column width="50%"}
+::: {.fragment}
+![](images/one_trillion_a-300x217.jpg){height=250}
+
+One Trillion Pennies
+:::
+::::
+
+:::: {.column width="50%"}
+::: {.fragment}
+![](images/one_mill_a-295x300.jpg){height=250}
+
+One Million Pennies
+:::
+::::
+
+:::::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+## Matrix Multiplication in Machine Learning
+
+When we studied the matrix-vector product, we saw that a __layer__ of a neural network computes
+
+$$\mathbf{y} = W\mathbf{x}$$
+
+where $\mathbf{x}$ is the input to the layer, $\mathbf{y}$ is its output, and the matrix $W$ holds the __weights__ of the layer.
+
+Now that we understand matrix multiplication, we can say more about how neural networks work.
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__Stacking layers.__
+
+A neural network has many layers, with the output of one layer used as the input to the next.
+
+::: {.fragment}
+Let's say we have two layers, with weight matrices $W_1$ and $W_2$.   Then the output of the network is 
+
+$$\mathbf{y} = W_2(W_1\mathbf{x}).$$
+
+This is a __composition__ of linear transformations -- just what we studied at the start of this lecture.
+:::
+
+::: {.fragment}
+But that leads to a surprising conclusion.  We know that 
+
+$$W_2(W_1\mathbf{x}) = (W_2W_1)\mathbf{x}.$$
+
+So these two layers do nothing that could not be done by a __single__ layer whose weight matrix is $W_2W_1$!   
+:::
+
+::: {.fragment}
+```{python}
+W1 = np.array([[1, 0, 2],
+               [0, 1, -1],
+               [3, -2, 0],
+               [1, 1, 1]])
+W2 = np.array([[1, -1, 0, 2],
+               [0, 2, 1, -3]])
+x = np.array([1, 2, 3])
+print(W2 @ (W1 @ x))
+print((W2 @ W1) @ x)
+```
+:::
+
+::: {.fragment}
+The same is true no matter how many layers we stack up.   A composition of linear transformations is always just one linear transformation.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+This is why real neural networks do one more thing.   Between the layers, they apply a simple __nonlinear__ function to each entry of the vector.
+
+::: {.fragment}
+A very common choice is to replace each negative entry with zero.  (This function is called "ReLU.")
+
+```{python}
+def relu(v):
+    return np.maximum(v, 0)
+
+print(W1 @ x)
+print(relu(W1 @ x))
+```
+:::
+
+::: {.fragment}
+With the nonlinear step in between, the two layers no longer collapse into one:
+
+```{python}
+print(W2 @ relu(W1 @ x))
+```
+
+This is different from the answer we got above.
+:::
+
+::: {.fragment}
+So a neural network is an alternation of two kinds of steps: 
+
+* matrix multiplications, which are linear transformations, and 
+* very simple nonlinear functions.
+
+Almost all of the computational work is in the matrix multiplications.
+:::
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+We have simplified things slightly.  A layer of a real neural network usually also adds a fixed vector $\mathbf{b}$ (called the "bias") to its output, so that it computes $W\mathbf{x} + \mathbf{b}$.
+:::
+::::

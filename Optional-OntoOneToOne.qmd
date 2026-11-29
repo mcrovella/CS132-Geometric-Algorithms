@@ -1,0 +1,197 @@
+---
+jupyter: python3
+---
+```{python}
+#| echo: false
+qr_setting = None
+#
+import numpy as np
+import matplotlib as mp
+import pandas as pd
+import matplotlib.pyplot as plt
+import laUtilities as ut
+import slideUtilities as sl
+import demoUtilities as dm
+import pandas as pd
+from matplotlib import animation
+from IPython.display import HTML
+from IPython.display import Latex
+
+note = dm.mnote()
+```
+<!--
+This comment somehow suppresses the title page
+-->
+## Existence and Uniqueness
+
+::: {.callout-note appearance="simple"}
+This page is __not required material.__  It continues the discussion of geometric linear transformations in [Geometric Transformations and Determinants](L07GeometricTransformations.qmd).
+:::
+
+In studying [geometric linear transformations](L07GeometricTransformations.qmd#geometric-linear-transformations-of-mathbbr2) we can notice that some of them map multiple inputs to the same output, and some are incapable of generating certain outputs.
+
+For example, __projections__ can send multiple different points to the same point.
+
+We need some terminology to understand these properties of linear transformations.
+
+::: {.fragment}
+__Definition.__ A mapping $T: \mathbb{R}^n \rightarrow \mathbb{R}^m$ is said to be __onto__ $\mathbb{R}^m$ if each $\mathbf{b}$ in $\mathbb{R}^m$ is the image of _at least one_ $\mathbf{x}$ in $\mathbb{R}^n$.
+
+In other words, $T$ is __onto__ if every element of its codomain is in its range.
+:::
+
+::: {.fragment}
+Another (important) way of thinking about this is that $T$ is __onto__ if there is a solution $\mathbf{x}$ of
+
+$$T(\mathbf{x}) = \mathbf{b}$$
+
+for all possible $\mathbf{b}.$
+
+This is asking an __existence__ question about a solution of the equation $T(\mathbf{x}) = \mathbf{b}$ for all $\mathbf{b}.$
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+![](images/L6 F4.jpg){width=650}
+
+Here, we see that $T$ maps points in $\mathbb{R}^2$ to a plane lying __within__ $\mathbb{R}^3$.  
+
+That is, the range of $T$ is a strict subset of the codomain of $T$.
+
+So $T$ is __not onto__ $\mathbb{R}^3$.
+
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+![](images/L6 F3.jpg){width=650}
+
+In this case, for every point in $\mathbb{R}^2$, there is an $\mathbf{x}$ that maps to that point.
+
+So, the range of $T$ is equal to the codomain of $T$.
+
+So $T$ is __onto__ $\mathbb{R}^2$.
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Here is an example of the reflection transformation.  The red points are the images of the blue points.
+
+What about this transformation?   Is it onto $\mathbb{R}^2$?
+
+```{python}
+#| echo: false
+A = np.array(
+    [[ 0,-1],
+     [-1, 0]])
+dm.plotSetup()
+dm.plotShape(note)
+dm.plotShape(A @ note,'r')
+```
+
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Here is an example of the projection transformation.  The red points (which all lie on the $x$-axis) are the images of the blue points.
+
+What about this transformation?  Is it onto $\mathbb{R}^2$?
+
+```{python}
+#| echo: false
+A = np.array(
+    [[1,0],
+     [0,0]])
+dm.plotSetup()
+dm.plotShape(note)
+dm.plotShape(A @ note,'r')
+```
+
+::: {.content-visible when-profile="slides"}
+##
+::::: {.fragment .fade-down .r-fit-text}
+Question Time!   Q8.3
+:::::
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__Definition.__  A mapping $T: \mathbb{R}^n \rightarrow \mathbb{R}^m$ is said to be __one-to-one__ if each 
+$\mathbf{b}$ in $\mathbb{R}^m$ is the image of _at most one_ $\mathbf{x}$ in $\mathbb{R}^n$.
+
+::: {.fragment}
+If $T$ is one-to-one, then for each $\mathbf{b},$ the equation $T(\mathbf{x}) = \mathbf{b}$ has either a unique solution, or none at all.
+
+This is asking a __uniqueness__ question about a solution of the equation $T(\mathbf{x}) = \mathbf{b}$ for all $\mathbf{b}$.
+:::
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+Image from _Linear Algebra and its
+Applications,_ by David C. Lay
+:::
+::::
+
+::: {.fragment}
+![](images/Lay-fig-1-9-4.jpeg){width=650}
+:::
+
+::: {.fragment}
+Let's examine the relationship between these ideas and some previous definitions.
+
+If for all $\mathbf{b}$, $A\mathbf{x} = \mathbf{b}$ is consistent, is $T(\mathbf{x}) = A\mathbf{x}$  onto?  one-to-one?
+:::
+
+::: {.fragment}
+* $T(\mathbf{x})$ is onto.   $T(\mathbf{x})$ may or may not be one-to-one.  If the system has multiple solutions for some $\mathbf{b}$, $T(\mathbf{x})$ is not one-to-one.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+If for all $\mathbf{b}$, $A\mathbf{x} = \mathbf{b}$ is consistent and has a unique solution, 
+is $T(\mathbf{x}) = A\mathbf{x}$ onto?  one-to-one?
+
+::: {.fragment}
+* Yes to both.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+If it is not the case that for all $\mathbf{b}$, $A\mathbf{x} = \mathbf{b}$ is consistent, is $T(\mathbf{x}) = A\mathbf{x}$  onto?  one-to-one?
+
+::: {.fragment}
+* $T(\mathbf{x})$ is __not__ onto.   $T(\mathbf{x})$ may or may not be one-to-one.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+If $T(\mathbf{x}) = A\mathbf{x}$ is onto, is $A\mathbf{x} = \mathbf{b}$ consistent for all $\mathbf{b}$?  Is the solution unique for all $\mathbf{b}$?
+
+
+::: {.fragment}
+* $A\mathbf{x} = \mathbf{b}$ is consistent for all $\mathbf{b}$.  The solution may not be unique for any  $\mathbf{b}$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+If $T(\mathbf{x}) = A\mathbf{x}$ is one-to-one, is $A\mathbf{x} = \mathbf{b}$ consistent for all $\mathbf{b}$?   Is the solution unique for all $\mathbf{b}$?
+
+
+::: {.fragment}
+* $A\mathbf{x} = \mathbf{b}$ may or may not be consistent for all $\mathbf{b}$.  For any $\mathbf{b}$, if there is a solution, it is unique.
+:::

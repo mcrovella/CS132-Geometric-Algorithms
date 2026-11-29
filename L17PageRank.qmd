@@ -1,0 +1,630 @@
+---
+jupyter: python3
+---
+```{python}
+#| echo: false
+qr_setting = None
+#
+import numpy as np
+import matplotlib as mp
+import pandas as pd
+import matplotlib.pyplot as plt
+import laUtilities as ut
+import slideUtilities as sl
+import demoUtilities as dm
+import pandas as pd
+from datetime import datetime
+from matplotlib import animation
+from IPython.display import HTML
+from IPython.display import Latex
+
+```
+<!--
+This comment somehow suppresses the title page
+-->
+## PageRank
+
+::::: {.columns}
+:::: {.column width="45%"}
+::: {.ctrd}
+![](images/Page-et-Brin.jpeg){height=400}
+
+__Larry Page__ and __Sergey Brin__
+:::
+::::
+
+:::: {.column width="45%"}
+::: {.ctrd}
+![](images/pagrank-paper.png){height=400}
+
+The __PageRank__ paper
+:::
+::::
+:::::
+
+## The History
+
+Today we'll study an algorithm that is probably important in your life: Google's PageRank.
+
+:::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+Many parts of this page are based on _Linear Algebra and its
+Applications,_ by David C. Lay
+:::
+::::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Let's set the stage.
+
+The World Wide Web started becoming widely used in 1994.  
+
+By 1998 the Web had become an indispensable information resource. 
+
+However, the problem of effectively searching the Web for relevant information was not well addressed.  A number of large search engines were available, with names that are now forgotten: _Alta Vista, Lycos, Excite,_ and others. 
+
+::: {.fragment}
+At present, most of them are no longer in existence, because Google emerged in 1998 and came to dominate Web search almost overnight.
+
+How did this happen?
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+As background: a typical search engine uses a two-step process to retrieve pages related to a user’s query. 
+
+In
+the first step, basic text processing is done to find all documents that contain the query terms. 
+Due to the massive size of the Web, this first step can result in thousands to millions of retrieved pages related to the query.   
+
+Some of these pages are important, but most are not.
+
+
+::: {.fragment}
+The problem that Google solved better than it competitors is deciding the __ordering__ in which the resulting search results are presented.  This is crucial: a user wants to find the "correct" or "best" item at the top of the search results.
+
+By displaying the most relevant pages at the top of the list returned each query, Google makes its search results very useful. The algorithm that gave Google this advantage is called __PageRank.__
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+__The Insight__
+
+Around 1998, the limitations of standard search engines, which just used term frequency, we becoming apparent.   A number of researchers were thinking about using additional sources of information to "rate" pages.
+
+::: {.fragment}
+The key idea that a number of researchers hit on was this: _links are endorsements._  
+
+When a first page contains a link to a second page, that is an indication that the author of the first page thinks the second page is worth looking at.  If the first and second pages both contain the same query terms, it is likely that the second page is an important page with respect to that query term.
+:::
+
+::: {.fragment}
+Consider a set of web pages, for a single query term (say "car manufacturers") with this linking structure:
+
+![](images/hub-authority.jpg){width=300}
+:::
+
+::: {.fragment}
+It may be clear that the links between pages contain useful information.  But what is the best way to extract that information in the form of rankings?
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Here is the strategy that Brin and Page used:
+
+From __“The anatomy of a large-scale hypertextual Web search engine”__ (1998):
+
+::: {.ctrd}
+![](images/pagerank-quote.png){width=550}
+:::
+
+::: {.fragment}
+Today we'll study this algorithm, see how to implement it, and understand that what it is really about is Markov Chains and eigenvectors.
+:::
+
+## Random Walks
+
+We start with the notion of a __random walk.__
+
+::: {.fragment}
+A random walk is a model of many sorts of processes that occur on graphs.
+
+Let us fix a graph $G$.  A random walk models the movement of an object on this graph.
+:::
+
+::: {.fragment}
+We assume that the object moves from node to node in $G$, one move per time step $t.$  At time $t$ the object is at node $k$ (say) and at the next time $t+1$ it moves to another node chosen __at random__ from among the outgoing edges.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+For our initial discussion, we will assume that $G$ is the line graph:
+
+![](images/Lay-fig-10-3.jpg){width=650}
+
+::: {.fragment}
+This is a graph in which each node is connected to two neighbors.  It's natural to identify the nodes with the integers $k = 1,\dots,n.$
+:::
+
+::: {.fragment}
+An example application of this model would be a waiting line (or 'queue') like at a grocery store.  The current node corresponds to the number of people in the queue.   Given some number of people in the queue, only one of two things happens: either a person leaves the queue or a person joins the queue.   
+
+In fact, this sort of model is used for jobs running in a CPU -- it is studied in CS350.   
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Now, here is a cool idea:
+
+::: {.ctrd}
+<font color="blue">We can describe a random walk on $G$ as a __Markov chain.__</font>
+:::
+
+::: {.fragment}
+The way to interpret the steady-state of the Markov chain in terms of the random walk is: 
+
+Let the chain (random walk) start in the given state.  At some long time in the future, make an observation of the state that the chain is in.   Then the steady-state distribution gives, for each state, the probability that the chain is in that state when we make our observation.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+As a reminder, recall these facts about a Markov Chain.
+
+For a Markov Chain having transition matrix $P$:
+
+* The largest eigenvalue of $P$ is 1.
+* If $P$ is regular, then 
+    * There is only one eigenvalue equal to 1
+    * The chain will converge to the corresponding eigenvector as its _unique steady-state._
+* "$P$ is regular" means that for some $k>0$, all entries in $P^k$ are nonzero.
+
+::: {.content-visible when-profile="slides"}
+##
+::::: {.fragment .fade-down .r-fit-text}
+Question Time!   Q19.1
+:::::
+##
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Random Walks on Directed Graphs
+
+::: {.fragment}
+Now let's consider a random walk on a more interesting kind of graph: a __directed__ graph.  
+
+In this graph, all edges are "one-way streets" -- nodes are joined not by lines but by arrows.   The chain can move from vertex to vertex, but only in the directions allowed by the arrows.
+
+At each node, there is an equal probability of departing along any of the outgoing arrows.
+:::
+
+::: {.fragment}
+An example of a directed graph is
+
+::: {.ctrd}
+![](images/deeper-pagerank-fig.jpg){height=350}
+:::
+:::
+
+::: {.fragment}
+The transition matrix for this graph is:
+
+$$P = \begin{bmatrix}
+0&0&1/3&0&0&0\\
+1/2&0&1/3&0&0&0\\
+1/2&0&0&0&0&0\\
+0&0&0&0&1/2&1\\
+0&0&1/3&1/2&0&0\\
+0&0&0&1/2&1/2&0
+\end{bmatrix}$$
+:::
+
+::: {.fragment}
+We can conclude that this matrix is __not__ regular.   Why?
+:::
+
+::: {.fragment}
+One reason we can conclude this is the column of zeros (column 2).  
+
+Any power of $P$ will preserve this column of zeros.
+:::
+
+## PageRank
+
+There are many ways to use link structure to infer which pages are most important.
+
+There was a lot of experimentation in the late 1990s with various methods.
+
+::: {.fragment}
+Here are some examples of link structures found in the Web.
+
+Each node is a Web page, and each edge is a link from one Web page to another.
+
+::::: {.columns}
+:::: {.column width="45%"}
+![](images/tomlinson-1.png){height=350}
+::::
+:::: {.column width="45%"}
+![](images/tomlinson-2.png){height=350}
+::::
+:::::
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Why did Page and Brin settle on the __random walk__ as the basis for their approach?
+
+In fact, the intuiution they started from was simpler:
+
+::: {.ctrd}
+Their insight was just to say that <font color = "blue">a page is 'important' if many 'important' pages link to it.</font>
+:::
+
+::: {.fragment}
+More precisely, this definition of 'importance' is:
+
+$$\small\text{Importance of page $i$} = \\
+ \sum_j \text{(Importance of page $j$)}\cdot\text{(Probability of going from page $j$ to page $i$.)}$$
+:::
+
+::: {.fragment}
+This is a very intuitive definition of importance.   
+
+There is a bit of a issue however -- it is self-referential! 
+
+The 'importance' of a page appears on both sides of the equation.
+
+How can we solve this equation to get a fixed 'importance' for a given page?
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Answering this question is where the random walk comes in.
+
+::: {.fragment}
+Let's define a vector $\mathbf{x}$ to hold importance:
+
+$$ \mathbf{x} = \begin{bmatrix}\text{importance of page 1}\\\text{importance of page 2}\\\vdots\\\text{importance of page n}\end{bmatrix} $$
+:::
+
+::: {.fragment}
+And let's define $P$ as the transition matrix of the Markov Chain defined by the link structure of the pages:
+
+$$ P_{ij} = \text{probability of going from page } j \text{ to page } i \text{ in a random walk}$$
+:::
+
+::: {.fragment}
+What Page and Brin observed was that this equation
+
+$$\small\text{Importance of page $i$} = $$
+$$ \sum_j \text{(Importance of page $j$)}\cdot\text{(Probability of going from page $j$ to page $i$.)}$$
+:::
+
+::: {.fragment}
+is the same as:
+
+$$\mathbf{x} = P\mathbf{x}$$
+:::
+
+::: {.fragment}
+Which is the equation defining the steady state of the Markov chain $P$.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Now we are ready to understand what Page and Brin were saying in 1998:
+
+> PageRank can be thought of as a model of user behavior. We assume there is a “random surfer” who is given a web page at random and keeps clicking on links, never hitting “back” but eventually gets bored and starts on another random page. The probability that the random surfer visits a page is its PageRank.
+
+::: {.fragment}
+What they are implying is that a random surfer should visit important pages more often and unimportant pages less often.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+The way to interpret this precisely is:
+
+&nbsp; 1. Form the graph that encodes the connections between Web pages that are retrieved for a particular query. 
+
+::: {.fragment}
+&nbsp; 2. Construct a Markov chain that corresponds to a random walk on this graph.
+:::
+
+::: {.fragment}
+&nbsp; 3. Rank-order the pages according to their probability in the Markov chain's steady state.
+:::
+
+::: {.content-hidden when-profile="slides"}
+::: {.column-margin}
+There is a nice visualization [here](https://twitter.com/i/status/1326404289997103104).
+:::
+:::
+
+::: {.fragment}
+So let's try to make this work and see what happens.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+### Example.  
+
+Assume a set of Web pages have been selected based on a text query, eg, pages related to "personal 737 jets."
+
+These pages have various links between them, as represented by this graph:
+
+::: {.ctrd}
+![](images/deeper-pagerank-fig.jpg){height=350}
+:::
+
+::: {.fragment}
+Let's construct the unique steady-state distribution for a random walk on this graph, if it exists.  That is, we will construct the PageRank for this set of Web pages.
+:::
+
+::: {.fragment}
+The key question we must ask is __whether a unique steady state exists.__
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+#### Step 1.
+
+Assume there are $n$ pages to be ranked.  Construct an $n\times n$ transition matrix for the Markov chain.
+
+Set the Markov chain transitions so that each outgoing link from a node has equal probability of being taken.
+
+::: {.fragment}
+We have already seen the transition matrix for this graph:
+
+$$P = \begin{bmatrix}
+0&0&1/3&0&0&0\\
+1/2&0&1/3&0&0&0\\
+1/2&0&0&0&0&0\\
+0&0&0&0&1/2&1\\
+0&0&1/3&1/2&0&0\\
+0&0&0&1/2&1/2&0
+\end{bmatrix}$$
+
+We have observed that this transition matrix is __not__ regular, because for any $P^k, k>0,$ the second column will  be zero.
+:::
+
+::: {.fragment}
+To address this, let's ask why it happens.   
+
+The reason that column 2 of $P$ is zero is that the Web page corresponding to node 2 has no links embedded in it, so there is nowhere to go from this page.   Of course this will happen a lot in an arbitrary collection of Web pages.
+:::
+
+::: {.fragment}
+Note that Page and Brin say that the random surfer will occasionally "start on another random page."   In other words, it seems reasonable that when reaching a page with no embedded links, the surfer chooses another page at random.
+
+So this motivates the first adjustment to $P$:
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+#### Step 2.
+
+Form the matrix $P'$ as follows:  for each column in $P$ that is entirely zeros, replace it with a column in which each entry is $1/n$.
+
+In our example:
+
+$$\tiny P = \begin{bmatrix}
+0&0&1/3&0&0&0\\
+1/2&0&1/3&0&0&0\\
+1/2&0&0&0&0&0\\
+0&0&0&0&1/2&1\\
+0&0&1/3&1/2&0&0\\
+0&0&0&1/2&1/2&0
+\end{bmatrix} \;\;{\rightarrow}\;\;
+P' = \begin{bmatrix}
+0&1/n&1/3&0&0&0\\
+1/2&1/n&1/3&0&0&0\\
+1/2&1/n&0&0&0&0\\
+0&1/n&0&0&1/2&1\\
+0&1/n&1/3&1/2&0&0\\
+0&1/n&0&1/2&1/2&0
+\end{bmatrix}\;\;=\;\;
+ \begin{bmatrix}
+0&1/6&1/3&0&0&0\\
+1/2&1/6&1/3&0&0&0\\
+1/2&1/6&0&0&0&0\\
+0&1/6&0&0&1/2&1\\
+0&1/6&1/3&1/2&0&0\\
+0&1/6&0&1/2&1/2&0
+\end{bmatrix}$$
+
+::: {.fragment}
+Nonetheless, even after this change, $P'$ can fail to be regular.
+
+In other words, for an arbitrary set of web pages, there is no guarantee that their transition matrix will be regular.
+:::
+
+::: {.fragment}
+Once again, let's read the words of Page and Brin closely: the surfer "eventually gets bored and starts on another random page."
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+#### Step 3.
+
+In practice this means that there a small probability that the surfer will jump from any page to any other page at random.
+
+Let's call this small probability $\alpha.$
+
+::: {.fragment}
+We can't just add $\alpha$ to every entry in $P'$, because then the columns of the new matrix would not sum to 1.
+:::
+
+::: {.fragment}
+Instead we decrease each entry in $P'$ by a factor of $(1-\alpha)$, and then add ${\alpha}/{n}$ to it.
+
+So we compute the final transition matrix $P''$ as:
+
+$$P''_{ij} = (1-\alpha)P'_{ij} + \frac{\alpha}{n}.$$
+:::
+
+::: {.fragment}
+We can write this as a matrix equation:
+
+$$P'' = (1-\alpha)P' + \frac{\alpha}{n} \mathbf{1}$$
+
+where $\mathbf{1}$ is an $n\times n$ matrix of 1's.
+:::
+
+::: {.fragment}
+In our example, let's say that $\alpha = 1/10$ (in reality it would be smaller).  So $\alpha/n = 1/60.$
+
+Then:
+
+$$ \tiny P' \begin{bmatrix}
+0&1/6&1/3&0&0&0\\
+1/2&1/6&1/3&0&0&0\\
+1/2&1/6&0&0&0&0\\
+0&1/6&0&0&1/2&1\\
+0&1/6&1/3&1/2&0&0\\
+0&1/6&0&1/2&1/2&0
+\end{bmatrix} \;\;{\rightarrow}\;\; P'' = \begin{bmatrix}
+1/60&1/6&19/60&1/60&1/60&1/60\\
+7/15&1/6&19/60&1/60&1/60&1/60\\
+7/15&1/6&1/60&1/60&1/60&1/60\\
+1/60&1/6&1/60&1/60&7/15&11/12\\
+1/60&1/6&19/60&7/15&1/60&1/60\\
+1/60&1/6&1/60&7/15&7/15&1/60
+\end{bmatrix}$$
+:::
+
+::: {.fragment}
+Obviously, $P''$ is regular, because all its entries are positive (they are at least $\alpha/n.$)
+:::
+
+::: {.fragment}
+$P''$ is the Markov Chain that Brin and Page defined, and which is used by PageRank to rank pages in response to a Google search.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+#### Step 4.
+
+Compute the steady-state of $P''$, and rank pages according to their magnitude in the resulting vector.
+
+We can do this by solving $P''\mathbf{x} = \mathbf{x}$, or we can compute the eigenvectors of $P''$ and use the eigenvector that corresponds to $\lambda = 1.$
+
+::: {.fragment}
+For the example $P''$, we find that the steady-state vector is:
+
+$\mathbf{x} = \begin{bmatrix}0.037\\0.054\\0.041\\0.375\\0.206\\0.286\end{bmatrix}$
+:::
+
+::: {.fragment}
+So the final ranking of pages is: 4, 6, 5, 2, 3, 1.
+
+This is the order that PageRank would display its results, with page 4 at the top of the list.
+:::
+
+::: {.content-visible when-profile="slides"}
+##
+:::
+
+Let's see how to do __Step 4__ in Python:
+
+::: {.fragment}
+```{python}
+# Here is the P'' matrix as computed in steps 1 through 3.
+P = np.array([
+[1./60, 1./6, 19./60, 1./60, 1./60,  1./60],
+[7./15, 1./6, 19./60, 1./60, 1./60,  1./60],
+[7./15, 1./6,  1./60, 1./60, 1./60,  1./60],
+[1./60, 1./6,  1./60, 1./60, 7./15, 11./12],
+[1./60, 1./6, 19./60, 7./15, 1./60,  1./60],
+[1./60, 1./6,  1./60, 7./15, 7./15,  1./60]
+])
+eigenvalues, eigenvectors = np.linalg.eig(P)
+print(np.real(eigenvalues))
+```
+:::
+
+::: {.fragment}
+```{python}
+# find the location of the largest eigenvalue (1), 
+# by computing the indices that would sort the eigenvalues
+# from smallest to largest
+indices = np.argsort(eigenvalues)
+# and take the index of the largest eigenvalue
+principal = indices[-1]
+print(principal)
+```
+:::
+
+::: {.fragment}
+```{python}
+# using the index of the largest eigenvalue, extract
+# the corresponding eigenvector (the steady state vector)
+steadyState = np.real(eigenvectors[:,principal])
+steadyState = steadyState/np.sum(steadyState)
+print(steadyState)
+```
+:::
+
+::: {.fragment}
+```{python}
+# find the order of the pages in the steady state vector
+# this function sorts from smallest to largest (reverse of what we want)
+reverseOrder = np.argsort(steadyState)
+print(reverseOrder)
+```
+:::
+
+::: {.fragment}
+```{python}
+# reverse the order to get the most important page first
+# and add one to convert from zero indexing to indexing of example
+order = 1 + reverseOrder[::-1]
+print('final order = {}'.format(order))
+print('importance = {}'.format(steadyState[order-1]))
+```
+
+::: {.ctrd}
+![](images/deeper-pagerank-fig.jpg){height=350}
+:::
+:::
+
+::: {.content-hidden when-profile="slides"}
+
+### Further Reading
+
+[Computing PageRank: the Power Method.  This is optional material; not required.](Optional-PowerMethod.qmd)
+
+:::
