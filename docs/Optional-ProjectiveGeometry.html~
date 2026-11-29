@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>optional-projectivegeometry – Geometric Algorithms</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-0dbbca01a3eb91c5544239273a0f147d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./images/DiagramAR-icon.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/DiagramAR-icon.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./landing_page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L01LinearEquations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Equations</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L02RowReductions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gaussian Elimination</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L03VectorEquations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Vector Equations</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L04Axb.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="math inline">\(A\mathbf{x} = \mathbf{b}\)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L05LinearIndependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Independence</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L06LinearTransformations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Transformations</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L07GeometricTransformations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Geometric Transformations and Determinants</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L08MatrixOperations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Matrix Algebra</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L09MatrixInverse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Inverse of a Matrix</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L10MarkovChains.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markov Chains</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L11ComputerGraphics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computer Graphics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L12Subspaces.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Subspaces</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L13DimensionRank.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Dimension and Rank</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L14Eigenvectors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eigenvectors and Eigenvalues</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L15CharacteristicEqn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Characteristic Equation</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L16Diagonalization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Diagonalization</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L17PageRank.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">PageRank</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L18Orthogonality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analytic Geometry in <span class="math inline">\(\mathbb{R}^n\)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L19OrthogonalSets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cosine Similarity and Orthogonal Sets</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L20Projection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Orthogonal Projection</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L21LeastSquares.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Least Squares</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L22LinearModels.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Models</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L23SymmetricMatrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Symmetric Matrices</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L24ConstrainedOptimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Constrained Optimization</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L25SVD.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Singular Value Decomposition</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L26ApplicationsOfSVD.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Using the SVD</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./postscript.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Postscript</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#points-directions-and-points-at-infinity" id="toc-points-directions-and-points-at-infinity" class="nav-link active" data-scroll-target="#points-directions-and-points-at-infinity">Points, Directions, and Points at Infinity</a></li>
+  <li><a href="#points-versus-directions" id="toc-points-versus-directions" class="nav-link" data-scroll-target="#points-versus-directions">Points versus Directions</a></li>
+  <li><a href="#a-direction-is-a-difference-of-points" id="toc-a-direction-is-a-difference-of-points" class="nav-link" data-scroll-target="#a-direction-is-a-difference-of-points">A Direction is a Difference of Points</a></li>
+  <li><a href="#points-at-infinity" id="toc-points-at-infinity" class="nav-link" data-scroll-target="#points-at-infinity">Points at Infinity</a></li>
+  <li><a href="#where-parallel-lines-meet" id="toc-where-parallel-lines-meet" class="nav-link" data-scroll-target="#where-parallel-lines-meet">Where Parallel Lines Meet</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<!--
+This comment somehow suppresses the title page
+-->
+<section id="points-directions-and-points-at-infinity" class="level2">
+<h2 class="anchored" data-anchor-id="points-directions-and-points-at-infinity">Points, Directions, and Points at Infinity</h2>
+<div class="callout callout-style-simple callout-note">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>This page is <strong>not required material.</strong> It explores an idea that grows out of the homogeneous coordinates introduced in <a href="./L11ComputerGraphics.html#translation">Computer Graphics</a>.</p>
+</div>
+</div>
+</div>
+<p>In studying computer graphics, we introduced <strong>homogeneous coordinates:</strong> we represented the point <span class="math inline">\((x, y, z)\)</span> in <span class="math inline">\(\mathbb{R}^3\)</span> using a vector in <span class="math inline">\(\mathbb{R}^4\)</span>,</p>
+<p><span class="math display">\[\left[\begin{array}{r}x\\y\\z\\1\end{array}\right].\]</span></p>
+<div class="fragment">
+<p>We did this for a practical reason: the extra component allowed us to perform <strong>translation</strong> using a matrix multiplication.</p>
+</div>
+<div class="fragment">
+<p>Later, when computing perspective, we allowed the fourth component to take on values other than 1. We agreed that the vector</p>
+<p><span class="math display">\[\left[\begin{array}{r}x\\y\\z\\h\end{array}\right]\;\;\text{represents the point}\;\;\left(\frac{x}{h}, \frac{y}{h}, \frac{z}{h}\right).\]</span></p>
+</div>
+<div class="fragment">
+<p>But that leaves a question unanswered. We can’t divide by zero. So what, if anything, is represented by a vector whose fourth component is <strong>zero?</strong></p>
+<p><span class="math display">\[\left[\begin{array}{r}x\\y\\z\\0\end{array}\right]\]</span></p>
+</div>
+<div class="fragment">
+<p>The answer turns out to be both useful and beautiful. It leads to a subject called <strong>projective geometry.</strong></p>
+</div>
+</section>
+<section id="points-versus-directions" class="level2">
+<h2 class="anchored" data-anchor-id="points-versus-directions">Points versus Directions</h2>
+<p>To get started, let’s notice that we use a list of three numbers like <span class="math inline">\((1, 2, 0)\)</span> to mean two quite different things.</p>
+<div class="fragment">
+<p>Sometimes we mean a <strong>point:</strong> a <em>location</em> in space.</p>
+<p>For example: “the corner of the box is at <span class="math inline">\((1, 2, 0)\)</span>.”</p>
+</div>
+<div class="fragment">
+<p>And sometimes we mean a <strong>direction:</strong> a <em>displacement,</em> telling us which way to go and how far.</p>
+<p>For example: “the box is moving in the direction <span class="math inline">\((1, 2, 0)\)</span>.”</p>
+</div>
+<div class="fragment">
+<p>These really are different kinds of things. A point is <em>somewhere.</em> But a direction is not located anywhere; “northeast” is the same direction no matter where you are standing.</p>
+</div>
+<div class="fragment">
+<p>One way to see the difference is to ask what should happen to each one under a <strong>translation.</strong></p>
+<p>Suppose we pick up an entire scene and move it 10 units to the right.</p>
+<ul>
+<li>Every <strong>point</strong> in the scene should move 10 units to the right.</li>
+<li>But every <strong>direction</strong> in the scene should stay exactly the same. A box that was moving “up” is still moving “up.”</li>
+</ul>
+</div>
+<div class="fragment">
+<p>So if we want to compute with both points and directions, we need a way to tell them apart, and translation needs to treat them differently.</p>
+<p>Homogeneous coordinates do this for us. The rule is simply:</p>
+<p><span class="math display">\[\text{a point is}\;\;\left[\begin{array}{r}x\\y\\z\\1\end{array}\right]\;\;\;\;\;\;\;\;\text{and a direction is}\;\;\left[\begin{array}{r}x\\y\\z\\0\end{array}\right].\]</span></p>
+</div>
+<div class="fragment">
+<p>Let’s check that this does what we want. Recall the matrix that translates by <span class="math inline">\((h, k, m)\)</span>.</p>
+<p>Applied to a point, it moves the point, as we saw in the lecture:</p>
+<p><span class="math display">\[\left[\begin{array}{cccc}1&amp;0&amp;0&amp;h\\0&amp;1&amp;0&amp;k\\0&amp;0&amp;1&amp;m\\0&amp;0&amp;0&amp;1\end{array}\right]\left[\begin{array}{r}x\\y\\z\\1\end{array}\right] = \left[\begin{array}{c}x+h\\y+k\\z+m\\1\end{array}\right].\]</span></p>
+</div>
+<div class="fragment">
+<p>But applied to a direction, it does nothing at all:</p>
+<p><span class="math display">\[\left[\begin{array}{cccc}1&amp;0&amp;0&amp;h\\0&amp;1&amp;0&amp;k\\0&amp;0&amp;1&amp;m\\0&amp;0&amp;0&amp;1\end{array}\right]\left[\begin{array}{r}x\\y\\z\\0\end{array}\right] = \left[\begin{array}{c}x\\y\\z\\0\end{array}\right].\]</span></p>
+<p>The zero in the fourth component “switches off” the translation.</p>
+</div>
+<div class="fragment">
+<p>On the other hand, transformations like rotation and scaling should affect directions as well as points, and they do.</p>
+<p>For example, if we rotate a scene, then the direction “up” should rotate along with everything else. And since the matrix for a rotation <span class="math inline">\(A\)</span> in homogeneous coordinates is <span class="math inline">\(\begin{bmatrix}A&amp;\mathbf{0}\\\mathbf{0}^T&amp;1\end{bmatrix}\)</span>, it acts on the first three components of a point and of a direction in exactly the same way.</p>
+</div>
+</section>
+<section id="a-direction-is-a-difference-of-points" class="level2">
+<h2 class="anchored" data-anchor-id="a-direction-is-a-difference-of-points">A Direction is a Difference of Points</h2>
+<p>Where do directions come from? Most often, we get a direction by asking how to get from one point to another.</p>
+<div class="fragment">
+<p>For example, let’s say we have two points <span class="math inline">\(\mathbf{p}\)</span> and <span class="math inline">\(\mathbf{q}\)</span>, and we want the direction that leads from <span class="math inline">\(\mathbf{p}\)</span> to <span class="math inline">\(\mathbf{q}\)</span>. We <strong>subtract:</strong></p>
+<p><span class="math display">\[\mathbf{q} - \mathbf{p} = \left[\begin{array}{c}q_1\\q_2\\q_3\\1\end{array}\right] - \left[\begin{array}{c}p_1\\p_2\\p_3\\1\end{array}\right] = \left[\begin{array}{c}q_1 - p_1\\q_2-p_2\\q_3-p_3\\0\end{array}\right].\]</span></p>
+</div>
+<div class="fragment">
+<p>Look at the fourth component: <span class="math inline">\(1 - 1 = 0.\)</span></p>
+<p><strong>The difference of two points is automatically a direction.</strong> We did not have to do anything special; the arithmetic of homogeneous coordinates took care of it.</p>
+</div>
+<div class="fragment">
+<p>Here is an example in the plane (where points have the form <span class="math inline">\((x, y, 1)\)</span> and directions have the form <span class="math inline">\((x, y, 0)\)</span>).</p>
+<p>Let <span class="math inline">\(\mathbf{p} = \left[\begin{array}{r}1\\1\\1\end{array}\right]\)</span> and <span class="math inline">\(\mathbf{q} = \left[\begin{array}{r}4\\3\\1\end{array}\right].\)</span> Then the direction from <span class="math inline">\(\mathbf{p}\)</span> to <span class="math inline">\(\mathbf{q}\)</span> is</p>
+<p><span class="math display">\[\mathbf{q} - \mathbf{p} = \left[\begin{array}{r}3\\2\\0\end{array}\right].\]</span></p>
+</div>
+<div class="fragment">
+<div id="2896d6c5" class="cell" data-execution_count="3">
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Optional-ProjectiveGeometry_files/figure-html/cell-3-output-1.png" width="551" height="291" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>The points <span class="math inline">\(\mathbf{p}\)</span> and <span class="math inline">\(\mathbf{q}\)</span> are shown in red. The direction <span class="math inline">\(\mathbf{q} - \mathbf{p}\)</span> is shown as a blue arrow from <span class="math inline">\(\mathbf{p}\)</span> to <span class="math inline">\(\mathbf{q}\)</span>.</p>
+<p>But remember that a direction has no location. The gray arrows are all the <strong>same</strong> direction, <span class="math inline">\((3, 2, 0)\)</span>.</p>
+</div>
+<div class="fragment">
+<p>We can also confirm that this direction does not change under translation. If <span class="math inline">\(T\)</span> is any translation matrix, then because matrix multiplication distributes over addition,</p>
+<p><span class="math display">\[T\mathbf{q} - T\mathbf{p} = T(\mathbf{q} - \mathbf{p}) = \mathbf{q} - \mathbf{p}.\]</span></p>
+<p>The last step holds because <span class="math inline">\(\mathbf{q} - \mathbf{p}\)</span> is a direction, and we saw that translation leaves directions unchanged.</p>
+<p>This makes sense: if we move both points by the same amount, the direction from one to the other is the same as before.</p>
+</div>
+<div class="fragment">
+<p>In fact the fourth component keeps track of what kind of object we have, for other operations as well:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Operation</th>
+<th style="text-align: center;">Fourth component</th>
+<th style="text-align: left;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">point <span class="math inline">\(-\)</span> point</td>
+<td style="text-align: center;"><span class="math inline">\(1 - 1 = 0\)</span></td>
+<td style="text-align: left;">a direction</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">point <span class="math inline">\(+\)</span> direction</td>
+<td style="text-align: center;"><span class="math inline">\(1 + 0 = 1\)</span></td>
+<td style="text-align: left;">a point</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">direction <span class="math inline">\(+\)</span> direction</td>
+<td style="text-align: center;"><span class="math inline">\(0 + 0 = 0\)</span></td>
+<td style="text-align: left;">a direction</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">scalar <span class="math inline">\(\cdot\)</span> direction</td>
+<td style="text-align: center;"><span class="math inline">\(c \cdot 0 = 0\)</span></td>
+<td style="text-align: left;">a direction</td>
+</tr>
+</tbody>
+</table>
+<p>Each of these agrees with our intuition. For example, starting at a point and moving in some direction brings us to another point.</p>
+</div>
+<div class="fragment">
+<p>What about point <span class="math inline">\(+\)</span> point? The fourth component is <span class="math inline">\(1 + 1 = 2\)</span>. That is neither a point (in the form we have been using) nor a direction.</p>
+<p>This also agrees with our intuition: it isn’t clear what it should mean to “add” two locations.</p>
+<p>But recall our convention for the case when the fourth component is not 1: we divide by it. So <span class="math inline">\(\mathbf{p} + \mathbf{q}\)</span> represents the point <span class="math inline">\(\frac{1}{2}(\mathbf{p} + \mathbf{q})\)</span>, which is the point halfway between <span class="math inline">\(\mathbf{p}\)</span> and <span class="math inline">\(\mathbf{q}\)</span>!</p>
+</div>
+</section>
+<section id="points-at-infinity" class="level2">
+<h2 class="anchored" data-anchor-id="points-at-infinity">Points at Infinity</h2>
+<p>So far, we have simply <em>declared</em> that a vector with fourth component zero is a direction.</p>
+<p>But there is another, quite remarkable, way to think about such a vector.</p>
+<div class="fragment">
+<p>Let’s go back to the convention that <span class="math inline">\(\left[\begin{array}{r}x\\y\\z\\h\end{array}\right]\)</span> represents the point <span class="math inline">\(\left(\frac{x}{h}, \frac{y}{h}, \frac{z}{h}\right)\)</span>, and ask what happens as <span class="math inline">\(h\)</span> gets <strong>close</strong> to zero.</p>
+</div>
+<div class="fragment">
+<p>Again, let’s work in the plane to make things easy to draw. We’ll fix <span class="math inline">\(x = 3\)</span> and <span class="math inline">\(y = 2\)</span>, and look at the points represented by</p>
+<p><span class="math display">\[\left[\begin{array}{r}3\\2\\h\end{array}\right]\]</span></p>
+<p>for smaller and smaller values of <span class="math inline">\(h\)</span>.</p>
+</div>
+<div class="fragment">
+<div id="f79d07ec" class="cell" data-execution_count="4">
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Optional-ProjectiveGeometry_files/figure-html/cell-4-output-1.png" width="544" height="357" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>When <span class="math inline">\(h = 1\)</span> we have the point <span class="math inline">\((3, 2)\)</span>. When <span class="math inline">\(h = 1/2\)</span> we have the point <span class="math inline">\((6, 4)\)</span>. When <span class="math inline">\(h = 1/4\)</span> we have the point <span class="math inline">\((12, 8)\)</span>.</p>
+<p>As <span class="math inline">\(h\)</span> shrinks toward zero, the point moves farther and farther away from the origin. But it always moves along the same line, in the direction <span class="math inline">\((3, 2)\)</span>.</p>
+</div>
+<div class="fragment">
+<p>So it is natural to say that, when <span class="math inline">\(h\)</span> reaches zero, the vector</p>
+<p><span class="math display">\[\left[\begin{array}{r}3\\2\\0\end{array}\right]\]</span></p>
+<p>represents a point that is <strong>infinitely far away</strong> in the direction <span class="math inline">\((3, 2)\)</span>.</p>
+<p>We call this a <strong>point at infinity.</strong></p>
+</div>
+<div class="fragment">
+<p>So we now have two ways of thinking about a vector whose last component is zero:</p>
+<ul>
+<li>it is a <strong>direction,</strong> and</li>
+<li>it is a <strong>point at infinity.</strong></li>
+</ul>
+<p>These are really the same idea. A direction is “where you are headed,” and a point at infinity is the place you would reach if you kept heading that way forever.</p>
+</div>
+<div class="fragment">
+<p>This is the starting point of <strong>projective geometry.</strong></p>
+<p>In projective geometry, we extend ordinary space by adding to it all of the points at infinity – one for each direction. Homogeneous coordinates are exactly the right tool for this, because they represent ordinary points and points at infinity in a uniform way. Nothing special has to be done for the points at infinity; they are just vectors, and we can multiply them by matrices like any other vectors.</p>
+</div>
+</section>
+<section id="where-parallel-lines-meet" class="level2">
+<h2 class="anchored" data-anchor-id="where-parallel-lines-meet">Where Parallel Lines Meet</h2>
+<p>Here is one consequence that shows why this idea is so useful in computer graphics.</p>
+<div class="fragment">
+<p>Consider a line that starts at a point <span class="math inline">\(\mathbf{p}\)</span> and heads off in the direction <span class="math inline">\(\mathbf{v}\)</span>. The points on the line are</p>
+<p><span class="math display">\[\mathbf{p} + t\mathbf{v}\]</span></p>
+<p>for <span class="math inline">\(t \geq 0\)</span>. (As we saw above, a point plus a direction is a point.)</p>
+</div>
+<div class="fragment">
+<p>As <span class="math inline">\(t\)</span> grows, where is this line headed? To find out, we can divide all of the components by <span class="math inline">\(t\)</span>, which does not change the point that is represented:</p>
+<p><span class="math display">\[\mathbf{p} + t\mathbf{v} = \left[\begin{array}{c}p_1 + tv_1\\p_2 + tv_2\\p_3+tv_3\\1\end{array}\right]\;\;\text{represents the same point as}\;\;\left[\begin{array}{c}p_1/t + v_1\\p_2/t + v_2\\p_3/t+v_3\\1/t\end{array}\right].\]</span></p>
+</div>
+<div class="fragment">
+<p>As <span class="math inline">\(t\)</span> gets large, this approaches</p>
+<p><span class="math display">\[\left[\begin{array}{c}v_1\\v_2\\v_3\\0\end{array}\right].\]</span></p>
+<p>So the line is headed for the point at infinity <span class="math inline">\(\mathbf{v}\)</span>. That is not too surprising.</p>
+</div>
+<div class="fragment">
+<p>But notice that <span class="math inline">\(\mathbf{p}\)</span> has disappeared! The point at infinity depends only on the direction of the line, and not on where the line started.</p>
+<p>This means that <strong>every line with direction <span class="math inline">\(\mathbf{v}\)</span> is headed for the same point at infinity.</strong></p>
+<p>In other words: in projective geometry, <strong>parallel lines meet</strong> – at a point at infinity.</p>
+</div>
+<div class="fragment">
+<p>Now, this may sound like a mathematical fiction. But you have seen it with your own eyes. When you look down a long straight road or a railroad track, the parallel edges appear to meet at a point in the distance, called the <em>vanishing point.</em></p>
+</div>
+<div class="fragment">
+<p>We can compute the vanishing point. Recall the perspective projection matrix from the lecture, for a viewer located at <span class="math inline">\((0, 0, d)\)</span>:</p>
+<p><span class="math display">\[P = \begin{bmatrix}1&amp;0&amp;0&amp;0\\0&amp;1&amp;0&amp;0\\0&amp;0&amp;0&amp;0\\0&amp;0&amp;-1/d&amp;1\end{bmatrix}.\]</span></p>
+<p>To find out where a set of parallel lines with direction <span class="math inline">\(\mathbf{v}\)</span> will appear to meet on the screen, we simply apply <span class="math inline">\(P\)</span> to the point at infinity <span class="math inline">\(\mathbf{v}\)</span>:</p>
+<p><span class="math display">\[\begin{bmatrix}1&amp;0&amp;0&amp;0\\0&amp;1&amp;0&amp;0\\0&amp;0&amp;0&amp;0\\0&amp;0&amp;-1/d&amp;1\end{bmatrix}\left[\begin{array}{c}v_1\\v_2\\v_3\\0\end{array}\right] = \left[\begin{array}{c}v_1\\v_2\\0\\-v_3/d\end{array}\right].\]</span></p>
+</div>
+<div class="fragment">
+<p>The result has a fourth component that is <strong>not zero</strong> (as long as <span class="math inline">\(v_3 \neq 0\)</span>). So it represents an ordinary point on the screen, namely</p>
+<p><span class="math display">\[\left(\frac{-d\,v_1}{v_3},\;\frac{-d\,v_2}{v_3}\right).\]</span></p>
+<p>The perspective projection has taken a point that is infinitely far away, and mapped it to an ordinary point that we can plot. That point is the vanishing point.</p>
+</div>
+<div class="fragment">
+<p>Let’s try it. Here is a set of “railroad tracks”: three parallel rails, lying on the ground, all with direction <span class="math inline">\(\mathbf{v} = (1, 0, -2)\)</span>, along with some ties connecting them. The viewer is at distance <span class="math inline">\(d = 4\)</span>.</p>
+<p>Each point of the tracks has been projected using <span class="math inline">\(P\)</span>. The red star is the single point that we get by applying <span class="math inline">\(P\)</span> to the direction <span class="math inline">\(\mathbf{v}\)</span> itself, which is <span class="math inline">\(\left(\frac{-4 \cdot 1}{-2}, \frac{-4 \cdot 0}{-2}\right) = (2, 0).\)</span></p>
+</div>
+<div class="fragment">
+<div id="2e6bad9d" class="cell" data-execution_count="5">
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Optional-ProjectiveGeometry_files/figure-html/cell-5-output-1.png" width="540" height="210" class="figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment">
+<p>The three rails are parallel in three dimensions, so they never meet. But their images on the screen do appear to meet, and they meet exactly at the image of their shared point at infinity.</p>
+<p>This is how perspective drawing works, and it is why the mathematics of computer graphics, computer vision, and photography is built on projective geometry.</p>
+</div>
+
+
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

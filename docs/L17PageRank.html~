@@ -1,0 +1,1277 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>l17pagerank – Geometric Algorithms</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-0dbbca01a3eb91c5544239273a0f147d.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="nav-sidebar docked slimcontent quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./L17PageRank.html">PageRank</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+      <button type="button" class="btn quarto-search-button" aria-label="Search" onclick="window.quartoOpenSearch();">
+        <i class="bi bi-search"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
+    <div class="pt-lg-2 mt-2 text-left sidebar-header">
+      <a href="./index.html" class="sidebar-logo-link">
+      <img src="./images/DiagramAR-icon.png" alt="" class="sidebar-logo light-content py-0 d-lg-inline d-none">
+      <img src="./images/DiagramAR-icon.png" alt="" class="sidebar-logo dark-content py-0 d-lg-inline d-none">
+      </a>
+      </div>
+        <div class="mt-2 flex-shrink-0 align-items-center">
+        <div class="sidebar-search">
+        <div id="quarto-search" class="" title="Search"></div>
+        </div>
+        </div>
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./landing_page.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Preface</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L01LinearEquations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Equations</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L02RowReductions.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Gaussian Elimination</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L03VectorEquations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Vector Equations</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L04Axb.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text"><span class="math inline">\(A\mathbf{x} = \mathbf{b}\)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L05LinearIndependence.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Independence</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L06LinearTransformations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Transformations</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L07GeometricTransformations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Geometric Transformations and Determinants</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L08MatrixOperations.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Matrix Algebra</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L09MatrixInverse.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Inverse of a Matrix</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L10MarkovChains.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Markov Chains</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L11ComputerGraphics.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Computer Graphics</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L12Subspaces.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Subspaces</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L13DimensionRank.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Dimension and Rank</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L14Eigenvectors.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Eigenvectors and Eigenvalues</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L15CharacteristicEqn.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Characteristic Equation</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L16Diagonalization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Diagonalization</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L17PageRank.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">PageRank</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L18Orthogonality.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Analytic Geometry in <span class="math inline">\(\mathbb{R}^n\)</span></span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L19OrthogonalSets.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Cosine Similarity and Orthogonal Sets</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L20Projection.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Orthogonal Projection</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L21LeastSquares.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Least Squares</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L22LinearModels.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Linear Models</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L23SymmetricMatrices.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Symmetric Matrices</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L24ConstrainedOptimization.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Constrained Optimization</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L25SVD.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">The Singular Value Decomposition</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./L26ApplicationsOfSVD.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Using the SVD</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./postscript.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Postscript</span></a>
+  </div>
+</li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#pagerank" id="toc-pagerank" class="nav-link active" data-scroll-target="#pagerank">PageRank</a></li>
+  <li><a href="#the-history" id="toc-the-history" class="nav-link" data-scroll-target="#the-history">The History</a></li>
+  <li><a href="#random-walks" id="toc-random-walks" class="nav-link" data-scroll-target="#random-walks">Random Walks</a>
+  <ul class="collapse">
+  <li><a href="#random-walks-on-directed-graphs" id="toc-random-walks-on-directed-graphs" class="nav-link" data-scroll-target="#random-walks-on-directed-graphs">Random Walks on Directed Graphs</a></li>
+  </ul></li>
+  <li><a href="#pagerank-1" id="toc-pagerank-1" class="nav-link" data-scroll-target="#pagerank-1">PageRank</a>
+  <ul class="collapse">
+  <li><a href="#example." id="toc-example." class="nav-link" data-scroll-target="#example.">Example.</a></li>
+  <li><a href="#further-reading" id="toc-further-reading" class="nav-link" data-scroll-target="#further-reading">Further Reading</a></li>
+  </ul></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content page-columns page-full" id="quarto-document-content" tabindex="-1"><header id="title-block-header" class="quarto-title-block"></header>
+
+
+
+
+<!--
+This comment somehow suppresses the title page
+-->
+<section id="pagerank" class="level2">
+<h2 class="anchored" data-anchor-id="pagerank">PageRank</h2>
+<div class="columns">
+<div class="column" style="width:45%;">
+<div class="ctrd">
+<p><img src="images/Page-et-Brin.jpeg" height="400"></p>
+<p><strong>Larry Page</strong> and <strong>Sergey Brin</strong></p>
+</div>
+</div><div class="column" style="width:45%;">
+<div class="ctrd">
+<p><img src="images/pagrank-paper.png" height="400"></p>
+<p>The <strong>PageRank</strong> paper</p>
+</div>
+</div>
+</div>
+</section>
+<section id="the-history" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="the-history">The History</h2>
+<p>Today we’ll study an algorithm that is probably important in your life: Google’s PageRank.</p>
+
+<div class="no-row-height column-margin column-container"><div class="">
+<p>Many parts of this page are based on <em>Linear Algebra and its Applications,</em> by David C. Lay</p>
+</div></div><p>Let’s set the stage.</p>
+<p>The World Wide Web started becoming widely used in 1994.</p>
+<p>By 1998 the Web had become an indispensable information resource.</p>
+<p>However, the problem of effectively searching the Web for relevant information was not well addressed. A number of large search engines were available, with names that are now forgotten: <em>Alta Vista, Lycos, Excite,</em> and others.</p>
+<div class="fragment">
+<p>At present, most of them are no longer in existence, because Google emerged in 1998 and came to dominate Web search almost overnight.</p>
+<p>How did this happen?</p>
+</div>
+<p>As background: a typical search engine uses a two-step process to retrieve pages related to a user’s query.</p>
+<p>In the first step, basic text processing is done to find all documents that contain the query terms. Due to the massive size of the Web, this first step can result in thousands to millions of retrieved pages related to the query.</p>
+<p>Some of these pages are important, but most are not.</p>
+<div class="fragment">
+<p>The problem that Google solved better than it competitors is deciding the <strong>ordering</strong> in which the resulting search results are presented. This is crucial: a user wants to find the “correct” or “best” item at the top of the search results.</p>
+<p>By displaying the most relevant pages at the top of the list returned each query, Google makes its search results very useful. The algorithm that gave Google this advantage is called <strong>PageRank.</strong></p>
+</div>
+<p><strong>The Insight</strong></p>
+<p>Around 1998, the limitations of standard search engines, which just used term frequency, we becoming apparent. A number of researchers were thinking about using additional sources of information to “rate” pages.</p>
+<div class="fragment">
+<p>The key idea that a number of researchers hit on was this: <em>links are endorsements.</em></p>
+<p>When a first page contains a link to a second page, that is an indication that the author of the first page thinks the second page is worth looking at. If the first and second pages both contain the same query terms, it is likely that the second page is an important page with respect to that query term.</p>
+</div>
+<div class="fragment">
+<p>Consider a set of web pages, for a single query term (say “car manufacturers”) with this linking structure:</p>
+<p><img src="images/hub-authority.jpg" class="img-fluid" width="300"></p>
+</div>
+<div class="fragment">
+<p>It may be clear that the links between pages contain useful information. But what is the best way to extract that information in the form of rankings?</p>
+</div>
+<p>Here is the strategy that Brin and Page used:</p>
+<p>From <strong>“The anatomy of a large-scale hypertextual Web search engine”</strong> (1998):</p>
+<div class="ctrd">
+<p><img src="images/pagerank-quote.png" class="img-fluid" width="550"></p>
+</div>
+<div class="fragment">
+<p>Today we’ll study this algorithm, see how to implement it, and understand that what it is really about is Markov Chains and eigenvectors.</p>
+</div>
+</section>
+<section id="random-walks" class="level2">
+<h2 class="anchored" data-anchor-id="random-walks">Random Walks</h2>
+<p>We start with the notion of a <strong>random walk.</strong></p>
+<div class="fragment">
+<p>A random walk is a model of many sorts of processes that occur on graphs.</p>
+<p>Let us fix a graph <span class="math inline">\(G\)</span>. A random walk models the movement of an object on this graph.</p>
+</div>
+<div class="fragment">
+<p>We assume that the object moves from node to node in <span class="math inline">\(G\)</span>, one move per time step <span class="math inline">\(t.\)</span> At time <span class="math inline">\(t\)</span> the object is at node <span class="math inline">\(k\)</span> (say) and at the next time <span class="math inline">\(t+1\)</span> it moves to another node chosen <strong>at random</strong> from among the outgoing edges.</p>
+</div>
+<p>For our initial discussion, we will assume that <span class="math inline">\(G\)</span> is the line graph:</p>
+<p><img src="images/Lay-fig-10-3.jpg" class="img-fluid" width="650"></p>
+<div class="fragment">
+<p>This is a graph in which each node is connected to two neighbors. It’s natural to identify the nodes with the integers <span class="math inline">\(k = 1,\dots,n.\)</span></p>
+</div>
+<div class="fragment">
+<p>An example application of this model would be a waiting line (or ‘queue’) like at a grocery store. The current node corresponds to the number of people in the queue. Given some number of people in the queue, only one of two things happens: either a person leaves the queue or a person joins the queue.</p>
+<p>In fact, this sort of model is used for jobs running in a CPU – it is studied in CS350.</p>
+</div>
+<p>Now, here is a cool idea:</p>
+<div class="ctrd">
+<p><font color="blue">We can describe a random walk on <span class="math inline">\(G\)</span> as a <strong>Markov chain.</strong></font></p>
+</div>
+<div class="fragment">
+<p>The way to interpret the steady-state of the Markov chain in terms of the random walk is:</p>
+<p>Let the chain (random walk) start in the given state. At some long time in the future, make an observation of the state that the chain is in. Then the steady-state distribution gives, for each state, the probability that the chain is in that state when we make our observation.</p>
+</div>
+<p>As a reminder, recall these facts about a Markov Chain.</p>
+<p>For a Markov Chain having transition matrix <span class="math inline">\(P\)</span>:</p>
+<ul>
+<li>The largest eigenvalue of <span class="math inline">\(P\)</span> is 1.</li>
+<li>If <span class="math inline">\(P\)</span> is regular, then
+<ul>
+<li>There is only one eigenvalue equal to 1</li>
+<li>The chain will converge to the corresponding eigenvector as its <em>unique steady-state.</em></li>
+</ul></li>
+<li>“<span class="math inline">\(P\)</span> is regular” means that for some <span class="math inline">\(k&gt;0\)</span>, all entries in <span class="math inline">\(P^k\)</span> are nonzero.</li>
+</ul>
+<section id="random-walks-on-directed-graphs" class="level3">
+<h3 class="anchored" data-anchor-id="random-walks-on-directed-graphs">Random Walks on Directed Graphs</h3>
+<div class="fragment">
+<p>Now let’s consider a random walk on a more interesting kind of graph: a <strong>directed</strong> graph.</p>
+<p>In this graph, all edges are “one-way streets” – nodes are joined not by lines but by arrows. The chain can move from vertex to vertex, but only in the directions allowed by the arrows.</p>
+<p>At each node, there is an equal probability of departing along any of the outgoing arrows.</p>
+</div>
+<div class="fragment">
+<p>An example of a directed graph is</p>
+<div class="ctrd">
+<p><img src="images/deeper-pagerank-fig.jpg" height="350"></p>
+</div>
+</div>
+<div class="fragment">
+<p>The transition matrix for this graph is:</p>
+<p><span class="math display">\[P = \begin{bmatrix}
+0&amp;0&amp;1/3&amp;0&amp;0&amp;0\\
+1/2&amp;0&amp;1/3&amp;0&amp;0&amp;0\\
+1/2&amp;0&amp;0&amp;0&amp;0&amp;0\\
+0&amp;0&amp;0&amp;0&amp;1/2&amp;1\\
+0&amp;0&amp;1/3&amp;1/2&amp;0&amp;0\\
+0&amp;0&amp;0&amp;1/2&amp;1/2&amp;0
+\end{bmatrix}\]</span></p>
+</div>
+<div class="fragment">
+<p>We can conclude that this matrix is <strong>not</strong> regular. Why?</p>
+</div>
+<div class="fragment">
+<p>One reason we can conclude this is the column of zeros (column 2).</p>
+<p>Any power of <span class="math inline">\(P\)</span> will preserve this column of zeros.</p>
+</div>
+</section>
+</section>
+<section id="pagerank-1" class="level2 page-columns page-full">
+<h2 class="anchored" data-anchor-id="pagerank-1">PageRank</h2>
+<p>There are many ways to use link structure to infer which pages are most important.</p>
+<p>There was a lot of experimentation in the late 1990s with various methods.</p>
+<div class="fragment">
+<p>Here are some examples of link structures found in the Web.</p>
+<p>Each node is a Web page, and each edge is a link from one Web page to another.</p>
+<div class="columns">
+<div class="column" style="width:45%;">
+<p><img src="images/tomlinson-1.png" height="350"></p>
+</div><div class="column" style="width:45%;">
+<p><img src="images/tomlinson-2.png" height="350"></p>
+</div>
+</div>
+</div>
+<p>Why did Page and Brin settle on the <strong>random walk</strong> as the basis for their approach?</p>
+<p>In fact, the intuiution they started from was simpler:</p>
+<div class="ctrd">
+<p>Their insight was just to say that <font color="blue">a page is ‘important’ if many ‘important’ pages link to it.</font></p>
+</div>
+<div class="fragment">
+<p>More precisely, this definition of ‘importance’ is:</p>
+<p><span class="math display">\[\small\text{Importance of page $i$} = \\
+\sum_j \text{(Importance of page $j$)}\cdot\text{(Probability of going from page $j$ to page $i$.)}\]</span></p>
+</div>
+<div class="fragment">
+<p>This is a very intuitive definition of importance.</p>
+<p>There is a bit of a issue however – it is self-referential!</p>
+<p>The ‘importance’ of a page appears on both sides of the equation.</p>
+<p>How can we solve this equation to get a fixed ‘importance’ for a given page?</p>
+</div>
+<p>Answering this question is where the random walk comes in.</p>
+<div class="fragment">
+<p>Let’s define a vector <span class="math inline">\(\mathbf{x}\)</span> to hold importance:</p>
+<p><span class="math display">\[ \mathbf{x} = \begin{bmatrix}\text{importance of page 1}\\\text{importance of page 2}\\\vdots\\\text{importance of page n}\end{bmatrix} \]</span></p>
+</div>
+<div class="fragment">
+<p>And let’s define <span class="math inline">\(P\)</span> as the transition matrix of the Markov Chain defined by the link structure of the pages:</p>
+<p><span class="math display">\[ P_{ij} = \text{probability of going from page } j \text{ to page } i \text{ in a random walk}\]</span></p>
+</div>
+<div class="fragment">
+<p>What Page and Brin observed was that this equation</p>
+<p><span class="math display">\[\small\text{Importance of page $i$} = \]</span> <span class="math display">\[ \sum_j \text{(Importance of page $j$)}\cdot\text{(Probability of going from page $j$ to page $i$.)}\]</span></p>
+</div>
+<div class="fragment">
+<p>is the same as:</p>
+<p><span class="math display">\[\mathbf{x} = P\mathbf{x}\]</span></p>
+</div>
+<div class="fragment">
+<p>Which is the equation defining the steady state of the Markov chain <span class="math inline">\(P\)</span>.</p>
+</div>
+<p>Now we are ready to understand what Page and Brin were saying in 1998:</p>
+<blockquote class="blockquote">
+<p>PageRank can be thought of as a model of user behavior. We assume there is a “random surfer” who is given a web page at random and keeps clicking on links, never hitting “back” but eventually gets bored and starts on another random page. The probability that the random surfer visits a page is its PageRank.</p>
+</blockquote>
+<div class="fragment">
+<p>What they are implying is that a random surfer should visit important pages more often and unimportant pages less often.</p>
+</div>
+<p>The way to interpret this precisely is:</p>
+<p>&nbsp; 1. Form the graph that encodes the connections between Web pages that are retrieved for a particular query.</p>
+<div class="fragment">
+<p>&nbsp; 2. Construct a Markov chain that corresponds to a random walk on this graph.</p>
+</div>
+<div class="fragment">
+<p>&nbsp; 3. Rank-order the pages according to their probability in the Markov chain’s steady state.</p>
+</div>
+
+<div class="no-row-height column-margin column-container"><div class="">
+<p>There is a nice visualization <a href="https://twitter.com/i/status/1326404289997103104">here</a>.</p>
+</div></div><div class="fragment">
+<p>So let’s try to make this work and see what happens.</p>
+</div>
+<section id="example." class="level3">
+<h3 class="anchored" data-anchor-id="example.">Example.</h3>
+<p>Assume a set of Web pages have been selected based on a text query, eg, pages related to “personal 737 jets.”</p>
+<p>These pages have various links between them, as represented by this graph:</p>
+<div class="ctrd">
+<p><img src="images/deeper-pagerank-fig.jpg" height="350"></p>
+</div>
+<div class="fragment">
+<p>Let’s construct the unique steady-state distribution for a random walk on this graph, if it exists. That is, we will construct the PageRank for this set of Web pages.</p>
+</div>
+<div class="fragment">
+<p>The key question we must ask is <strong>whether a unique steady state exists.</strong></p>
+</div>
+<section id="step-1." class="level4">
+<h4 class="anchored" data-anchor-id="step-1.">Step 1.</h4>
+<p>Assume there are <span class="math inline">\(n\)</span> pages to be ranked. Construct an <span class="math inline">\(n\times n\)</span> transition matrix for the Markov chain.</p>
+<p>Set the Markov chain transitions so that each outgoing link from a node has equal probability of being taken.</p>
+<div class="fragment">
+<p>We have already seen the transition matrix for this graph:</p>
+<p><span class="math display">\[P = \begin{bmatrix}
+0&amp;0&amp;1/3&amp;0&amp;0&amp;0\\
+1/2&amp;0&amp;1/3&amp;0&amp;0&amp;0\\
+1/2&amp;0&amp;0&amp;0&amp;0&amp;0\\
+0&amp;0&amp;0&amp;0&amp;1/2&amp;1\\
+0&amp;0&amp;1/3&amp;1/2&amp;0&amp;0\\
+0&amp;0&amp;0&amp;1/2&amp;1/2&amp;0
+\end{bmatrix}\]</span></p>
+<p>We have observed that this transition matrix is <strong>not</strong> regular, because for any <span class="math inline">\(P^k, k&gt;0,\)</span> the second column will be zero.</p>
+</div>
+<div class="fragment">
+<p>To address this, let’s ask why it happens.</p>
+<p>The reason that column 2 of <span class="math inline">\(P\)</span> is zero is that the Web page corresponding to node 2 has no links embedded in it, so there is nowhere to go from this page. Of course this will happen a lot in an arbitrary collection of Web pages.</p>
+</div>
+<div class="fragment">
+<p>Note that Page and Brin say that the random surfer will occasionally “start on another random page.” In other words, it seems reasonable that when reaching a page with no embedded links, the surfer chooses another page at random.</p>
+<p>So this motivates the first adjustment to <span class="math inline">\(P\)</span>:</p>
+</div>
+</section>
+<section id="step-2." class="level4">
+<h4 class="anchored" data-anchor-id="step-2.">Step 2.</h4>
+<p>Form the matrix <span class="math inline">\(P'\)</span> as follows: for each column in <span class="math inline">\(P\)</span> that is entirely zeros, replace it with a column in which each entry is <span class="math inline">\(1/n\)</span>.</p>
+<p>In our example:</p>
+<p><span class="math display">\[\tiny P = \begin{bmatrix}
+0&amp;0&amp;1/3&amp;0&amp;0&amp;0\\
+1/2&amp;0&amp;1/3&amp;0&amp;0&amp;0\\
+1/2&amp;0&amp;0&amp;0&amp;0&amp;0\\
+0&amp;0&amp;0&amp;0&amp;1/2&amp;1\\
+0&amp;0&amp;1/3&amp;1/2&amp;0&amp;0\\
+0&amp;0&amp;0&amp;1/2&amp;1/2&amp;0
+\end{bmatrix} \;\;{\rightarrow}\;\;
+P' = \begin{bmatrix}
+0&amp;1/n&amp;1/3&amp;0&amp;0&amp;0\\
+1/2&amp;1/n&amp;1/3&amp;0&amp;0&amp;0\\
+1/2&amp;1/n&amp;0&amp;0&amp;0&amp;0\\
+0&amp;1/n&amp;0&amp;0&amp;1/2&amp;1\\
+0&amp;1/n&amp;1/3&amp;1/2&amp;0&amp;0\\
+0&amp;1/n&amp;0&amp;1/2&amp;1/2&amp;0
+\end{bmatrix}\;\;=\;\;
+\begin{bmatrix}
+0&amp;1/6&amp;1/3&amp;0&amp;0&amp;0\\
+1/2&amp;1/6&amp;1/3&amp;0&amp;0&amp;0\\
+1/2&amp;1/6&amp;0&amp;0&amp;0&amp;0\\
+0&amp;1/6&amp;0&amp;0&amp;1/2&amp;1\\
+0&amp;1/6&amp;1/3&amp;1/2&amp;0&amp;0\\
+0&amp;1/6&amp;0&amp;1/2&amp;1/2&amp;0
+\end{bmatrix}\]</span></p>
+<div class="fragment">
+<p>Nonetheless, even after this change, <span class="math inline">\(P'\)</span> can fail to be regular.</p>
+<p>In other words, for an arbitrary set of web pages, there is no guarantee that their transition matrix will be regular.</p>
+</div>
+<div class="fragment">
+<p>Once again, let’s read the words of Page and Brin closely: the surfer “eventually gets bored and starts on another random page.”</p>
+</div>
+</section>
+<section id="step-3." class="level4">
+<h4 class="anchored" data-anchor-id="step-3.">Step 3.</h4>
+<p>In practice this means that there a small probability that the surfer will jump from any page to any other page at random.</p>
+<p>Let’s call this small probability <span class="math inline">\(\alpha.\)</span></p>
+<div class="fragment">
+<p>We can’t just add <span class="math inline">\(\alpha\)</span> to every entry in <span class="math inline">\(P'\)</span>, because then the columns of the new matrix would not sum to 1.</p>
+</div>
+<div class="fragment">
+<p>Instead we decrease each entry in <span class="math inline">\(P'\)</span> by a factor of <span class="math inline">\((1-\alpha)\)</span>, and then add <span class="math inline">\({\alpha}/{n}\)</span> to it.</p>
+<p>So we compute the final transition matrix <span class="math inline">\(P''\)</span> as:</p>
+<p><span class="math display">\[P''_{ij} = (1-\alpha)P'_{ij} + \frac{\alpha}{n}.\]</span></p>
+</div>
+<div class="fragment">
+<p>We can write this as a matrix equation:</p>
+<p><span class="math display">\[P'' = (1-\alpha)P' + \frac{\alpha}{n} \mathbf{1}\]</span></p>
+<p>where <span class="math inline">\(\mathbf{1}\)</span> is an <span class="math inline">\(n\times n\)</span> matrix of 1’s.</p>
+</div>
+<div class="fragment">
+<p>In our example, let’s say that <span class="math inline">\(\alpha = 1/10\)</span> (in reality it would be smaller). So <span class="math inline">\(\alpha/n = 1/60.\)</span></p>
+<p>Then:</p>
+<p><span class="math display">\[ \tiny P' \begin{bmatrix}
+0&amp;1/6&amp;1/3&amp;0&amp;0&amp;0\\
+1/2&amp;1/6&amp;1/3&amp;0&amp;0&amp;0\\
+1/2&amp;1/6&amp;0&amp;0&amp;0&amp;0\\
+0&amp;1/6&amp;0&amp;0&amp;1/2&amp;1\\
+0&amp;1/6&amp;1/3&amp;1/2&amp;0&amp;0\\
+0&amp;1/6&amp;0&amp;1/2&amp;1/2&amp;0
+\end{bmatrix} \;\;{\rightarrow}\;\; P'' = \begin{bmatrix}
+1/60&amp;1/6&amp;19/60&amp;1/60&amp;1/60&amp;1/60\\
+7/15&amp;1/6&amp;19/60&amp;1/60&amp;1/60&amp;1/60\\
+7/15&amp;1/6&amp;1/60&amp;1/60&amp;1/60&amp;1/60\\
+1/60&amp;1/6&amp;1/60&amp;1/60&amp;7/15&amp;11/12\\
+1/60&amp;1/6&amp;19/60&amp;7/15&amp;1/60&amp;1/60\\
+1/60&amp;1/6&amp;1/60&amp;7/15&amp;7/15&amp;1/60
+\end{bmatrix}\]</span></p>
+</div>
+<div class="fragment">
+<p>Obviously, <span class="math inline">\(P''\)</span> is regular, because all its entries are positive (they are at least <span class="math inline">\(\alpha/n.\)</span>)</p>
+</div>
+<div class="fragment">
+<p><span class="math inline">\(P''\)</span> is the Markov Chain that Brin and Page defined, and which is used by PageRank to rank pages in response to a Google search.</p>
+</div>
+</section>
+<section id="step-4." class="level4">
+<h4 class="anchored" data-anchor-id="step-4.">Step 4.</h4>
+<p>Compute the steady-state of <span class="math inline">\(P''\)</span>, and rank pages according to their magnitude in the resulting vector.</p>
+<p>We can do this by solving <span class="math inline">\(P''\mathbf{x} = \mathbf{x}\)</span>, or we can compute the eigenvectors of <span class="math inline">\(P''\)</span> and use the eigenvector that corresponds to <span class="math inline">\(\lambda = 1.\)</span></p>
+<div class="fragment">
+<p>For the example <span class="math inline">\(P''\)</span>, we find that the steady-state vector is:</p>
+<p><span class="math inline">\(\mathbf{x} = \begin{bmatrix}0.037\\0.054\\0.041\\0.375\\0.206\\0.286\end{bmatrix}\)</span></p>
+</div>
+<div class="fragment">
+<p>So the final ranking of pages is: 4, 6, 5, 2, 3, 1.</p>
+<p>This is the order that PageRank would display its results, with page 4 at the top of the list.</p>
+</div>
+<p>Let’s see how to do <strong>Step 4</strong> in Python:</p>
+<div class="fragment">
+<div id="fb6feea7" class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Here is the P'' matrix as computed in steps 1 through 3.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> np.array([</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>[<span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">6</span>, <span class="fl">19.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>,  <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>],</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>[<span class="fl">7.</span><span class="op">/</span><span class="dv">15</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">6</span>, <span class="fl">19.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>,  <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>],</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>[<span class="fl">7.</span><span class="op">/</span><span class="dv">15</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">6</span>,  <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>,  <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>],</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>[<span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">6</span>,  <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">7.</span><span class="op">/</span><span class="dv">15</span>, <span class="fl">11.</span><span class="op">/</span><span class="dv">12</span>],</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>[<span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">6</span>, <span class="fl">19.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">7.</span><span class="op">/</span><span class="dv">15</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>,  <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>],</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>[<span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">1.</span><span class="op">/</span><span class="dv">6</span>,  <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>, <span class="fl">7.</span><span class="op">/</span><span class="dv">15</span>, <span class="fl">7.</span><span class="op">/</span><span class="dv">15</span>,  <span class="fl">1.</span><span class="op">/</span><span class="dv">60</span>]</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>])</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>eigenvalues, eigenvectors <span class="op">=</span> np.linalg.eig(P)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(np.real(eigenvalues))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[ 1.          0.61008601 -0.08958752 -0.37049849 -0.45       -0.45      ]</code></pre>
+</div>
+</div>
+</div>
+<div class="fragment">
+<div id="93cfac58" class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># find the location of the largest eigenvalue (1), </span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># by computing the indices that would sort the eigenvalues</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># from smallest to largest</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>indices <span class="op">=</span> np.argsort(eigenvalues)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># and take the index of the largest eigenvalue</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>principal <span class="op">=</span> indices[<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(principal)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>0</code></pre>
+</div>
+</div>
+</div>
+<div class="fragment">
+<div id="e5cb8f04" class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># using the index of the largest eigenvalue, extract</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># the corresponding eigenvector (the steady state vector)</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>steadyState <span class="op">=</span> np.real(eigenvectors[:,principal])</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>steadyState <span class="op">=</span> steadyState<span class="op">/</span>np.<span class="bu">sum</span>(steadyState)</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(steadyState)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[0.03721197 0.05395735 0.04150565 0.37508082 0.20599833 0.28624589]</code></pre>
+</div>
+</div>
+</div>
+<div class="fragment">
+<div id="c8927b68" class="cell" data-execution_count="6">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># find the order of the pages in the steady state vector</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># this function sorts from smallest to largest (reverse of what we want)</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>reverseOrder <span class="op">=</span> np.argsort(steadyState)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(reverseOrder)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[0 2 1 4 5 3]</code></pre>
+</div>
+</div>
+</div>
+<div class="fragment">
+<div id="651efeed" class="cell" data-execution_count="7">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># reverse the order to get the most important page first</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"># and add one to convert from zero indexing to indexing of example</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>order <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> reverseOrder[::<span class="op">-</span><span class="dv">1</span>]</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'final order = </span><span class="sc">{}</span><span class="st">'</span>.<span class="bu">format</span>(order))</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">'importance = </span><span class="sc">{}</span><span class="st">'</span>.<span class="bu">format</span>(steadyState[order<span class="op">-</span><span class="dv">1</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>final order = [4 6 5 2 3 1]
+importance = [0.37508082 0.28624589 0.20599833 0.05395735 0.04150565 0.03721197]</code></pre>
+</div>
+</div>
+<div class="ctrd">
+<p><img src="images/deeper-pagerank-fig.jpg" height="350"></p>
+</div>
+</div>
+</section>
+</section>
+<section id="further-reading" class="level3">
+<h3 class="anchored" data-anchor-id="further-reading">Further Reading</h3>
+<p><a href="./Optional-PowerMethod.html">Computing PageRank: the Power Method. This is optional material; not required.</a></p>
+
+
+</section>
+</section>
+
+<a onclick="window.scrollTo(0, 0); return false;" role="button" id="quarto-back-to-top"><i class="bi bi-arrow-up"></i> Back to top</a></main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
