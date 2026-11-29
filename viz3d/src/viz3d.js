@@ -202,18 +202,130 @@ function texMath(src) {
     return out;
 }
 
-// text: plain text with $math$ in it; if allMath, the whole string is math
-function typeset(el, text, allMath) {
-    el.textContent = '';
-    if (allMath) { el.append(texMath(String(text))); return; }
-    String(text).split('$').forEach((part, k) => {
-        if (!part) return;
-        if (k % 2) el.append(texMath(part));
-        else part.split('\n').forEach((piece, i) => {          // a newline starts a new line
-            if (i) el.append(document.createElement('br'));
-            el.append(piece);
-        });
+// Which of the page's own math renderers is ready: KaTeX (the slides) or
+// MathJax (the book).  Both are loaded from the network by the page itself,
+// so for a moment after loading -- or for good, offline -- there is neither.
+function mathRenderer() {
+    if (window.katex && typeof window.katex.render === 'function') return 'katex';
+    const MJ = window.MathJax;
+    if (MJ && typeof MJ.tex2chtmlPromise === 'function' && MJ.startup && MJ.startup.document) {
+        // MathJax must first finish typesetting the page's own math: asking it
+        // to refresh its styles before then leaves the page's math unset
+        if (mathJaxSettled === null) {
+            mathJaxSettled = false;
+            Promise.resolve(MJ.startup.promise).then(() => { mathJaxSettled = true; },
+                                                     () => { mathJaxSettled = true; });
+        }
+        if (mathJaxSettled) return 'mathjax';
+    }
+    return null;
+}
+let mathJaxSettled = null;
+
+// MathJax output for a piece of TeX, kept so that a label that is set again
+// and again (while something is being dragged) costs nothing after the first time
+const mathJaxCache = new Map();
+function mathJaxNode(tex) {
+    if (mathJaxCache.has(tex)) return mathJaxCache.get(tex).then(n => n && n.cloneNode(true));
+    const made = window.MathJax.tex2chtmlPromise(tex, { display: false }).then(node => {
+        if (node.querySelector('mjx-merror, [data-mjx-error]')) return null;
+        // a label is not a place to tab to, or to open MathJax's menu from
+        node.removeAttribute('tabindex');
+        return node;
+    }).catch(() => null);
+    if (mathJaxCache.size > 400) mathJaxCache.clear();
+    mathJaxCache.set(tex, made);
+    return made.then(n => n && n.cloneNode(true));
+}
+
+// labels set before the page's renderer was ready, to be set again when it is
+const mathWaiting = new Map();
+
+// MathJax adds the styles its output needs when asked; ask once per frame
+let mathJaxStylesPending = false;
+function refreshMathJaxStyles() {
+    if (mathJaxStylesPending) return;
+    mathJaxStylesPending = true;
+    requestAnimationFrame(() => {
+        mathJaxStylesPending = false;
+        try {
+            window.MathJax.startup.document.clear();
+            window.MathJax.startup.document.updateDocument();
+        } catch (e) { /* the labels are still readable without it */ }
     });
+}
+
+// Set a label.  text: plain text with $math$ in it; if allMath, the whole
+// string is math.  The math is typeset by the page's own renderer, so that
+// it matches the math in the surrounding text; texMath() above is used until
+// that renderer is ready, and for anything the renderer rejects.
+function typeset(el, text, allMath) {
+    text = String(text);
+    const how = mathRenderer();
+    const key = `${how}|${allMath ? 'M' : 'T'}|${text}`;
+    if (el.__vizKey === key) return;                 // already shows exactly this
+    el.__vizKey = key;
+    const parts = allMath ? [{ math: true, s: text }]
+        : text.split('$').map((s, k) => ({ math: k % 2 === 1, s })).filter(p => p.s);
+    const build = nodes => {
+        el.textContent = '';
+        parts.forEach((p, i) => {
+            if (p.math) { el.append(nodes[i]); return; }
+            p.s.split('\n').forEach((piece, n) => {          // a newline starts a new line
+                if (n) el.append(document.createElement('br'));
+                el.append(piece);
+            });
+        });
+    };
+    const plain = () => build(parts.map(p => p.math ? texMath(p.s) : null));
+    if (!how) {
+        plain();
+        mathWaiting.set(el, [text, allMath]);
+        return;
+    }
+    mathWaiting.delete(el);
+    const wrap = node => {
+        const span = document.createElement('span');
+        span.className = 'viz-tex';
+        if (node) span.append(node);
+        return span;
+    };
+    const tex = s => s.replace(/°/g, '^\\circ');
+    if (how === 'katex') {
+        build(parts.map(p => {
+            if (!p.math) return null;
+            const span = wrap();
+            try {
+                window.katex.render(tex(p.s), span, { throwOnError: true, strict: 'ignore' });
+                return span;
+            } catch (e) { return texMath(p.s); }
+        }));
+        return;
+    }
+    // MathJax answers asynchronously.  Until it does, keep what is already
+    // shown if that came from MathJax (no flicker while a label is changing).
+    if (!el.__vizRendered) plain();
+    Promise.all(parts.map(p => !p.math ? null
+        : mathJaxNode(tex(p.s)).then(node => node ? wrap(node) : texMath(p.s))))
+        .then(nodes => {
+            if (el.__vizKey !== key) return;          // the label has changed again since
+            build(nodes);
+            el.__vizRendered = true;
+            refreshMathJaxStyles();
+        });
+}
+
+// once the page's renderer arrives, set the waiting labels again
+function upgradeMathWhenReady() {
+    let tries = 0;
+    const timer = setInterval(() => {
+        if (mathRenderer()) {
+            clearInterval(timer);
+            const waiting = [...mathWaiting];
+            mathWaiting.clear();
+            for (const [el, [text, allMath]] of waiting) if (el.isConnected) typeset(el, text, allMath);
+        } else if (++tries > 120) clearInterval(timer);       // half a minute: give up, keep texMath
+    }, 250);
 }
 
 class Figure {
@@ -1993,5 +2105,6 @@ function init() {
     }
 }
 
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-else init();
+function begin() { init(); upgradeMathWhenReady(); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin);
+else begin();

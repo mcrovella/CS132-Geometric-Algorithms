@@ -433,6 +433,30 @@ slides and book, and add it to the slides before the vector-field illustration.
   SVD mode checked against numpy for the lecture example (1.279, 0.489).
   Nothing else in L25 has been converted.
 
+## Labels are typeset by the page's own math renderer (Mark, 2026-11-29)
+
+- `typeset()` in `src/viz3d.js` now sends each `$...$` segment of a label to
+  the renderer the page already loads for its text: KaTeX on the slides
+  (`katex.render`, synchronous), MathJax 4 in the book
+  (`MathJax.tex2chtmlPromise`, asynchronous, results cached per TeX string).
+  The hand-written `texMath()` is kept as the fallback: it is used until the
+  renderer has loaded, for good when offline, and for any segment the
+  renderer rejects (as `\hat\mathbf{b}` in one L21 title was, before it was fixed).
+- MathJax must not be used before `MathJax.startup.promise` resolves: calling
+  `startup.document.clear()` / `updateDocument()` earlier left the PAGE's own
+  math unrendered (seen as a raw `\(\mathbb{R}^2\)` heading). After each
+  batch of labels those two calls run once per animation frame so MathJax adds
+  the CSS its output needs.
+- MathJax 4 would wrap inline math and makes every formula a tab stop; labels
+  are forced onto one line in `viz3d.css` and `tabindex` is removed.
+- A label is only re-typeset when its text or the available renderer changes
+  (`el.__vizKey`), which keeps dragging smooth in eigshow and the sliders.
+- Checked: all 26 lectures in book and slides -- every label in the book goes
+  through MathJax and on the slides through KaTeX (1 fallback, in L21); page
+  math intact; interactive figures re-tested. NOT checked: offline behaviour.
+- The L21 title was rewritten as `\hat{\mathbf{b}}`, so no label falls back
+  any more. Committed, pushed, and `docs/` updated the same day.
+
 ## JSON export retired (Mark, 2026-11-29)
 
 `three_d_figure.save()` no longer writes `json/Fig*.json`. Still to sweep, when
