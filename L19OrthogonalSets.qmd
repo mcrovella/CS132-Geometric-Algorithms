@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -400,7 +399,7 @@ In three-space they describe three lines that we say are __mutually perpendicula
 #| echo: false
 fig = ut.three_d_figure((19, 1), fig_desc = 'An orthogonal set of vectors',
                         xmin = -3, xmax = 3, ymin = -3, ymax = 3, zmin = -3, zmax = 3, 
-                        figsize = (6, 4), qr = qr_setting)
+                        figsize = (6, 4))
 plt.close()
 u1 = np.array([3, 1, 1])
 u2 = np.array([-1, 2, 1])
@@ -408,18 +407,18 @@ u3 = np.array([-1/2, -2, 7/2])
 origin = np.array([0, 0, 0])
 fig.plotLine([origin, u1], 'r', '--')
 fig.plotPoint(u1[0], u1[1], u1[2], 'r')
-fig.text(u1[0]+.1, u1[1]+.1, u1[2]+.1, r'$\bf u_1$', 'u1', size=16, color='k')
+fig.text(u1[0]+.1, u1[1]+.1, u1[2]+.1, r'$\bf u_1$', size=16, color='k')
 fig.plotLine([origin, u2], 'r', '--')
 fig.plotPoint(u2[0], u2[1], u2[2], 'r')
-fig.text(u2[0]+.1, u2[1]+.1, u2[2]+.1, r'$\bf u_2$', 'u2', size=16, color='k')
+fig.text(u2[0]+.1, u2[1]+.1, u2[2]+.1, r'$\bf u_2$', size=16, color='k')
 fig.plotLine([origin, u3], 'r', '--')
 fig.plotPoint(u3[0], u3[1], u3[2], 'r')
-fig.text(u3[0]+.1, u3[1]+.1, u3[2]+.1, r'$\bf u_3$', 'u3', size=16, color = 'k')
-fig.text(origin[0]-.45, origin[1]-.45, origin[2]-.45, r'$\bf 0$', 0, size = 16)
+fig.text(u3[0]+.1, u3[1]+.1, u3[2]+.1, r'$\bf u_3$', size=16, color = 'k')
+fig.text(origin[0]-.45, origin[1]-.45, origin[2]-.45, r'$\bf 0$', size = 16)
 fig.plotPerpSym(origin, u1, u2, 0.5)
 fig.plotPerpSym(origin, u3, u2, 0.5)
 fig.plotPerpSym(origin, u3, u1, 0.5)
-fig.set_title(r'An orthogonal set of vectors in $\mathbb{R}^3$', 'An orthogonal set of vectors in R3', size = 16)
+fig.set_title(r'An orthogonal set of vectors in $\mathbb{R}^3$', size = 16)
 fig.interactive(azim = 0, elev = 22)
 ```
 
@@ -533,16 +532,16 @@ Here is the subspace $W = \text{Span}\{\mathbf{u},\mathbf{v}\}$:
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((19, 2), fig_desc = 'Orthogonal Basis on the subspace W', figsize = (6, 4),
-                        xmin = -2, xmax = 10, ymin = -1, ymax = 10, zmin = -1, zmax = 10, qr = qr_setting)
+                        xmin = -2, xmax = 10, ymin = -1, ymax = 10, zmin = -1, zmax = 10)
 plt.close()
 
 v = 1/2 * np.array([-1, 4, 2])
 u = 1/3 * np.array([8, 1, 2])
 vpos = v + 0.4 * v - 0.5 * u
 upos = u - 0.5 * v + 0.15 * u
-fig.text(vpos[0], vpos[1], vpos[2], r'$\bf v$', 'v', size=16)
-fig.text(upos[0], upos[1], upos[2], r'$\bf u$', 'u', size=16)
-# fig.text(3*u[0]+2*v[0], 3*u[1]+2*v[1], 3*u[2]+2*v[2]+1, r'$\bf 2v_1+3v_2$', '2 v1 + 3 v2', size=16)
+fig.text(vpos[0], vpos[1], vpos[2], r'$\bf v$', size=16)
+fig.text(upos[0], upos[1], upos[2], r'$\bf u$', size=16)
+# fig.text(3*u[0]+2*v[0], 3*u[1]+2*v[1], 3*u[2]+2*v[2]+1, r'$\bf 2v_1+3v_2$', size=16)
 # plotting the span of v
 fig.plotSpan(u, v, 'Green')
 # blue grid lines
@@ -576,7 +575,7 @@ fig.plotPerpSym(2*u, v+2*u, 3*u, 1)
 fig.plotPerpSym(np.array([0, 0, 0])+v, 2*v, v+u, 1)
 fig.plotPerpSym(u+v, 2*v+u, v+2*u, 1)
 #
-fig.set_title(r'Orthogonal Basis on the subspace $W$', 'Orthogonal Basis on the subspace W', size=16)
+fig.set_title(r'Orthogonal Basis on the subspace $W$', size=16)
 fig.interactive(azim = 0, elev = 22)
 ```
 :::
@@ -664,7 +663,7 @@ is an orthogonal basis for $\mathbb{R}^3.$
 #| echo: false
 fig = ut.three_d_figure((19, 3), fig_desc = 'An orthogonal set of vectors',
                         xmin = -3, xmax = 7, ymin = -5, ymax = 5, zmin = -8, zmax = 4, 
-                        figsize = (6, 4), qr = qr_setting, equalAxes = False)
+                        figsize = (6, 4), equalAxes = False)
 plt.close()
 u1 = np.array([3, 1, 1])
 u2 = np.array([-1, 2, 1])
@@ -672,21 +671,21 @@ u3 = np.array([-1/2, -2, 7/2])
 origin = np.array([0, 0, 0])
 fig.plotLine([origin, u1], 'r', '--')
 fig.plotPoint(u1[0], u1[1], u1[2], 'r')
-fig.text(u1[0]+.1, u1[1]+.1, u1[2]+.1, r'$\bf u_1$', 'u1', size=16, color='k')
+fig.text(u1[0]+.1, u1[1]+.1, u1[2]+.1, r'$\bf u_1$', size=16, color='k')
 fig.plotLine([origin, u2], 'r', '--')
 fig.plotPoint(u2[0], u2[1], u2[2], 'r')
-fig.text(u2[0]+.1, u2[1]+.1, u2[2]+.1, r'$\bf u_2$', 'u2', size=16, color='k')
+fig.text(u2[0]+.1, u2[1]+.1, u2[2]+.1, r'$\bf u_2$', size=16, color='k')
 fig.plotLine([origin, u3], 'r', '--')
 fig.plotPoint(u3[0], u3[1], u3[2], 'r')
-fig.text(u3[0]+.1, u3[1]+.1, u3[2]+.1, r'$\bf u_3$', 'u3', size=16, color = 'k')
-fig.text(origin[0]-.45, origin[1]-.45, origin[2]-.45, r'$\bf 0$', 0, size = 16)
+fig.text(u3[0]+.1, u3[1]+.1, u3[2]+.1, r'$\bf u_3$', size=16, color = 'k')
+fig.text(origin[0]-.45, origin[1]-.45, origin[2]-.45, r'$\bf 0$', size = 16)
 fig.plotPerpSym(origin, u1, u2, 0.5)
 fig.plotPerpSym(origin, u3, u2, 0.5)
 fig.plotPerpSym(origin, u3, u1, 0.5)
 y = u1 - 2 * u2 - 2 * u3
 fig.plotPoint(y[0], y[1], y[2], 'b')
-fig.text(y[0]-2, y[1]+.1, y[2]+.1, r'$\bf y$ = (6, 1, -8)', 'y = (6, 1, -8)', size=16, color = 'b')
-fig.set_title(r'An orthogonal set of vectors in $\mathbb{R}^3$', 'An orthogonal set of vectors in R3', size = 16)
+fig.text(y[0]-2, y[1]+.1, y[2]+.1, r'$\bf y$ = (6, 1, -8)', size=16, color = 'b')
+fig.set_title(r'An orthogonal set of vectors in $\mathbb{R}^3$', size = 16)
 fig.interactive(azim = 0, elev = 22)
 ```
 :::
@@ -724,7 +723,7 @@ $$ = \mathbf{u}_1 - 2\mathbf{u}_2 - 2 \mathbf{u}_3.$$
 #| echo: false
 fig = ut.three_d_figure((19, 4), fig_desc = 'y in an orthogonal basis',
                         xmin = -3, xmax = 7, ymin = -5, ymax = 5, zmin = -8, zmax = 4, 
-                        figsize = (6, 4), qr = qr_setting, equalAxes = False)
+                        figsize = (6, 4), equalAxes = False)
 plt.close()
 u1 = np.array([3, 1, 1])
 u2 = np.array([-1, 2, 1])
@@ -733,17 +732,17 @@ origin = np.array([0, 0, 0])
 #
 fig.plotLine([origin, u1], 'r', '--')
 fig.plotPoint(u1[0], u1[1], u1[2], 'r')
-fig.text(u1[0]+.1, u1[1]+.1, u1[2]+.1, r'$\bf u_1$', 'u1', size=16, color='k')
+fig.text(u1[0]+.1, u1[1]+.1, u1[2]+.1, r'$\bf u_1$', size=16, color='k')
 #
 fig.plotLine([origin, u2], 'r', '--')
 fig.plotPoint(u2[0], u2[1], u2[2], 'r')
-fig.text(u2[0]+.1, u2[1]+.1, u2[2]+.1, r'$\bf u_2$', 'u2', size=16, color='k')
+fig.text(u2[0]+.1, u2[1]+.1, u2[2]+.1, r'$\bf u_2$', size=16, color='k')
 #
 fig.plotLine([origin, u3], 'r', '--')
 fig.plotPoint(u3[0], u3[1], u3[2], 'r')
-fig.text(u3[0]+.1, u3[1]+.1, u3[2]+.1, r'$\bf u_3$', 'u3', size=16, color = 'k')
+fig.text(u3[0]+.1, u3[1]+.1, u3[2]+.1, r'$\bf u_3$', size=16, color = 'k')
 #
-fig.text(origin[0]-.45, origin[1]-.45, origin[2]-.45, r'$\bf 0$', 0, size = 16)
+fig.text(origin[0]-.45, origin[1]-.45, origin[2]-.45, r'$\bf 0$', size = 16)
 #
 fig.plotPerpSym(origin, u1, u2, 0.5)
 fig.plotPerpSym(origin, u3, u2, 0.5)
@@ -752,10 +751,10 @@ fig.plotPerpSym(origin, u3, u1, 0.5)
 y = u1 - 2 * u2 - 2 * u3
 # print(y)
 fig.plotPoint(y[0], y[1], y[2], 'b')
-fig.text(y[0]-2, y[1]+.1, y[2]+.1, r'$\bf y$ = (6, 1, -8)', 'y = (6, 1, -8)', size=16, color = 'b')
-fig.text(y[0]-2, y[1]+.1, y[2]-2.5, r'${\bf y} = 1{\bf u}_1 -2 {\bf u}_2 -2 {\bf u}_3$', 'y = (6, 1, -8)', size=16, color = 'b')
+fig.text(y[0]-2, y[1]+.1, y[2]+.1, r'$\bf y$ = (6, 1, -8)', size=16, color = 'b')
+fig.text(y[0]-2, y[1]+.1, y[2]-2.5, r'${\bf y} = 1{\bf u}_1 -2 {\bf u}_2 -2 {\bf u}_3$', size=16, color = 'b')
 #
-fig.set_title(r'${\bf y}$ in an Orthogonal Basis', 'y in an Orthogonal Basis', size = 16)
+fig.set_title(r'${\bf y}$ in an Orthogonal Basis', size = 16)
 fig.interactive(azim = 0, elev = 22)
 ```
 :::

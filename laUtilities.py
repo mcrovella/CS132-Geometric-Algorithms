@@ -5,11 +5,6 @@ import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 import itertools
 import json
-# no longer used; there is still some code left to clean up
-# import qrcode
-import hashlib
-
-url_base = 'https://www.cs.bu.edu/faculty/crovella/cs132-figures'
 
 def viz2d_html(descs):
     """
@@ -707,8 +702,6 @@ class three_d_figure:
                       zmin = -3.0,
                       zmax = 3.0,
                       figsize=(6,4),
-                      qr = None,
-                      displayAxes = True,
                       equalAxes = True):
 
         if len(fig_num) != 2:
@@ -717,26 +710,10 @@ class three_d_figure:
         fig_name = f'Figure {fig_num[0]}.{fig_num[1]}'
         self.fig_num = fig_num
         
-        # possible values: None (no QR code displayed),
-        # url (url based QR code displayed), direct
-        valid_qr = [None, 'url', 'direct']
-        self.qr = qr  
-        if self.qr not in valid_qr:
-            raise ValueError('Invalid qr argument')
         self.fig = plt.figure(figsize=figsize)
-        if self.qr == None:
-            # only plot the figure, no QR code
-            self.ax = self.fig.add_subplot(111, projection='3d')
-                                               #, proj_type='ortho')
-            # this is not implemented in mp3d as of Apr 2020
-            # self.ax.set_aspect('equal')
-            if equalAxes:
-                set_axes_equal(self.ax)
-        else:
-            # plot the figure and the QR code next to it
-            self.ax = self.fig.add_subplot(121, projection='3d', position=[0,0,1,1])
-            self.ax2 = self.fig.add_subplot(122,position=[1.2, 0.125, 0.75, 0.75])
-        # self.ax.axes.set_title(fig_desc)
+        self.ax = self.fig.add_subplot(111, projection='3d')
+        if equalAxes:
+            set_axes_equal(self.ax)
         self.equalAxes = equalAxes
         self.ax.axes.set_xlim([xmin, xmax])
         self.ax.axes.set_ylim([ymin, ymax])
@@ -744,9 +721,10 @@ class three_d_figure:
         self.ax.axes.set_xlabel('$x_1$',size=15)
         self.ax.axes.set_ylabel('$x_2$',size=15)
         self.ax.axes.set_zlabel('$x_3$',size=15)
+        # the description of the figure that interactive() hands to the
+        # browser; each plotting method adds what it draws to 'objects'
         self.desc = {}
         self.desc['FigureName'] = fig_name
-        self.desc['FigureType'] = 'three_d_with_axes'
         self.desc['FigureDescription'] = fig_desc
         self.desc['xmin'] = xmin
         self.desc['xmax'] = xmax
@@ -758,17 +736,7 @@ class three_d_figure:
         self.desc['ylabel'] = 'x_2'
         self.desc['zlabel'] = 'x_3'
         self.desc['objects'] = []
-        self.desc['displayAxes'] = displayAxes
 
-    # at present, this only hides axes in the json (app)
-    # axes are draw in matplotlib in all cases
-    def hideAxes(self):
-        self.desc['displayAxes'] = False
-        # can we use plt.axes('off') here? 
-
-    def showAxes(self):
-        self.desc['displayAxes'] = True
-        
     def plotPoint (self, x1, x2, x3, color='r', alpha=1.0,
                        marker = '{}o'):
         # do the plotting
@@ -812,9 +780,7 @@ class three_d_figure:
                 {'type': 'polygonsurface',
                  'color': hex_color,
                  'transparency': alpha,
-                 'points': [{'x': p[0], 'y': p[1], 'z': p[2]} for p in pts],
-                 'triangleIndices': [int(y) for x in triang.triangles
-                                         for y in x]})
+                 'points': [{'x': p[0], 'y': p[1], 'z': p[2]} for p in pts]})
             # do the plotting
             self.ax.plot_trisurf(triang,
                                      z,
@@ -834,8 +800,7 @@ class three_d_figure:
         self.desc['objects'].append(
             {'type': 'polygonsurface', 'color': colors.to_hex(color),
              'transparency': alpha,
-             'points': [{'x': p[0], 'y': p[1], 'z': p[2]} for p in pts],
-             'triangleIndices': []})
+             'points': [{'x': p[0], 'y': p[1], 'z': p[2]} for p in pts]})
 
     def intersectionPlaneCube(self, l1):
         ''' 
@@ -868,24 +833,27 @@ class three_d_figure:
                     points.append(tuple(pt))
         return set(points)
 
-    def text(self, x, y, z, mpl_label, json_label, size, color='k'):
+    def text(self, x, y, z, label, size, color='k'):
+        """
+        put a label (plain text, with TeX between $ signs) at (x, y, z)
+        """
         hex_color = colors.to_hex(color)
         self.desc['objects'].append({
             'type': 'text', 
-            'content': json_label,
-            'tex': mpl_label,
+            'tex': label,
             'size': size,
             'color': hex_color,
             'points': [{'x': float(x), 'y': float(y), 'z': float(z)}]})
-        self.ax.text(x, y, z, mpl_label, size=size)
+        self.ax.text(x, y, z, label, size=size)
 
-    def set_title(self, mpl_title, json_title = None, size = 12):
+    def set_title(self, title, size = 12):
+        """
+        give the figure a title (plain text, with TeX between $ signs),
+        shown under its figure number
+        """
         self.fig.suptitle(f'Figure {self.fig_num[0]:d}.{self.fig_num[1]:d}')
-        self.ax.set_title(mpl_title, size=size)
-        if json_title == None:
-            json_title = mpl_title
-        self.desc['objects'].append({'type': 'title', 'label': json_title,
-                                     'tex': mpl_title})
+        self.ax.set_title(title, size=size)
+        self.desc['objects'].append({'type': 'title', 'tex': title})
 
     def plotLine(self, in_ptlist, color, line_type='-', alpha=1.0):
         ptlist = [[float(i) for i in j] for j in in_ptlist]
@@ -1291,19 +1259,6 @@ class three_d_figure:
             # an ordinary script (not a module) so that pages also work when
             # opened as file://; it is built by viz3d/build.py
             '<script src="viz3d/viz3d.bundle.js"></script>')
-
-    def save(self, qrviz = None):
-        # The JSON export (json/Fig<lec>.<k>.json, for the DiagramAR app)
-        # was retired in November 2026.  This method is kept only so that
-        # existing calls continue to work.
-        if self.equalAxes:
-            set_axes_equal(self.ax)
-
-    def dont_save(self):
-        return
-
-    def json(self):
-        return(json.dumps(self.desc))
 
 def plotSetup(xmin = -6.0, xmax = 6.0, ymin = -2.0, ymax = 4.0, size=(6,4)):
     """

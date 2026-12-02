@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -782,7 +781,7 @@ x = np.array([[0., 0., 1.], [1., 0., 0.], [0., 1., 0.], [0.5, 0., 0.5], [0., 0.5
 colors = ['r', 'b', 'g', 'y', 'c', 'm']
 npts = x.shape[1]
 fig = ut.three_d_figure((10, 1), fig_desc = 'Convergence to Steady State',
-                        xmin = 0, xmax = 1, ymin = 0, ymax = 1, zmin = 0, zmax = 1, qr = None)
+                        xmin = 0, xmax = 1, ymin = 0, ymax = 1, zmin = 0, zmax = 1)
 plt.close()
 for pt in range(npts):
     fig.plotPoint(x[0][pt], x[1][pt], x[2][pt], colors[pt])
@@ -793,7 +792,7 @@ for i in range(10):
         fig.plotLine(np.array([[x[0][pt], xnext[0][pt]], [x[1][pt], xnext[1][pt]], [x[2][pt], xnext[2][pt]]]).T, 
                      colors[pt])
     x = xnext
-fig.text(x[0][0]-0.05, x[1][0], x[2][0]+0.05, 'Steady State', 'Steady State', 12)
+fig.text(x[0][0]-0.05, x[1][0], x[2][0]+0.05, 'Steady State', 12)
 fig.plotPoint(x[0][0], x[1][0], x[2][0], 'k')
 fig.interactive(azim = 40, elev = 20)
 ```

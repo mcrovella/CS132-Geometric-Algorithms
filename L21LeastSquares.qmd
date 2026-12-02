@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -150,7 +149,7 @@ Here is an example we can visualize, in which $A$ is $3 \times 2$:
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((21, 1), 'b is not in Col A',
-                        -15, 15, -15, 15, -15, 15, (6,6), qr = qr_setting)
+                        -15, 15, -15, 15, -15, 15, (6,6))
 a2 = np.array([5.0,-13.0,-3.0])
 a1 = np.array([1,-2.0,3])
 v = -3*a1 + a2
@@ -162,7 +161,7 @@ fig.plotSpan(a1, a2, 'Green')
 #
 #
 fig.plotPoint(y[0], y[1], y[2],'b')
-fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', 'b', size=18)
+fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', size=18)
 #
 # origin seems unhelpful
 #fig.plotPoint(0, 0, 0, 'b')
@@ -170,11 +169,10 @@ fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', 'b', size=18)
 #
 #
 wpos = -4.5*a1 
-fig.text(wpos[0], wpos[1], wpos[2], r'Col $A$', 'Col A', size=22)
+fig.text(wpos[0], wpos[1], wpos[2], r'Col $A$', size=22)
 
 #ut.plotPoint3d(ax,0,0,0,'b')
-fig.hideAxes() 
-fig.set_title(r'$\mathbf{b}$ is not in Col $A$ ($A$ is $3 \times 2$)', 'b is not in Col A', size = 16)
+fig.set_title(r'$\mathbf{b}$ is not in Col $A$ ($A$ is $3 \times 2$)', size = 16)
 fig.interactive(azim = 85, elev = -10, spin = False)
 ```
 :::
@@ -203,7 +201,7 @@ In other words, we are looking for an $\mathbf{x}$ such that $A\mathbf{x}$ makes
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((21, 2), 'b should be close to Ax',
-                        -15, 15, -15, 15, -15, 15, (6, 6), qr = qr_setting)
+                        -15, 15, -15, 15, -15, 15, (6, 6))
 a2 = np.array([5.0,-13.0,-3.0])
 a1 = np.array([1,-2.0,3])
 v = -3*a1 + a2
@@ -215,10 +213,10 @@ fig.plotSpan(a1, a2, 'Green')
 #
 yhat = A @ np.linalg.inv(A.T @ A) @ A.T @ y
 fig.plotPoint(yhat[0], yhat[1], yhat[2], 'b')
-fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$A\mathbf{x}$', 'Ax', size=18)
+fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$A\mathbf{x}$', size=18)
 #
 fig.plotPoint(y[0], y[1], y[2],'b')
-fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', 'b', size=18)
+fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', size=18)
 #
 # origin seems unhelpful
 #fig.plotPoint(0, 0, 0, 'b')
@@ -226,12 +224,10 @@ fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', 'b', size=18)
 #
 #
 wpos = -4.5*a1 
-fig.text(wpos[0], wpos[1], wpos[2], r'Col $A$', 'Col A', size=22)
+fig.text(wpos[0], wpos[1], wpos[2], r'Col $A$', size=22)
 
 #ut.plotPoint3d(ax,0,0,0,'b')
-fig.hideAxes() 
-fig.set_title(r'We should be happy with an x such that Ax is close to b', 
-              'We should be happy with an x such that Ax is close to b', size = 16)
+fig.set_title(r'We should be happy with an x such that Ax is close to b', size = 16)
 fig.interactive(azim = 85, elev = -10, spin = False)
 ```
 :::
@@ -249,7 +245,7 @@ $$\Vert A\mathbf{x} - \mathbf{b}\Vert.$$
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((21, 2), 'b should be close to Ax',
-                        -15, 15, -15, 15, -15, 15, (6, 6), qr = qr_setting)
+                        -15, 15, -15, 15, -15, 15, (6, 6))
 a2 = np.array([5.0,-13.0,-3.0])
 a1 = np.array([1,-2.0,3])
 v = -3*a1 + a2
@@ -261,10 +257,10 @@ fig.plotSpan(a1, a2, 'Green')
 #
 yhat = A @ np.linalg.inv(A.T @ A) @ A.T @ y
 fig.plotPoint(yhat[0], yhat[1], yhat[2], 'b')
-fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$A\mathbf{x}$', 'Ax', size=18)
+fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$A\mathbf{x}$', size=18)
 #
 fig.plotPoint(y[0], y[1], y[2],'b')
-fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', 'b', size=18)
+fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', size=18)
 #
 # origin seems unhelpful
 #fig.plotPoint(0, 0, 0, 'b')
@@ -272,12 +268,10 @@ fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', 'b', size=18)
 #
 #
 wpos = -4.5*a1 
-fig.text(wpos[0], wpos[1], wpos[2], r'Col $A$', 'Col A', size=22)
+fig.text(wpos[0], wpos[1], wpos[2], r'Col $A$', size=22)
 
 #ut.plotPoint3d(ax,0,0,0,'b')
-fig.hideAxes() 
-fig.set_title(r'We should be happy with an x such that Ax is close to b', 
-              'We should be happy with an x such that Ax is close to b', size = 16)
+fig.set_title(r'We should be happy with an x such that Ax is close to b', size = 16)
 fig.interactive(azim = 85, elev = -10, spin = False)
 ```
 :::
@@ -315,7 +309,7 @@ Minimizing the <font color = "blue">length</font> of $A\mathbf{x} - \mathbf{b}$ 
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((21, 2), 'b should be close to Ax',
-                        -15, 15, -15, 15, -15, 15, (4, 4), qr = qr_setting)
+                        -15, 15, -15, 15, -15, 15, (4, 4))
 a2 = np.array([5.0,-13.0,-3.0])
 a1 = np.array([1,-2.0,3])
 v = -3*a1 + a2
@@ -327,10 +321,10 @@ fig.plotSpan(a1, a2, 'Green')
 #
 yhat = A @ np.linalg.inv(A.T @ A) @ A.T @ y
 fig.plotPoint(yhat[0], yhat[1], yhat[2], 'b')
-fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$A\mathbf{x}$', 'Ax', size=18)
+fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$A\mathbf{x}$', size=18)
 #
 fig.plotPoint(y[0], y[1], y[2],'b')
-fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', 'b', size=18)
+fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', size=18)
 #
 # origin seems unhelpful
 #fig.plotPoint(0, 0, 0, 'b')
@@ -341,7 +335,6 @@ fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', 'b', size=18)
 #fig.text(wpos[0], wpos[1], wpos[2], r'Col $A$', 'Col A', size=22)
 
 #ut.plotPoint3d(ax,0,0,0,'b')
-fig.hideAxes() 
 fig.interactive(azim = 85, elev = -10, spin = False)
 ```
 :::
@@ -386,7 +379,7 @@ So in our problem,
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((21, 3), 'Least Squares looks for the Closest Point in Col A',
-                        -15, 15, -15, 15, -15, 15, (5, 5), qr = qr_setting)
+                        -15, 15, -15, 15, -15, 15, (5, 5))
 a2 = np.array([5.0,-13.0,-3.0])
 a1 = np.array([1,-2.0,3])
 v = -3*a1 + a2
@@ -398,10 +391,10 @@ fig.plotSpan(a1, a2, 'Green')
 #
 yhat = A @ np.linalg.inv(A.T @ A) @ A.T @ y
 fig.plotPoint(yhat[0], yhat[1], yhat[2], 'b')
-fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$\mathbf{A\hat{x}}$', 'Ax-hat', size=18)
+fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$\mathbf{A\hat{x}}$', size=18)
 #
 fig.plotPoint(y[0], y[1], y[2],'b')
-fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', 'b', size=18)
+fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', size=18)
 #
 # origin seems unhelpful
 #fig.plotPoint(0, 0, 0, 'b')
@@ -416,7 +409,7 @@ x2hat = A @ np.linalg.inv(A.T @ A) @ A.T @ x2
 fig.plotPoint(x2hat[0], x2hat[1], x2hat[2], 'r')
 #
 wpos = -4.5*a1 
-fig.text(wpos[0], wpos[1], wpos[2], r'Col $A$', 'Col A', size=22)
+fig.text(wpos[0], wpos[1], wpos[2], r'Col $A$', size=22)
 #
 # lines
 fig.plotLine([y, yhat], 'b', '-')
@@ -424,7 +417,6 @@ fig.plotLine([y, x1hat], 'r', '--')
 fig.plotLine([y, x2hat], 'r', '--')
 
 #ut.plotPoint3d(ax,0,0,0,'b')
-fig.hideAxes() 
 #fig.set_title(r'Least Squares looks for the Closest Point in Col $A$', 'Least Squares looks for the Closest Point in Col A', size = 16)
 fig.interactive(azim = 100, elev = -20, spin = False)
 ```
@@ -490,7 +482,7 @@ $$A\mathbf{\hat{x}} = \hat{\mathbf{b}}.$$
 ```{python}
 #| echo: False
 fig = ut.three_d_figure((21, 6), 'Least Squares looks for the Closest Point in Col A',
-                        -15, 15, -15, 15, -15, 15, (6,6), qr = qr_setting)
+                        -15, 15, -15, 15, -15, 15, (6,6))
 a2 = np.array([5.0,-13.0,-3.0])
 a1 = np.array([1,-2.0,3])
 v = -3*a1 + a2
@@ -502,14 +494,14 @@ fig.plotSpan(a1, a2, 'Green')
 #
 yhat = A @ np.linalg.inv(A.T @ A) @ A.T @ y
 fig.plotPoint(yhat[0], yhat[1], yhat[2], 'b')
-fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$\mathbf{A\hat{x}} = \hat{\mathbf{b}}$', 'Ax-hat', size=18)
+fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$\mathbf{A\hat{x}} = \hat{\mathbf{b}}$', size=18)
 #
 fig.plotPoint(y[0], y[1], y[2],'b')
-fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', 'b', size=18)
+fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf b$', size=18)
 #
 #
 wpos = -4.5*a1 
-fig.text(wpos[0], wpos[1], wpos[2], r'Col $A$', 'Col A', size=22)
+fig.text(wpos[0], wpos[1], wpos[2], r'Col $A$', size=22)
 #
 # lines
 fig.plotLine([y, yhat], 'b', '-')
@@ -518,8 +510,7 @@ fig.plotPerpSym(yhat, y, a2-5*a1, 2.5)
 #
 
 #ut.plotPoint3d(ax,0,0,0,'b')
-fig.hideAxes() 
-fig.set_title(r'Least Squares looks for the Closest Point in Col $A$', 'Least Squares looks for the Closest Point in Col A', size = 16)
+fig.set_title(r'Least Squares looks for the Closest Point in Col $A$', size = 16)
 fig.interactive(azim = 100, elev = -20, spin = False)
 ```
 :::
@@ -554,15 +545,15 @@ So $\mathbf{b}$ may not lie in $\operatorname{Col}A$, and in our example it does
 ``` {python}
 #| echo: false
 fig = ut.three_d_figure((21, 7), 'b is not in Col A', 
-                        -15, 15, -15, 15, -15, 15, (6, 6), qr = qr_setting)
+                        -15, 15, -15, 15, -15, 15, (6, 6))
 a2 = np.array([5.0,-13.0,-3.0])
 a1 = np.array([1,-2.0,3])
 b = np.array([8.0, 8.0, -5.0])
 A = np.array([a1, a2]).T
 bhat = A @ np.linalg.inv(A.T @ A) @ A.T @ b
-fig.text(a1[0], a1[1], a1[2], r'$\bf a_1$', 'a1', size=18)
-fig.text(a2[0], a2[1], a2[2], r'$\bf a_2$', 'a2', size=18)
-fig.text(b[0], b[1], b[2], r'$\bf b$', 'b', size=18)
+fig.text(a1[0], a1[1], a1[2], r'$\bf a_1$', size=18)
+fig.text(a2[0], a2[1], a2[2], r'$\bf a_2$', size=18)
+fig.text(b[0], b[1], b[2], r'$\bf b$', size=18)
 #ax.text(1,-4,-10,r'Span{$\bf a,b$}',size=16)
 #ax.text(0.2,0.2,-4,r'$\bf 0$',size=20)
 # plotting the span of v
@@ -571,7 +562,7 @@ fig.plotPoint(a1[0], a1[1], a1[2], 'r')
 fig.plotPoint(a2[0], a2[1], a2[2], 'r')
 fig.plotPoint(b[0], b[1], b[2], 'b')
 #ut.plotPoint3d(ax,0,0,0,'b')
-fig.set_title(r'$\mathbf{b}$ is not in Col $A$', 'b is not in Col A', size = 16)
+fig.set_title(r'$\mathbf{b}$ is not in Col $A$', size = 16)
 fig.interactive(azim = 30, elev = -80, spin = False)
 ```
 :::
@@ -584,16 +575,16 @@ And what we want to find is the projection of $\mathbf{b}$ onto the column space
 ``` {python}
 #| echo: false
 fig = ut.three_d_figure((21, 8), 'b-hat is closest to b', 
-                        -15, 15, -15, 15, -15, 15, (6,6), qr = qr_setting)
+                        -15, 15, -15, 15, -15, 15, (6,6))
 a2 = np.array([5.0,-13.0,-3.0])
 a1 = np.array([1,-2.0,3])
 b = np.array([8.0, 8.0, -5.0])
 A = np.array([a1, a2]).T
 bhat = A @ np.linalg.inv(A.T @ A) @ A.T @ b
-fig.text(a1[0], a1[1]+.5, a1[2], r'$\bf a_1$', 'a1', size=18)
-fig.text(a2[0], a2[1]+.5, a2[2], r'$\bf a_2$', 'a2', size=18)
-fig.text(b[0], b[1]+1, b[2], r'$\bf b$', 'b', size=18)
-fig.text(bhat[0], bhat[1]+1, bhat[2], r'$A\mathbf{\hat{x}} = \mathbf{\hat{b}}$', 'Ax-hat = b-hat', size=20)
+fig.text(a1[0], a1[1]+.5, a1[2], r'$\bf a_1$', size=18)
+fig.text(a2[0], a2[1]+.5, a2[2], r'$\bf a_2$', size=18)
+fig.text(b[0], b[1]+1, b[2], r'$\bf b$', size=18)
+fig.text(bhat[0], bhat[1]+1, bhat[2], r'$A\mathbf{\hat{x}} = \mathbf{\hat{b}}$', size=20)
 #ax.text(1,-4,-10,r'Span{$\bf a,b$}',size=16)
 #ax.text(0.2,0.2,-4,r'$\bf 0$',size=20)
 # plotting the span of v
@@ -604,7 +595,7 @@ fig.plotPoint(b[0], b[1], b[2], 'b')
 fig.plotPoint(bhat[0], bhat[1], bhat[2], 'b')
 fig.plotLine([b, bhat], 'b', '--')
 #ut.plotPoint3d(ax,0,0,0,'b')
-fig.set_title(r'$\hat{\mathbf{b}}$ is closest point in Col $A$ to $\mathbf{b}$', 'b-hat is closest to b', size = 16)
+fig.set_title(r'$\hat{\mathbf{b}}$ is closest point in Col $A$ to $\mathbf{b}$', size = 16)
 fig.plotPerpSym(bhat, b, a2-3*a1, 2.5)
 fig.interactive(azim = 30, elev = -80, spin = False)
 ```
@@ -797,18 +788,18 @@ But note, that $\operatorname{Col}A$ is only two-dimensional because the three c
 ``` {python}
 #| echo: False
 fig = ut.three_d_figure((21, 9), 'Multiple Solutions to the Normal Equations', 
-                        -15, 15, -15, 15, -15, 15, (6,6), qr = qr_setting)
+                        -15, 15, -15, 15, -15, 15, (6,6))
 a2 = np.array([5.0,-13.0,-3.0])
 a1 = np.array([1,-2.0,3])
 a3 = -2*a1 + a2
 b = np.array([6.0, 8.0, -5.0])
 A = np.array([a1, a2]).T
 bhat = A.dot(np.linalg.inv(A.T.dot(A))).dot(A.T).dot(b)
-fig.text(a1[0], a1[1], a1[2], r'$\bf a_1$', 'a_1', size=20)
-fig.text(a2[0], a2[1], a2[2], r'$\bf a_2$', 'a_2', size=20)
-fig.text(a3[0], a3[1], a3[2], r'$\bf a_3$','a_3', size=20)
-fig.text(b[0], b[1], b[2], r'$\bf b$', 'b', size=20)
-fig.text(bhat[0], bhat[1], bhat[2], r'$A\mathbf{\hat{x}} = \mathbf{\hat{b}}$', 'b-hat', size=20)
+fig.text(a1[0], a1[1], a1[2], r'$\bf a_1$', size=20)
+fig.text(a2[0], a2[1], a2[2], r'$\bf a_2$', size=20)
+fig.text(a3[0], a3[1], a3[2], r'$\bf a_3$', size=20)
+fig.text(b[0], b[1], b[2], r'$\bf b$', size=20)
+fig.text(bhat[0], bhat[1], bhat[2], r'$A\mathbf{\hat{x}} = \mathbf{\hat{b}}$', size=20)
 #ax.text(1,-4,-10,r'Span{$\bf a,b$}',size=16)
 #ax.text(0.2,0.2,-4,r'$\bf 0$',size=20)
 # plotting the span of v

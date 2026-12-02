@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -30,7 +29,7 @@ This comment somehow suppresses the title page
 fig = ut.three_d_figure((23, 5), 
                         'Intersection of the positive definite quadratic form z = 3 x1^2 + 7 x2 ^2 with the constraint ||x|| = 1', 
                         -2, 2, -2, 2, 0, 8, 
-                        equalAxes = False, figsize = (7, 7), qr = qr_setting)
+                        equalAxes = False, figsize = (7, 7))
 qf = np.array([[3., 0.],[0., 7.]])
 for angle in np.linspace(0, 2*np.pi, 200):
     x = np.array([np.cos(angle), np.sin(angle)])
@@ -39,8 +38,6 @@ for angle in np.linspace(0, 2*np.pi, 200):
     fig.plotPoint(x[0], x[1], 0, 'g')
 fig.plotQF(qf, alpha=0.5)
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
-# do not call fig.save here
 fig.interactive(spin = False)
 ```
 :::
@@ -468,13 +465,12 @@ Notice that except at $\mathbf{x}=\mathbf{0},$ the values of $Q(\mathbf{x})$ are
 #| echo: false
 fig = ut.three_d_figure((23, 1), 'z = 3 x1^2 + 7 x2 ^2',
                         -2, 2, -2, 2, -1, 3, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 qf = np.array([[3., 0.],[0., 7.]])
 fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
-fig.set_title(r'$z = 3x_1^2 + 7x_2^2$', 'z = 3x_1^2 + 7x_2^2', size = 18)
+fig.set_title(r'$z = 3x_1^2 + 7x_2^2$', size = 18)
 fig.interactive(azim = 0, elev = 22)
 ```
 :::
@@ -488,13 +484,12 @@ fig.interactive(azim = 0, elev = 22)
 #| echo: false
 fig = ut.three_d_figure((23, 2), 'z = 3 x1^2', 
                         -2, 2, -2, 2, -1, 3, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 qf = np.array([[3., 0.],[0., 0.]])
 fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
-fig.set_title(r'$z = 3x_1^2$', 'z = 3x_1^2', size = 18)
+fig.set_title(r'$z = 3x_1^2$', size = 18)
 fig.interactive(azim = 0, elev = 22)
 ```
 :::
@@ -508,13 +503,12 @@ fig.interactive(azim = 0, elev = 22)
 #| echo: false
 fig = ut.three_d_figure((23, 3), 'z = 2 x1^2 - 1 x2 ^2', 
                         -2, 2, -2, 2, -1, 3, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 qf = np.array([[2., 0.],[0., -1.]])
 fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
-fig.set_title(r'$z = 2x_1^2 - 1x_2^2$', 'z = 2x_1^2 - 1x_2^2', size = 18)
+fig.set_title(r'$z = 2x_1^2 - 1x_2^2$', size = 18)
 fig.interactive(azim = 0, elev = 22)
 ```
 :::
@@ -528,13 +522,12 @@ fig.interactive(azim = 0, elev = 22)
 #| echo: false
 fig = ut.three_d_figure((23, 4), 'z = -3 x1^2 - 7 x2 ^2', 
                         -2, 2, -2, 2, -3, 1, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 qf = np.array([[-3., 0.],[0., -7.]])
 fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
-fig.set_title(r'$z = -3x_1^2 - 7x_2^2$', 'z = -3x_1^2 - 7x_2^2', size = 18)
+fig.set_title(r'$z = -3x_1^2 - 7x_2^2$', size = 18)
 fig.interactive(azim = 0, elev = 22)
 ```
 :::
@@ -596,22 +589,20 @@ In each case, we need to ask: is it possible?  Does a minimum value even exist?
 #| layout-ncol: 2
 fig = ut.three_d_figure((23, 5), 'P(x)', 
                         -5, 5, -5, 5, -5, 5, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 qf = np.array([[3., 2],[2, 1]])
 fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
-fig.set_title(r'$z = \mathbf{x}^TA\mathbf{x}$', 'z = x^TAx', size = 18)
+fig.set_title(r'$z = \mathbf{x}^TA\mathbf{x}$', size = 18)
 display(fig.interactive(azim = 30, elev = 30, spin = False))
 #
 fig = ut.three_d_figure((23, 6), 'Q(x)', 
                         -5, 5, -5, 5, -5, 5, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 qf = np.array([[3., 2],[2, 3]])
 fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
-fig.set_title(r'$z = \mathbf{x}^TB\mathbf{x}$', 'z = x^TBx', size = 18)
+fig.set_title(r'$z = \mathbf{x}^TB\mathbf{x}$', size = 18)
 display(fig.interactive(spin = False))
 ```
 :::
@@ -691,11 +682,10 @@ $$A = \begin{bmatrix}3&0\\0&7\end{bmatrix}$$
 #| echo: false
 fig = ut.three_d_figure((23, 5), 'P(x)', 
                         -2, 2, -2, 2, -1, 3, 
-                        figsize = (3.5, 3.5), qr = qr_setting)
+                        figsize = (3.5, 3.5))
 qf = np.array([[3., 0.],[0., 7.]])
 fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
 #fig.set_title(r'$z = \mathbf{x}^TA\mathbf{x}$', 'z = x^TAx', size = 18)
 fig.interactive(azim = 30, elev = 30, spin = False)
 ```
@@ -708,11 +698,10 @@ $$A = \begin{bmatrix}3&0\\0&0\end{bmatrix}$$
 #| echo: false
 fig = ut.three_d_figure((23, 5), 'P(x)', 
                         -2, 2, -2, 2, -1, 3, 
-                        figsize = (3.5, 3.5), qr = qr_setting)
+                        figsize = (3.5, 3.5))
 qf = np.array([[3., 0.],[0., 0.]])
 fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
 #fig.set_title(r'$z = \mathbf{x}^TA\mathbf{x}$', 'z = x^TAx', size = 18)
 fig.interactive(azim = 30, elev = 30, spin = False)
 ```
@@ -728,11 +717,10 @@ $$A = \begin{bmatrix}2&0\\0&-1\end{bmatrix}$$
 #| echo: false
 fig = ut.three_d_figure((23, 5), 'P(x)', 
                         -2, 2, -2, 2, -1, 3, 
-                        figsize = (3.5, 3.5), qr = qr_setting)
+                        figsize = (3.5, 3.5))
 qf = np.array([[2., 0.],[0., -1.]])
 fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
 #fig.set_title(r'$z = \mathbf{x}^TA\mathbf{x}$', 'z = x^TAx', size = 18)
 fig.interactive(azim = 30, elev = 30, spin = False)
 ```
@@ -745,11 +733,10 @@ $$A = \begin{bmatrix}-3&0\\0&-7\end{bmatrix}$$
 #| echo: false
 fig = ut.three_d_figure((23, 5), 'P(x)', 
                         -2, 2, -2, 2, -3, 1, 
-                        figsize = (3.5, 3.5), qr = qr_setting)
+                        figsize = (3.5, 3.5))
 qf = np.array([[-3., 0.],[0., -7.]])
 fig.plotQF(qf, alpha = 0.7)
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
 #fig.set_title(r'$z = \mathbf{x}^TA\mathbf{x}$', 'z = x^TAx', size = 18)
 fig.interactive(azim = 30, elev = 30, spin = False)
 ```

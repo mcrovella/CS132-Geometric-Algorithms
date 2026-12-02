@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -114,12 +113,11 @@ Here is the quadratic form $z = 3x_1^2 + 7x_2^2$:
 fig = ut.three_d_figure((24, 7), 'z = 3 x1^2 + 7 x2 ^2', 
                         -2, 2, -2, 2, 0, 8, 
                         equalAxes = False,
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 qf = np.array([[3., 0.],[0., 7.]])
 fig.plotQF(qf, alpha=0.6)
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
-fig.set_title(r'$z = 3x_1^2 + 7x_2^2$', 'z = 3x_1^2 + 7x_2^2', size = 18)
+fig.set_title(r'$z = 3x_1^2 + 7x_2^2$', size = 18)
 fig.interactive(spin = False)
 ```
 :::
@@ -142,7 +140,7 @@ fig = ut.three_d_figure((24, 8),
                         'Intersection of the positive definite quadratic form z = 3 x1^2 + 7 x2 ^2 with the constraint ||x|| = 1', 
                         -2, 2, -2, 2, 0, 8, 
                         equalAxes = False,
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 qf = np.array([[3., 0.],[0., 7.]])
 for angle in np.linspace(0, 2*np.pi, 200):
@@ -152,7 +150,6 @@ for angle in np.linspace(0, 2*np.pi, 200):
     fig.plotPoint(x[0], x[1], 0, 'g', 1.0, '{}.')
 fig.plotQF(qf, alpha=0.5)
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
 #fig.set_title(r'Intersection of quadratic form $z = 3 x_1^2 + 7 x_2^2$ and $\Vert \mathbf{x}\Vert = 1$',
 #                'Intersection of quadratic form z = 3 x_1^2 + 7 x_2^2 and ||x|| = 1',
 #                size = 18)
@@ -185,7 +182,7 @@ fig = ut.three_d_figure((24, 9),
                         'Maximum and minimum of the positive definite quadratic form z = 3 x1^2 + 7 x2 ^2 subject to ||x|| = 1', 
                         -2, 2, -2, 2, 0, 8,
                         equalAxes = False,
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 qf = np.array([[3., 0.],[0., 7.]])
 for angle in np.linspace(0, 2*np.pi, 200):
@@ -196,18 +193,16 @@ for angle in np.linspace(0, 2*np.pi, 200):
 max_pt = np.array([0., 1.])
 max_pt_z = max_pt.T @ qf @ max_pt
 fig.plotPoint(max_pt[0], max_pt[1], max_pt_z, 'r')
-fig.text(max_pt[0]+.2, max_pt[1]+.2, max_pt_z+.2, '(0, 1, 7)', '(0, 1, 7)', 14)
+fig.text(max_pt[0]+.2, max_pt[1]+.2, max_pt_z+.2, '(0, 1, 7)', 14)
 min_pt = np.array([1., 0.])
 #
 min_pt_z = min_pt.T @ qf @ min_pt
 fig.plotPoint(min_pt[0], min_pt[1], min_pt_z, 'r')
-fig.text(min_pt[0]+.2, min_pt[1]+.2, min_pt_z-.8, '(1, 0, 3)', '(1, 0, 3)', 14)
+fig.text(min_pt[0]+.2, min_pt[1]+.2, min_pt_z-.8, '(1, 0, 3)', 14)
 #
 fig.ax.set_zlabel('z')
-fig.desc['zlabel'] = 'z'
 #
 fig.set_title(r'Max and Min of $z = 3 x_1^2 + 7 x_2^2$ s.t. $\Vert x\Vert = 1$',
-                'Max and Min of z = 3 x_1^2 + 7 x_2^2 s.t. ||x|| = 1',
                 size = 18)
 fig.interactive(azim = 0, elev = 22)
 ```

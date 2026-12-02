@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -83,17 +82,17 @@ So, when $\bf b$ does not lie in that plane, then $A{\bf x} = {\bf b}$ is not co
 #| echo: false
 fig = ut.three_d_figure((5, 1), fig_desc = 'Span of the columns of A',
                         xmin = -10, xmax = 10, ymin = -10, ymax = 10, zmin = -10, zmax = 10, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 #
 a1 = [1.0, -4.0, -3.0]
 a2 = [3.0,  2.0, -2.0]
 a3 = [4.0, -6.0, -7.0]
 #
-fig.text(a1[0], a1[1], a1[2], r'$\bf a_1$', 'a_1', size=18)
-fig.text(a2[0], a2[1], a2[2], r'$\bf a_2$', 'a_2', size=18)
-fig.text(a3[0], a3[1], a3[2], r'$\bf a_3$', 'a_3', size=18)
-fig.text(0.1, 0.1, -3, r'$\bf 0$', '0', size=12)
+fig.text(a1[0], a1[1], a1[2], r'$\bf a_1$', size=18)
+fig.text(a2[0], a2[1], a2[2], r'$\bf a_2$', size=18)
+fig.text(a3[0], a3[1], a3[2], r'$\bf a_3$', size=18)
+fig.text(0.1, 0.1, -3, r'$\bf 0$', size=12)
 fig.plotSpan(a1, a2,'Green')
 fig.plotPoint(a1[0], a1[1], a1[2],'r')
 fig.plotPoint(a2[0], a2[1], a2[2],'r')
@@ -349,15 +348,15 @@ In fact, since $x_3 = 0$ in both vectors, they span the $x_1x_2$ plane.
 #| echo: false
 fig = ut.three_d_figure((5, 2), fig_desc = 'Span of {u, v}',
                         xmin = -10, xmax = 10, ymin = -10, ymax = 10, zmin = -10, zmax = 10, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 #
 u = [3.0, 1, 0]
 v = [1.0, 6, 0]
 #
-fig.text(u[0], u[1], u[2], r'$\bf u$', 'u', size=18)
-fig.text(v[0], v[1], v[2], r'$\bf v$', 'v', size=18)
-fig.text(0, 0, 0, r'$\bf 0$', '0', size=12)
+fig.text(u[0], u[1], u[2], r'$\bf u$', size=18)
+fig.text(v[0], v[1], v[2], r'$\bf v$', size=18)
+fig.text(0, 0, 0, r'$\bf 0$', size=12)
 fig.plotSpan(u, v,'Green')
 fig.plotPoint(u[0], u[1], u[2], 'r')
 fig.plotPoint(v[0], v[1], v[2], 'r')
@@ -405,17 +404,17 @@ So we conclude:
 #| echo: false
 fig = ut.three_d_figure((5, 3), fig_desc = 'Linearly Dependent {u, v, w}',
                         xmin = -10, xmax = 10, ymin = -10, ymax = 10, zmin = -10, zmax = 10, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 #
 u = np.array([3.0, 1,0])
 v = np.array([1.0, 6,0])
 w = -1.0*u -0.5*v
 #
-fig.text(u[0], u[1], u[2], r'$\bf u$', 'u', size=18)
-fig.text(v[0], v[1], v[2], r'$\bf v$', 'v', size=18)
-fig.text(w[0], w[1], w[2], r'$\bf w$', 'w', size=18)
-fig.text(0, 0, 0, r'$\bf 0$', '0', size=12)
+fig.text(u[0], u[1], u[2], r'$\bf u$', size=18)
+fig.text(v[0], v[1], v[2], r'$\bf v$', size=18)
+fig.text(w[0], w[1], w[2], r'$\bf w$', size=18)
+fig.text(0, 0, 0, r'$\bf 0$', size=12)
 fig.plotSpan(u, v, 'Green')
 fig.plotPoint(u[0], u[1], u[2], 'r')
 fig.plotPoint(v[0], v[1], v[2], 'r')
@@ -431,17 +430,17 @@ fig.interactive(azim = 0, elev = 22)
 #| echo: false
 fig = ut.three_d_figure((5, 4), fig_desc = 'Linearly Independent {u, v, w}',
                         xmin = -10, xmax = 10, ymin = -10, ymax = 10, zmin = -10, zmax = 10, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 #
 u = np.array([3.0, 1,0])
 v = np.array([1.0, 6,0])
 w = -1.0*u -0.5*v + np.array([0.7,0,12.0])
 #
-fig.text(u[0], u[1], u[2], r'$\bf u$', 'u', size=18)
-fig.text(v[0], v[1], v[2], r'$\bf v$', 'v', size=18)
-fig.text(w[0], w[1], w[2], r'$\bf w$', 'w', size=18)
-fig.text(0, 0, 0, r'$\bf 0$', '0', size=12)
+fig.text(u[0], u[1], u[2], r'$\bf u$', size=18)
+fig.text(v[0], v[1], v[2], r'$\bf v$', size=18)
+fig.text(w[0], w[1], w[2], r'$\bf w$', size=18)
+fig.text(0, 0, 0, r'$\bf 0$', size=12)
 fig.plotSpan(u, v, 'Green')
 fig.plotPoint(u[0], u[1], u[2], 'r')
 fig.plotPoint(v[0], v[1], v[2], 'r')

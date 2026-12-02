@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -30,13 +29,13 @@ This comment somehow suppresses the title page
 #| echo: false
 fig = ut.three_d_figure((0,0), fig_desc = 'H = Span{a1, a2, a3}',
                         xmin = -10, xmax = 10, ymin = -10, ymax = 10, zmin = -10, zmax = 10,  
-                        figsize = (5,5), qr = qr_setting)
+                        figsize = (5,5))
 a1 = [-8.0, 8.0, 5.0]
 a2 = [3.0,  2.0, -2.0]
 a3 = 2.5 * np.array(a2)
-fig.text(a1[0]+.5, a1[1]+.5, a1[2]+.5, r'$\bf a_1$', 'a_1', size=18)
-fig.text(a3[0]+.5, a3[1]+.5, a3[2]+.5, r'$\bf a_3$', 'a_3', size=18)
-fig.text(a2[0]+.5, a2[1]+.5, a2[2]+.5, r'$\bf a_2$', 'a_2', size=18)
+fig.text(a1[0]+.5, a1[1]+.5, a1[2]+.5, r'$\bf a_1$', size=18)
+fig.text(a3[0]+.5, a3[1]+.5, a3[2]+.5, r'$\bf a_3$', size=18)
+fig.text(a2[0]+.5, a2[1]+.5, a2[2]+.5, r'$\bf a_2$', size=18)
 fig.plotSpan(a1, a2,'Green')
 fig.plotPoint(a1[0], a1[1], a1[2],'r')
 fig.plotPoint(a3[0], a3[1], a3[2],'r')
@@ -44,10 +43,10 @@ fig.plotPoint(a2[0], a2[1], a2[2],'r')
 fig.plotLine([[0, 0, 0], a3], 'r', '--')
 fig.plotLine([[0, 0, 0], a1], 'r', '--')
 # fig.plotPoint(a3[0], a3[1], a3[2],'r')
-fig.text(0.1, 0.1, -3, r'$\bf 0$', '0', size=12)
+fig.text(0.1, 0.1, -3, r'$\bf 0$', size=12)
 fig.plotPoint(0, 0, 0, 'b')
 # fig.set_title(r'$H$ = Span$\{{\bf a}_1, {\bf a}_2, {\bf a}_3\}$')
-fig.text(9, -9, -7, r'H', 'H', size = 16)
+fig.text(9, -9, -7, r'H', size = 16)
 fig.interactive(spin = False)
 ```
 :::::
@@ -192,22 +191,22 @@ Then $H$ is a subspace of $\mathbb{R}^n$.
 #| echo: false
 fig = ut.three_d_figure((12, 1), fig_desc = 'Span{v1, v2}, a subspace.',
                         xmin = -10, xmax = 10, ymin = -10, ymax = 10, zmin = -10, zmax = 10, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 a1 = [-8.0, 8.0, 5.0]
 a2 = [3.0,  2.0, -2.0]
 a3 = 2.5 * np.array(a2)
-fig.text(a1[0]+.5, a1[1]+.5, a1[2]+.5, r'$\bf v_1$', 'v_1', size=20)
-fig.text(a3[0]+.5, a3[1]+.5, a3[2]+.5, r'$\bf v_2$', 'v_2', size=20)
+fig.text(a1[0]+.5, a1[1]+.5, a1[2]+.5, r'$\bf v_1$', size=20)
+fig.text(a3[0]+.5, a3[1]+.5, a3[2]+.5, r'$\bf v_2$', size=20)
 fig.plotSpan(a1, a2,'Green')
 fig.plotPoint(a1[0], a1[1], a1[2],'r')
 fig.plotPoint(a3[0], a3[1], a3[2],'r')
 # fig.plotPoint(a3[0], a3[1], a3[2],'r')
-#fig.text(a1[0], a1[1], a1[2], r'$\bf v_1$', 'a_1', size=20)
-fig.text(0.1, 0.1, -3, r'$\bf 0$', '0', size=16)
+#fig.text(a1[0], a1[1], a1[2], r'$\bf v_1$', size=20)
+fig.text(0.1, 0.1, -3, r'$\bf 0$', size=16)
 fig.plotPoint(0, 0, 0, 'b')
 fig.set_title(r'Span{$v_1, v_2$}, a subspace.')
-fig.text(9, -9, -7, r'$\bf H$', 'H', size = 20)
+fig.text(9, -9, -7, r'$\bf H$', size = 20)
 fig.interactive(azim = 0, elev = 22)
 ```
 :::
@@ -252,11 +251,11 @@ OK, here is another subspace -- a line:
 #| echo: false
 fig = ut.three_d_figure((12, 2), fig_desc = 'Span{v1}, another subspace.',
                         xmin = -10, xmax = 10, ymin = -10, ymax = 10, zmin = -10, zmax = 10,  
-                        figsize = (5,5), qr = qr_setting)
+                        figsize = (5,5))
 v = [ 4.0, 4.0, 2.0]
-fig.text(v[0]+.5, v[1]+.5, v[2]+.5, r'$\bf v_1$', 'v1', size=20)
-fig.text(-9, -7, -9, r'Span{$\bf v_1$}', 'Span{v1}', size=16)
-fig.text(0.2, 0.2, -4, r'$\bf 0$', '0', size=12)
+fig.text(v[0]+.5, v[1]+.5, v[2]+.5, r'$\bf v_1$', size=20)
+fig.text(-9, -7, -9, r'Span{$\bf v_1$}', size=16)
+fig.text(0.2, 0.2, -4, r'$\bf 0$', size=12)
 # plotting the span of v
 # this is based on the reduced echelon matrix that expresses the system whose solution is v
 fig.plotIntersection([1, 0, -v[0]/v[2], 0], [0, 1, -v[1]/v[2], 0], '-', 'Red')
@@ -400,23 +399,23 @@ Equivalently, when we consider the linear operator $T: \mathbb{R}^n\rightarrow\m
 #| echo: false
 fig = ut.three_d_figure((12, 2), fig_desc = 'Column Space of A = [a1, a2, a3].',
                         xmin = -10, xmax = 10, ymin = -10, ymax = 10, zmin = -10, zmax = 10, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 a1 = [-8.0, 8.0, 5.0]
 a2 = [3.0,  2.0, -2.0]
 a3 = 2.5 * np.array(a2)
-fig.text(a1[0]+.5, a1[1]+.5, a1[2]+.5, r'$\bf a_1$', 'a_1', size=18)
-fig.text(a3[0]+.5, a3[1]+.5, a3[2]+.5, r'$\bf a_3$', 'a_3', size=18)
-fig.text(a2[0]+.5, a2[1]+.5, a2[2]+.5, r'$\bf a_2$', 'a_2', size=18)
+fig.text(a1[0]+.5, a1[1]+.5, a1[2]+.5, r'$\bf a_1$', size=18)
+fig.text(a3[0]+.5, a3[1]+.5, a3[2]+.5, r'$\bf a_3$', size=18)
+fig.text(a2[0]+.5, a2[1]+.5, a2[2]+.5, r'$\bf a_2$', size=18)
 fig.plotSpan(a1, a2,'Green')
 fig.plotPoint(a1[0], a1[1], a1[2],'r')
 fig.plotPoint(a3[0], a3[1], a3[2],'r')
 fig.plotPoint(a2[0], a2[1], a2[2],'r')
 # fig.plotPoint(a3[0], a3[1], a3[2],'r')
-fig.text(0.1, 0.1, -3, r'$\bf 0$', '0', size=16)
+fig.text(0.1, 0.1, -3, r'$\bf 0$', size=16)
 fig.plotPoint(0, 0, 0, 'b')
 fig.set_title(r'Column Space of $A = [{\bf a}_1, {\bf a}_2, {\bf a}_3]$')
-fig.text(9, -9, -7, r'Col $A$', 'H', size = 16)
+fig.text(9, -9, -7, r'Col $A$', size = 16)
 fig.interactive(azim = 0, elev = 22)
 ```
 
@@ -542,23 +541,23 @@ For example, consider this subspace:
 #| echo: false
 fig = ut.three_d_figure((12, 3), fig_desc = 'H = Span{a1, a2, a3}',
                         xmin = -10, xmax = 10, ymin = -10, ymax = 10, zmin = -10, zmax = 10, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 a1 = [-8.0, 8.0, 5.0]
 a2 = [3.0,  2.0, -2.0]
 a3 = 2.5 * np.array(a2)
-fig.text(a1[0]+.5, a1[1]+.5, a1[2]+.5, r'$\bf a_1$', 'a_1', size=18)
-fig.text(a3[0]+.5, a3[1]+.5, a3[2]+.5, r'$\bf a_3$', 'a_3', size=18)
-fig.text(a2[0]+.5, a2[1]+.5, a2[2]+.5, r'$\bf a_2$', 'a_2', size=18)
+fig.text(a1[0]+.5, a1[1]+.5, a1[2]+.5, r'$\bf a_1$', size=18)
+fig.text(a3[0]+.5, a3[1]+.5, a3[2]+.5, r'$\bf a_3$', size=18)
+fig.text(a2[0]+.5, a2[1]+.5, a2[2]+.5, r'$\bf a_2$', size=18)
 fig.plotSpan(a1, a2,'Green')
 fig.plotPoint(a1[0], a1[1], a1[2],'r')
 fig.plotPoint(a3[0], a3[1], a3[2],'r')
 fig.plotPoint(a2[0], a2[1], a2[2],'r')
 # fig.plotPoint(a3[0], a3[1], a3[2],'r')
-fig.text(0.1, 0.1, -3, r'$\bf 0$', '0', size=16)
+fig.text(0.1, 0.1, -3, r'$\bf 0$', size=16)
 fig.plotPoint(0, 0, 0, 'b')
 fig.set_title(r'$H$ = Span$\{{\bf a}_1, {\bf a}_2, {\bf a}_3\}$')
-fig.text(9, -9, -7, r'H', 'H', size = 16)
+fig.text(9, -9, -7, r'H', size = 16)
 fig.interactive(azim = 0, elev = 22)
 ```
 :::
@@ -578,14 +577,14 @@ Can you see why?
 #| echo: false
 fig = ut.three_d_figure((12, 4), fig_desc = 'H = Span{a1, a2, a3}',
                         xmin = -10, xmax = 10, ymin = -10, ymax = 10, zmin = -10, zmax = 10, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 a1 = [-8.0, 8.0, 5.0]
 a2 = [3.0,  2.0, -2.0]
 a3 = 2.5 * np.array(a2)
-fig.text(a1[0]+.5, a1[1]+.5, a1[2]+.5, r'$\bf a_1$', 'a_1', size=18)
-fig.text(a3[0]+.5, a3[1]+.5, a3[2]+.5, r'$\bf a_3$', 'a_3', size=18)
-fig.text(a2[0]+.5, a2[1]+.5, a2[2]+.5, r'$\bf a_2$', 'a_2', size=18)
+fig.text(a1[0]+.5, a1[1]+.5, a1[2]+.5, r'$\bf a_1$', size=18)
+fig.text(a3[0]+.5, a3[1]+.5, a3[2]+.5, r'$\bf a_3$', size=18)
+fig.text(a2[0]+.5, a2[1]+.5, a2[2]+.5, r'$\bf a_2$', size=18)
 fig.plotSpan(a1, a2,'Green')
 fig.plotPoint(a1[0], a1[1], a1[2],'r')
 fig.plotPoint(a3[0], a3[1], a3[2],'r')
@@ -593,10 +592,10 @@ fig.plotPoint(a2[0], a2[1], a2[2],'r')
 fig.plotLine([[0, 0, 0], a3], 'r', '--')
 fig.plotLine([[0, 0, 0], a1], 'r', '--')
 # fig.plotPoint(a3[0], a3[1], a3[2],'r')
-fig.text(0.1, 0.1, -3, r'$\bf 0$', '0', size=16)
+fig.text(0.1, 0.1, -3, r'$\bf 0$', size=16)
 fig.plotPoint(0, 0, 0, 'b')
 fig.set_title(r'$H$ = Span$\{{\bf a}_1, {\bf a}_2, {\bf a}_3\}$')
-fig.text(9, -9, -7, r'H', 'H', size = 16)
+fig.text(9, -9, -7, r'H', size = 16)
 fig.interactive(azim = 0, elev = 22)
 ```
 :::
@@ -647,13 +646,13 @@ __Definition.__  A __basis__ for a subspace $H$ of $\mathbb{R}^n$ is a linearly 
 #| echo: false
 fig = ut.three_d_figure((12, 5), fig_desc = 'Bases of H are {a1, a2} or {a1, a3}.',
                         xmin = -10, xmax = 10, ymin = -10, ymax = 10, zmin = -10, zmax = 10, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 a1 = [-8.0, 8.0, 5.0]
 a2 = [3.0,  2.0, -2.0]
 a3 = 2.5 * np.array(a2)
-fig.text(a1[0]+.5, a1[1]+.5, a1[2]+.5, r'$\bf a_1$', 'a_1', size=18)
-fig.text(a3[0]+.5, a3[1]+.5, a3[2]+.5, r'$\bf a_3$', 'a_3', size=18)
-fig.text(a2[0]+.5, a2[1]+.5, a2[2]+.5, r'$\bf a_2$', 'a_2', size=18)
+fig.text(a1[0]+.5, a1[1]+.5, a1[2]+.5, r'$\bf a_1$', size=18)
+fig.text(a3[0]+.5, a3[1]+.5, a3[2]+.5, r'$\bf a_3$', size=18)
+fig.text(a2[0]+.5, a2[1]+.5, a2[2]+.5, r'$\bf a_2$', size=18)
 fig.plotSpan(a1, a2,'Green')
 fig.plotPoint(a1[0], a1[1], a1[2],'r')
 fig.plotPoint(a3[0], a3[1], a3[2],'r')
@@ -661,10 +660,10 @@ fig.plotPoint(a2[0], a2[1], a2[2],'r')
 fig.plotLine([[0, 0, 0], a3], 'r', '--')
 fig.plotLine([[0, 0, 0], a1], 'r', '--')
 # fig.plotPoint(a3[0], a3[1], a3[2],'r')
-fig.text(0.1, 0.1, -3, r'$\bf 0$', '0', size=12)
+fig.text(0.1, 0.1, -3, r'$\bf 0$', size=12)
 fig.plotPoint(0, 0, 0, 'b')
 fig.set_title(r'Bases of $H$ are $\{{\bf a}_1, {\bf a}_2\}$ or $\{{\bf a}_1, {\bf a}_3\}$')
-fig.text(9, -9, -7, r'H', 'H', size = 16)
+fig.text(9, -9, -7, r'H', size = 16)
 fig.interactive(spin = False)
 ```
 :::
@@ -748,7 +747,7 @@ The set $\{\mathbf{e}_1,\dots,\mathbf{e}_n\}$ is called the __standard basis__ f
 #| echo: false
 fig = ut.three_d_figure((12, 6), fig_desc = 'The Standard Basis for R3',
                         xmin = -1.2, xmax = 1.2, ymin = -1.2, ymax = 1.2, zmin = -1.2, zmax = 1.2, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 e1 = [1, 0, 0]
 e2 = [0, 1, 0]
 e3 = [0, 0, 1]
@@ -758,9 +757,9 @@ for e in [e1, e2, e3]:
 fig.plotLine([[0, 0, 0], [0, 1, 0]], color='Red')
 fig.plotLine([[0, 0, 0], [0, 0, 1]], color='Red')
 fig.plotLine([[0, 0, 0], [1, 0, 0]], color='Red')
-fig.text(1, 0, -0.5, r'${\bf e_1}$', 'e1', size=16)
-fig.text(0.2, 1, 0, r'${\bf e_2}$', 'e2', size=16)
-fig.text(0, 0.2, 1, r'${\bf e_3}$', 'e3', size=16)
+fig.text(1, 0, -0.5, r'${\bf e_1}$', size=16)
+fig.text(0.2, 1, 0, r'${\bf e_2}$', size=16)
+fig.text(0, 0.2, 1, r'${\bf e_3}$', size=16)
 # plotting the axes
 fig.plotIntersection([0, 0, 1, 0], [0, 1, 0, 0])
 fig.plotIntersection([0, 0, 1, 0], [1, 0, 0, 0])

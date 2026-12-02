@@ -536,11 +536,11 @@ class Figure {
                 num.className = 'viz3d-fignum';
                 num.textContent = d.FigureName;
                 const title = document.createElement('div');
-                typeset(title, obj.tex ?? obj.label);
+                typeset(title, obj.tex);
                 head.append(num, title);
                 this.el.insertBefore(head, this.stage);
             } else if (obj.type === 'text') {
-                this.addLabel(obj.tex ?? obj.content, V(obj.points[0]), shade(obj.color),
+                this.addLabel(obj.tex, V(obj.points[0]), shade(obj.color),
                               undefined, undefined, 'text');
                 if (obj.size) this.labels[this.labels.length - 1].span.style
                     .setProperty('--viz3d-size', `${(obj.size * 1.2).toFixed(1)}px`);

@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -524,7 +523,7 @@ ut.render_figure()
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((20, 1), 'Projection of y onto Subspace W',
-                        -15, 15, -15, 15, -15, 15, (7,6), qr = qr_setting)
+                        -15, 15, -15, 15, -15, 15, (7,6))
 a2 = np.array([5.0,-13.0,-3.0])
 a1 = np.array([1,-2.0,3])
 v = -3*a1 + a2
@@ -536,27 +535,25 @@ fig.plotSpan(a1, a2, 'Green')
 #
 yhat = A.dot(np.linalg.inv(A.T.dot(A))).dot(A.T).dot(y)
 fig.plotPoint(yhat[0], yhat[1], yhat[2], 'b')
-fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$\mathbf{\hat{y}}$', 'y-hat', size=18)
+fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$\mathbf{\hat{y}}$', size=18)
 #
 fig.plotPoint(y[0], y[1], y[2],'b')
-fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf y$', 'y', size=18)
+fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf y$', size=18)
 #
 #
 m2 = (y + yhat) / 2
 m2 = m2 + [0,1,0]
-fig.text(m2[0], m2[1], m2[2], r'$\bf y - \hat{\bf y}$', '||y - y-hat||', size=18)
+fig.text(m2[0], m2[1], m2[2], r'$\bf y - \hat{\bf y}$', size=18)
 
 #
 wpos = -4.5*a1 
-fig.text(wpos[0], wpos[1], wpos[2], r'$W$', 'W', size=22)
+fig.text(wpos[0], wpos[1], wpos[2], r'$W$', size=22)
 #
 # lines
 fig.plotLine([y, yhat], 'b')
 #ut.plotPoint3d(ax,0,0,0,'b')
-fig.hideAxes() 
 fig.plotPerpSym(yhat, y, a2-2*a1, 2.5)
-fig.set_title(r'Projection of $\mathbf{y}$ onto Subspace $W$', 
-              'Projection of y onto Subspace W', size = 16)
+fig.set_title(r'Projection of $\mathbf{y}$ onto Subspace $W$', size = 16)
 fig.interactive(azim = 57, elev = -75, spin = False)
 ```
 :::
@@ -591,7 +588,7 @@ Take $\mathbf{v}$ in $W$ distinct from $\hat{\mathbf{y}}$.   Here is what the se
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((20, 2), 'Comparison of v to the projection of y',
-                        -15, 15, -15, 15, -15, 15, (6,6), qr = qr_setting)
+                        -15, 15, -15, 15, -15, 15, (6,6))
 a2 = np.array([5.0,-13.0,-3.0])
 a1 = np.array([1,-2.0,3])
 v = -3*a1 + a2
@@ -603,35 +600,33 @@ fig.plotSpan(a1, a2, 'Green')
 #
 yhat = A.dot(np.linalg.inv(A.T.dot(A))).dot(A.T).dot(y)
 fig.plotPoint(yhat[0], yhat[1], yhat[2], 'b')
-fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$\mathbf{\hat{y}}$', 'y-hat', size=18)
+fig.text(yhat[0]+0.5, yhat[1]+0.5, yhat[2]+0.5, r'$\mathbf{\hat{y}}$', size=18)
 #
 fig.plotPoint(y[0], y[1], y[2],'b')
-fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf y$', 'y', size=18)
+fig.text(y[0]+0.5, y[1]+0.5, y[2]+0.5, r'$\bf y$', size=18)
 #
 fig.plotPoint(v[0], v[1], v[2], 'b')
-fig.text(v[0]-1.5, v[1]-1.5, v[2]-1.5, r'$\bf v$', 'v', size=18)
+fig.text(v[0]-1.5, v[1]-1.5, v[2]-1.5, r'$\bf v$', size=18)
 #
 m1 = (y + v) / 2
 m1 = m1 + [2,-6,0]
-fig.text(m1[0], m1[1], m1[2], r'$\Vert \bf y - \bf v\Vert$', '||y - v||', size=18)
+fig.text(m1[0], m1[1], m1[2], r'$\Vert \bf y - \bf v\Vert$', size=18)
 m2 = (y + yhat) / 2
 m2 = m2 + [0,1,0]
-fig.text(m2[0], m2[1], m2[2], r'$\Vert \bf y - \hat{\bf y}\Vert$', '||y - y-hat||', size=18)
+fig.text(m2[0], m2[1], m2[2], r'$\Vert \bf y - \hat{\bf y}\Vert$', size=18)
 m3 = (yhat + v) / 2
 m3 = m3 + [-1,0,-4]
-fig.text(m3[0], m3[1], m3[2], r'$\Vert \hat{\bf y} - \bf v\Vert$', '||y - v||', size=18)
+fig.text(m3[0], m3[1], m3[2], r'$\Vert \hat{\bf y} - \bf v\Vert$', size=18)
 #
 wpos = -4.5*a1 
-fig.text(wpos[0], wpos[1], wpos[2], r'$W$', 'W', size=22)
+fig.text(wpos[0], wpos[1], wpos[2], r'$W$', size=22)
 #
 # lines
 fig.plotLine([y, yhat], 'b')
 fig.plotLine([v, yhat], 'b')
 fig.plotLine([y, v], 'b')
 #ut.plotPoint3d(ax,0,0,0,'b')
-fig.hideAxes() 
-fig.set_title(r'Relationship of $\mathbf{y}$ to $\hat{\mathbf{y}} = \operatorname{Proj}_W \mathbf{y}$', 
-              'Relationship of y Proj_W y', size = 16)
+fig.set_title(r'Relationship of $\mathbf{y}$ to $\hat{\mathbf{y}} = \operatorname{Proj}_W \mathbf{y}$', size = 16)
 fig.interactive(azim = 57, elev = -69, spin = False)
 ```
 :::
@@ -722,14 +717,14 @@ This is a plane through the origin.
 #| echo: false
 fig = ut.three_d_figure((20, 3), fig_desc = 'A line W and its orthogonal complement',
                         xmin = -4, xmax = 4, ymin = -4, ymax = 4, zmin = -4, zmax = 4,
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 w = np.array([1, 2, 3])
 # the plane W-perp, and the line W
 fig.plotLinEqn([w[0], w[1], w[2], 0], 'Green')
 fig.plotLine([-1.3 * w, 1.3 * w], 'b')
-fig.text(1.3, 2.6, 4.1, r'$W$', 'W', 16)
-fig.text(-3.5, 3, 0.2, r'$W^\perp$', 'W-perp', 16)
+fig.text(1.3, 2.6, 4.1, r'$W$', 16)
+fig.text(-3.5, 3, 0.2, r'$W^\perp$', 16)
 fig.interactive(azim = 20, elev = 15)
 ```
 :::

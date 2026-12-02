@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -622,7 +621,7 @@ A = np.array([[1.5,  0.5,  0.25],
               [0.25, 1.75, 0.5],
               [0.25, 0.5,  2.0]])
 fig = ut.three_d_figure((7, 1), 'The unit cube and its image under A', 
-                        0, 3, 0, 3, 0, 3, figsize = (5, 5), qr = qr_setting)
+                        0, 3, 0, 3, 0, 3, figsize = (5, 5))
 plt.close()
 # the unit cube, and its image under A
 plot_parallelepiped(fig, np.eye(3), 'r')
@@ -630,7 +629,7 @@ plot_parallelepiped(fig, A, 'b')
 # the columns of A are the edges of the transformed cube
 for i in range(3):
     fig.plotLine([[0, 0, 0], A[:, i]], 'b')
-    fig.text(*(1.08 * A[:, i]), rf'$\mathbf{{a}}_{i+1}$', f'a_{i+1}', size = 14)
+    fig.text(*(1.08 * A[:, i]), rf'$\mathbf{{a}}_{i+1}$', size = 14)
 fig.set_title(r'The unit cube (red) and its image under $A$ (blue)')
 fig.interactive(azim = 30, elev = 22)
 ```

@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -165,7 +164,7 @@ Notice that if $A = [{\bf a_1} \; {\bf a_2} \; ... \;{\bf a_n}]$ then $A{\bf x}$
 #| echo: false
 # mp.rcParams['animation.embed_limit'] = 10
 fig = ut.three_d_figure((4, 1), 'Ax where A = [a1 a2]', 
-                        -10, 10, -10, 10, -10, 10, figsize=(5, 5), qr=qr_setting)
+                        -10, 10, -10, 10, -10, 10, figsize=(5, 5))
 plt.close()
 #
 v = [4.0,  4.0, 2.0]
@@ -173,11 +172,11 @@ u = [-4.0, 3.0, 1.0]
 A = np.array([v, u]).T
 x = np.array([-0.1, -0.75]).T
 Ax = A @ x
-fig.text(v[0], v[1], v[2], r'$\bf a_1$', 'a_1', size=18)
-fig.text(u[0], u[1], u[2], r'$\bf a_2$', 'a_2', size=18)
-fig.text(Ax[0], Ax[1], Ax[2], r'$A\bf x$', 'Ax', size=18)
-fig.text(1, -4, -10, r'Span{$\bf a_1,a_2$}', 'Span{a_1, a_2}', size=16)
-# fig.text(0.2, 0.2, -4, r'$\bf 0$', '0', size=20)
+fig.text(v[0], v[1], v[2], r'$\bf a_1$', size=18)
+fig.text(u[0], u[1], u[2], r'$\bf a_2$', size=18)
+fig.text(Ax[0], Ax[1], Ax[2], r'$A\bf x$', size=18)
+fig.text(1, -4, -10, r'Span{$\bf a_1,a_2$}', size=16)
+# fig.text(0.2, 0.2, -4, r'$\bf 0$', size=20)
 # plotting the span of v
 fig.plotSpan(u, v, 'Green')
 fig.plotPoint(u[0], u[1], u[2], 'r')
@@ -188,8 +187,7 @@ fig.plotPoint(Ax[0], Ax[1], Ax[2], 'b')
 fig.plotIntersection([0,0,1,0], [0,1,0,0])
 fig.plotIntersection([0,0,1,0], [1,0,0,0])
 fig.plotIntersection([0,1,0,0], [1,0,0,0])
-fig.set_title(r'$A{\bf x}$ where $A = \left[\bf a_1\;a_2\right]$', 
-              'Ax where A = [a_1 a_2]',
+fig.set_title(r'$A{\bf x}$ where $A = \left[\bf a_1\;a_2\right]$',
               size=14)
 fig.interactive(azim = 0, elev = 22)
 ```
@@ -336,15 +334,15 @@ This is a single equation in three unknowns, so it defines a plane through the o
 #| echo: false
 fig = ut.three_d_figure((4, 2), 'Ax where A = [a1 a2]', 
                         -10, 10, -10, 10, -10, 10, 
-                        figsize=(5, 5), qr=qr_setting)
+                        figsize=(5, 5))
 plt.close()
 a1 = [1.0, -4.0, -3.0]
 a2 = [3.0,  2.0, -2.0]
 a3 = [4.0, -6.0, -7.0]
-fig.text(a1[0], a1[1], a1[2], r'$\bf a_1$', 'a_1', size=18)
-fig.text(a2[0], a2[1], a2[2], r'$\bf a_2$', 'a_2', size=18)
-fig.text(a3[0], a3[1], a3[2], r'$\bf a_3$', 'a_3', size=18)
-fig.text(0.2, 0.2, -4, r'$\bf 0$', '0', size=18)
+fig.text(a1[0], a1[1], a1[2], r'$\bf a_1$', size=18)
+fig.text(a2[0], a2[1], a2[2], r'$\bf a_2$', size=18)
+fig.text(a3[0], a3[1], a3[2], r'$\bf a_3$', size=18)
+fig.text(0.2, 0.2, -4, r'$\bf 0$', size=18)
 fig.plotSpan(a1, a2, 'Green')
 fig.plotPoint(a1[0], a1[1], a1[2], 'r')
 fig.plotPoint(a2[0], a2[1], a2[2], 'r')

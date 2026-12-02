@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -583,7 +582,7 @@ Let's take an example.   Here are a set of points in $\mathbb{R}^3$:
 #| echo: false
 fig = ut.three_d_figure((22, 1), 'multivariate regression example', 
                        -7, 7, -7, 7, -8, 8,
-                        equalAxes = False, figsize = (6, 6), qr = qr_setting)
+                        equalAxes = False, figsize = (6, 6))
 np.random.seed(6)
 v = [4.0,  4.0, 2.0]
 u = [-4.0, 3.0, 1.0]
@@ -598,13 +597,10 @@ coords = P @ np.array([xc,yc,np.zeros(npts)])
 coords[2] += np.random.normal(scale = 1, size = npts)
 for i in range(coords.shape[-1]):
     fig.plotPoint(coords[0,i],coords[1,i], coords[2,i], 'r')
-fig.set_title('Terrain Data for Multiple Regression', 'Terrain Data for Multiple Regression', size = 20)
+fig.set_title('Terrain Data for Multiple Regression', size = 20)
 fig.ax.set_zlabel('y')
 fig.ax.set_xlabel('u')
 fig.ax.set_ylabel('v')
-fig.desc['xlabel'] = 'u'
-fig.desc['ylabel'] = 'v'
-fig.desc['zlabel'] = 'y'
 fig.interactive(azim = 30, elev = 15, spin = False)
 ```
 :::
@@ -633,7 +629,7 @@ $$\mathbf{y} = \begin{bmatrix}y_1\\y_1\\\vdots\\y_n\end{bmatrix},\;\;X = \begin{
 #| echo: false
 fig = ut.three_d_figure((22, 2), 'multivariate regression example with fitted plane', 
                        -7, 7, -7, 7, -8, 8,
-                        equalAxes = False, figsize = (6, 6), qr = qr_setting)
+                        equalAxes = False, figsize = (6, 6))
 np.random.seed(6)
 v = [4.0,  4.0, 2.0]
 u = [-4.0, 3.0, 1.0]
@@ -648,13 +644,10 @@ coords = P @ np.array([xc,yc,np.zeros(npts)])
 coords[2] += np.random.normal(scale = 1, size = npts)
 for i in range(coords.shape[-1]):
     fig.plotPoint(coords[0,i],coords[1,i], coords[2,i], 'r')
-fig.set_title('Multiple Regression Fit to Data', 'Multiple Regression Fit to Data', size = 20)
+fig.set_title('Multiple Regression Fit to Data', size = 20)
 fig.ax.set_zlabel('y')
 fig.ax.set_xlabel('u')
 fig.ax.set_ylabel('v')
-fig.desc['xlabel'] = 'u'
-fig.desc['ylabel'] = 'v'
-fig.desc['zlabel'] = 'y'
 fig.plotSpan(u, v, 'Green')
 fig.interactive(azim = 30, elev = 30, spin = False)
 ```

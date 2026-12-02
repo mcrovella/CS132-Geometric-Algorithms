@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -148,7 +147,7 @@ OK, let's go up one dimension, to $\mathbb{R}^3$.
 #| echo: false
 fig = ut.three_d_figure((18, 1), fig_desc = 'An Angle in R3',
                         xmin = -10, xmax = 10, ymin = -10, ymax = 10, zmin = -10, zmax = 10, 
-                        figsize = (6, 6), qr = qr_setting)
+                        figsize = (6, 6))
 x = np.array([7, -7]) 
 y = np.array([7, 7]) 
 z = np.array([7, 7]) 
@@ -177,16 +176,16 @@ for p1, p2 in zip(arc_pts[:-1], arc_pts[1:]):
 #
 fig.plotLine(np.array([origin, pts[0]]), 'b')
 fig.plotPoint(x[0], y[0], z[0], 'b')
-fig.text(x[0]+.2, y[0]+.2, z[0]+.2, r'${\bf a}$', 'e1', size=16)
+fig.text(x[0]+.2, y[0]+.2, z[0]+.2, r'${\bf a}$', size=16)
 #
 fig.plotLine(np.array([origin, pts[1]]), 'b')
 fig.plotPoint(x[1], y[1], z[1], 'b')
-fig.text(x[1]+.2, y[1]+.2, z[1]+.2, r'${\bf b}$', 'e2', size=16)
+fig.text(x[1]+.2, y[1]+.2, z[1]+.2, r'${\bf b}$', size=16)
 #
 mid = nsteps//2
-fig.text(arc_pts[mid, 0]+.2, arc_pts[mid, 1]+.2, arc_pts[mid, 2]+.2, r'$\theta$', 'theta', size = 20)
+fig.text(arc_pts[mid, 0]+.2, arc_pts[mid, 1]+.2, arc_pts[mid, 2]+.2, r'$\theta$', size = 20)
 #
-fig.text(0-.5, 0, 0-2, r'$\bf 0$', '0', size = 16)
+fig.text(0-.5, 0, 0-2, r'$\bf 0$', size = 16)
 #
 fig.set_title(r'An Angle in $\mathbb{R}^3$', size=14);
 fig.interactive(spin = False)
@@ -336,11 +335,11 @@ It turns out we need to apply the Pythagorean Theorem an additional time:
 #| echo: false
 fig = ut.three_d_figure((18, 2), fig_desc = 'Pythagorean Theorem in R3',
                         xmin = 0, xmax = 5, ymin = 0, ymax = 7, zmin = 0, zmax = 9, 
-                        figsize = (10, 6), qr = qr_setting)
+                        figsize = (10, 6))
 f = 1.25
 v = [4*f,4*f,6*f]
 fig.plotCube(v)
-fig.text(v[0]-2, v[1]+.1 ,v[2]+.1, r'${\bf v} = (v_1, v_2, v_3)$', 'v', size=20)
+fig.text(v[0]-2, v[1]+.1 ,v[2]+.1, r'${\bf v} = (v_1, v_2, v_3)$', size=20)
 fig.plotLine([[0, 0, 0], [v[0], v[1], 0]], 'g', '--')
 fig.plotLine([[0, 0, 0], [v[0], v[1], v[2]]], 'r', '--')
 fig.plotPoint(v[0], v[1], v[2], 'r')
@@ -348,9 +347,9 @@ fig.plotPoint(0, 0, 0, 'k')
 #
 fig.plotPerpSym(np.array([v[0], v[1], 0]), np.array([v[0], v[1], v[2]]), np.array([0, 0, 0]), 1)
 #
-fig.text(-1.25, 3, 4, r'$\bf\sqrt{v_1^2+v_2^2+v_3^2}$', 'sqrt(v1**2 + v2**2 + v3**2)', size=16)
-fig.text(3, 0, 0, r'$\bf\sqrt{v_1^2+v_2^2}$', 'sqrt(v1**2 + v2**2)', size=16)
-fig.set_title(r'Pythagorean Theorem in $\mathbb{R}^3$', 'Pythagorean Theorem in R3', size = 16)
+fig.text(-1.25, 3, 4, r'$\bf\sqrt{v_1^2+v_2^2+v_3^2}$', size=16)
+fig.text(3, 0, 0, r'$\bf\sqrt{v_1^2+v_2^2}$', size=16)
+fig.set_title(r'Pythagorean Theorem in $\mathbb{R}^3$', size = 16)
 fig.interactive(azim = 290, elev = 15, spin = False)
 ```
 :::

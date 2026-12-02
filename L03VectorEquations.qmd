@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -266,12 +265,12 @@ fig.render()
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((3, 1), 'Multiplying a vector by a scalar', 0, 4, 0, 6, 0, 8, 
-                        figsize = (5, 5), qr=qr_setting)
+                        figsize = (5, 5))
 plt.close()
 fig.plotCube([2, 2, 3])
 fig.plotCube([4, 4, 6])
-fig.text(2, 2, 3, r'$\bf v$', 'v', size=14)
-fig.text(4.1, 4.1, 6.1, r'$2\bf v$', '2v', size=14, color='k')
+fig.text(2, 2, 3, r'$\bf v$', size=14)
+fig.text(4.1, 4.1, 6.1, r'$2\bf v$', size=14, color='k')
 fig.plotLine([[0, 0, 0], [4, 4, 6]], 'r', '--')
 fig.plotPoint(4, 4, 6, 'r')
 fig.plotPoint(2, 2, 3, 'r')
@@ -394,16 +393,16 @@ $$ x_1{\bf a_1} + x_2{\bf a_2} = {\bf b}.$$
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((3, 2), 'Can we find x1 a1 + x2 a2 = b?', -10, 10, -10, 10, -10, 10, 
-                        figsize = (5,5), qr = qr_setting)
+                        figsize = (5,5))
 plt.close()
 #
 a1 = [1, -2, -5]
 a2 = [2, 5, 6]
 b = [7, 4, -3]
-fig.text(a1[0]+0.2, a1[1]+0.2, a1[2]+0.2, r'$\bf a_1$', 'a1', size=14)
-fig.text(a2[0]+0.2, a2[1]+0.2, a2[2]+0.2, r'$\bf a_2$', 'a2', size=14)
-fig.text(b[0], b[1], b[2], r'$\bf b$', 'b', size=14)
-fig.text(0.2, 0.2, 0.2, r'$\bf 0$', '0', size=14)
+fig.text(a1[0]+0.2, a1[1]+0.2, a1[2]+0.2, r'$\bf a_1$', size=14)
+fig.text(a2[0]+0.2, a2[1]+0.2, a2[2]+0.2, r'$\bf a_2$', size=14)
+fig.text(b[0], b[1], b[2], r'$\bf b$', size=14)
+fig.text(0.2, 0.2, 0.2, r'$\bf 0$', size=14)
 fig.plotPoint(a1[0], a1[1], a1[2], 'b')
 fig.plotPoint(a2[0], a2[1], a2[2], 'b')
 fig.plotPoint(b[0], b[1], b[2], 'r')
@@ -471,23 +470,23 @@ $$ 3{\bf a_1} + 2{\bf a_2} = {\bf b}.$$
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((3, 3), '3 a1 + 2 a2 = b', -10, 10, -10, 10, -10, 10, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 #
 a1 = [1, -2, -5]
 a2 = [2, 5, 6]
 b = [7, 4, -3]
-fig.text(a1[0]+0.2, a1[1]+0.2, a1[2]+0.2, r'$\bf a_1$', 'a1', size=14)
-fig.text(a2[0]+0.2, a2[1]+0.2, a2[2]+0.2, r'$\bf a_2$', 'a2', size=14)
-fig.text(b[0]+0.2, b[1]+0.2, b[2]+0.2, r'$\mathbf{b} = 3\mathbf{a_1} + 2\mathbf{a_2}$', 'b = 3 a1 + 2 a2', size=14)
-fig.text(0.2, 0.2, 0.2, r'$\bf 0$', '0', size=14)
+fig.text(a1[0]+0.2, a1[1]+0.2, a1[2]+0.2, r'$\bf a_1$', size=14)
+fig.text(a2[0]+0.2, a2[1]+0.2, a2[2]+0.2, r'$\bf a_2$', size=14)
+fig.text(b[0]+0.2, b[1]+0.2, b[2]+0.2, r'$\mathbf{b} = 3\mathbf{a_1} + 2\mathbf{a_2}$', size=14)
+fig.text(0.2, 0.2, 0.2, r'$\bf 0$', size=14)
 fig.plotPoint(a1[0], a1[1], a1[2], 'b')
 fig.plotPoint(a2[0], a2[1], a2[2], 'b')
 fig.plotPoint(b[0], b[1], b[2], 'r')
 fig.plotPoint(0, 0, 0, 'b')
 fig.plotArrow([0, 0, 0], a1, length = 3, arrow_length_ratio = 0.15, lw = 2)
 fig.plotArrow([3 * a1[0], 3 * a1[1], 3 * a1[2]], a2, length = 2, arrow_length_ratio = 0.15, lw = 2)
-fig.text(3*a1[0]+0.3, 3*a1[1]+0.3, 3*a1[2]+0.3, r'$3\bf a_1$', '3 a1', size=14)
+fig.text(3*a1[0]+0.3, 3*a1[1]+0.3, 3*a1[2]+0.3, r'$3\bf a_1$', size=14)
 fig.set_title(r'$3\mathbf{a_1} + 2\mathbf{a_2} = \mathbf{b}$')
 fig.interactive(azim = 0, elev = 22)
 ```
@@ -580,13 +579,13 @@ __Span of a single vector in $\mathbb{R}^3$__
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((3, 4), 'Span of a single vector', -10, 10, -10, 10, -10, 10, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 #
 v = [4,4,2]
-fig.text(v[0], v[1], v[2], r'$\bf v$', 'v', size=18)
-fig.text(-9, -7, -9, r'Span{$\bf v$}', 'Span{v}', size=16)
-fig.text(0.2, 0.2, -4, r'$\bf 0$', '0', size=18)
+fig.text(v[0], v[1], v[2], r'$\bf v$', size=18)
+fig.text(-9, -7, -9, r'Span{$\bf v$}', size=16)
+fig.text(0.2, 0.2, -4, r'$\bf 0$', size=18)
 # plotting the span of v
 # this is based on the reduced echelon matrix that expresses the system whose solution is v
 fig.plotIntersection([1, 0, -v[0]/v[2], 0], [0, 1, -v[1]/v[2], 0], '--', 'Red')
@@ -609,15 +608,15 @@ __Span of two vectors in $\mathbb{R}^3$__
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((3, 5), 'Span of two vectors', -10, 10, -10, 10, -10, 10, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 #
 v = [ 4.0, 4.0, 2.0]
 u = [-4.0, 3.0, 1.0]
-fig.text(v[0], v[1], v[2], r'$\bf v$', 'v', size=18)
-fig.text(u[0], u[1], u[2], r'$\bf u$', 'u', size=18)
-fig.text(1, -4, -10, r'Span{$\bf u,v$}', 'Span{u, v}', size=16)
-fig.text(0.2, 0.2, -4, r'$\bf 0$', '0', size=18)
+fig.text(v[0], v[1], v[2], r'$\bf v$', size=18)
+fig.text(u[0], u[1], u[2], r'$\bf u$', size=18)
+fig.text(1, -4, -10, r'Span{$\bf u,v$}', size=16)
+fig.text(0.2, 0.2, -4, r'$\bf 0$', size=18)
 # plotting the span of v
 fig.plotSpan(u, v, 'Green')
 fig.plotPoint(u[0], u[1], u[2], 'b')
@@ -676,16 +675,16 @@ What does this situation look like geometrically?
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((3, 6), 'Inconsistent System', -15, 15, -15, 15, -15, 15, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 #
 v = [1.0,  -2.0,  3.0]
 u = [5.0, -13.0, -3.0]
 b = [6.0,   8.0, -5.0]
-fig.text(v[0], v[1], v[2], r'$\bf a_1$', 'a_1', size=18)
-fig.text(u[0], u[1], u[2], r'$\bf a_2$', 'a_2', size=18)
-fig.text(b[0], b[1], b[2], r'$\bf b$', 'b', size=18)
-fig.text(0.2, 0.2, -4, r'$\bf 0$', '0', size=18)
+fig.text(v[0], v[1], v[2], r'$\bf a_1$', size=18)
+fig.text(u[0], u[1], u[2], r'$\bf a_2$', size=18)
+fig.text(b[0], b[1], b[2], r'$\bf b$', size=18)
+fig.text(0.2, 0.2, -4, r'$\bf 0$', size=18)
 # plotting the span of v
 fig.plotSpan(u, v, 'Green')
 fig.plotPoint(u[0], u[1], u[2], 'r')
@@ -724,17 +723,17 @@ Here are the views, first as a vector equation, and then as a system of equation
 #| echo: false
 fig = ut.three_d_figure((3, 7), 'Inconsistent Vector Equation', 
                         -15, 15, -15, 15, -15, 15, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 #
 v = [1.0,  -2.0,  3.0]
 u = [5.0, -13.0, -3.0]
 b = [6.0,   8.0, -5.0]
-fig.text(v[0], v[1], v[2], r'$\bf a_1$', 'a_1', size=18)
-fig.text(u[0], u[1], u[2], r'$\bf a_2$', 'a_2', size=18)
-fig.text(b[0], b[1], b[2], r'$\bf b$', 'b', size=18)
+fig.text(v[0], v[1], v[2], r'$\bf a_1$', size=18)
+fig.text(u[0], u[1], u[2], r'$\bf a_2$', size=18)
+fig.text(b[0], b[1], b[2], r'$\bf b$', size=18)
 #ax.text(1,-4,-10,r'Span{$\bf a,b$}',size=16)
-fig.text(0.2, 0.2, -4, r'$\bf 0$', '0', size=18)
+fig.text(0.2, 0.2, -4, r'$\bf 0$', size=18)
 # plotting the span of v
 fig.plotSpan(u, v, 'Green')
 fig.plotPoint(u[0], u[1], u[2], 'r')
@@ -760,7 +759,7 @@ eq3 = A[2]
 #
 fig = ut.three_d_figure((3, 8), 'Inconsistent System of Equations', 
                         -15, 15, -15, 15, -15, 15, 
-                        figsize = (5, 5), qr = qr_setting)
+                        figsize = (5, 5))
 plt.close()
 #
 fig.plotLinEqn(eq1, 'Brown')

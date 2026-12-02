@@ -457,11 +457,31 @@ slides and book, and add it to the slides before the vector-field illustration.
 - The L21 title was rewritten as `\hat{\mathbf{b}}`, so no label falls back
   any more. Committed, pushed, and `docs/` updated the same day.
 
-## JSON export retired (Mark, 2026-11-29)
+## JSON export retired, and swept out (Mark, 2026-11-29)
 
-`three_d_figure.save()` no longer writes `json/Fig*.json`. Still to sweep, when
-Mark approves: the `fig.save()` calls and `qr_setting` in the lectures, the QR
-arguments in `three_d_figure.__init__`, and the tracked `json/` folder.
+The DiagramAR export is gone completely. What the sweep removed:
+- from the lectures (31 `.qmd` files): `qr_setting = None`; the `qr=` and
+  `displayAxes=` arguments of `ut.three_d_figure(...)`; the plain-text second
+  argument of `fig.text(...)` and `fig.set_title(...)`; `fig.desc[...] = ...`
+  lines (axis labels are read from `fig.ax.set_xlabel` etc.); `fig.hideAxes()`.
+- from `laUtilities.py`: the `qr` and `displayAxes` parameters, `hideAxes`,
+  `showAxes`, `save`, `dont_save`, `json`, the figure-server address and unused
+  imports, and the app-only fields `FigureType`, `displayAxes`,
+  `triangleIndices`, `content`.
+- the tracked `json/` folder, its ignore rule, and the `movefigures` Makefile
+  target.
+- NEW SIGNATURES: `fig.text(x, y, z, label, size, color='k')` and
+  `fig.set_title(title, size=12)` for 3D figures. `self.desc` remains: it is
+  what `interactive()` hands to the browser.
+- Verified by re-executing every page in both profiles and comparing every
+  figure description in the built pages before and after: 61 pages, 404
+  figures, identical except the point coordinates in L22 and L26, which use
+  unseeded random data and differ on every run. Link check and page scans clean.
+- The sweep's call rewriter missed one call that passes its coordinates with a
+  star (`fig.text(*(...), label, json, ...)` in L07); fixed by hand. Watch for
+  starred arguments if a similar rewrite is ever done again.
+- STATUS: in the working tree, not committed, `docs/` not updated, when this
+  note was written.
 
 ## Verified
 

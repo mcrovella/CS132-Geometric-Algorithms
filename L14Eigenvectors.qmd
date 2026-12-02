@@ -3,7 +3,6 @@ jupyter: python3
 ---
 ```{python}
 #| echo: false
-qr_setting = None
 #
 import numpy as np
 import matplotlib as mp
@@ -528,8 +527,7 @@ $$\left\{\begin{bmatrix}1/2\\1\\0\end{bmatrix},\begin{bmatrix}-3\\0\\1\end{bmatr
 ```{python}
 #| echo: false
 fig = ut.three_d_figure((14, 1), fig_desc = '2D Eigenspace for lambda = 2',
-                        xmin = -3, xmax = 3, ymin = -3, ymax = 3, zmin = -3, zmax = 3,
-                        qr = qr_setting, figsize = (7, 7))
+                        xmin = -3, xmax = 3, ymin = -3, ymax = 3, zmin = -3, zmax = 3, figsize = (7, 7))
 plt.close()
 v = np.array([1.,2.,0])
 v = v/np.sqrt(np.sum(v*v))
@@ -540,7 +538,7 @@ w = w/np.sqrt(np.sum(w*w))
 pts = np.array([v,u,w])
 #ax.text(v[0],v[1],v[2],r'$\bf v$',size=20)
 #ax.text(u[0],u[1],u[2],r'$\bf u$',size=20)
-fig.text(-2, -2, -3, r'Eigenspace for $\lambda=2$', 'Eigenspace for lambda = 2', size=20)
+fig.text(-2, -2, -3, r'Eigenspace for $\lambda=2$', size=20)
 #ax.text(0.2,0.2,-4,r'$\bf 0$',size=20)
 # plotting the span of v
 fig.plotSpan(u, v, 'Green')
