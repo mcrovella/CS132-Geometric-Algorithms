@@ -469,7 +469,10 @@ class three_d_figure:
 
         # first find the limits of x and y for grid creation
         # the limits will occur along the eigenvectors of the QF
-        e, v = np.linalg.eig(qf_mat)
+        # use eigh on the symmetric part: it always returns real values
+        # (np.linalg.eig returns complex arrays in recent numpy), and
+        # x^T A x depends only on the symmetric part of A
+        e, v = np.linalg.eigh((qf_mat + qf_mat.T) / 2)
 
         # we will build a grid on which we'll evaluate the QF.
         # to draw the boundary of the surface precisely,
